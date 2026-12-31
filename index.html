@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="서울NCS" />
   <meta name="theme-color" content="#0f172a" />
-  <title>서울시 통합채용 NCS 트레이너 v5</title>
+  <title>서울시 통합채용 NCS 트레이너 v7</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232563eb'/><text x='50' y='64' font-size='44' font-weight='800' text-anchor='middle' fill='white' font-family='sans-serif'>NCS</text></svg>" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='%232563eb'/><text x='90' y='112' font-size='64' font-weight='800' text-anchor='middle' fill='white' font-family='sans-serif'>NCS</text></svg>" />
   <style>
@@ -123,10 +123,32 @@
       border: 1px solid var(--border); margin-bottom: 12px;
     }
     .seg-row.two { grid-template-columns: repeat(2, 1fr); }
+    .seg-row.four { grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .seg-row.four .seg-btn { font-size: 11.5px; padding: 8px 3px; }
     .seg-btn {
       border: none; background: transparent; padding: 8px 6px; border-radius: 9px;
       font-size: 12.5px; font-weight: 800; color: var(--text-sub); cursor: pointer;
     }
+    .topic-stat-pill {
+      display: inline-block; margin-top: 5px; padding: 2px 7px; border-radius: 6px;
+      font-size: 10.5px; font-weight: 800; background: var(--surface-2); color: var(--text-sub);
+    }
+    .drill-card.active .topic-stat-pill { background: var(--surface); color: var(--primary-text); }
+    .topic-stat-pill.ok { background: var(--success-soft); color: var(--success); }
+    .topic-stat-pill.warn { background: var(--warn-soft); color: var(--warn); }
+    .topic-stat-pill.bad { background: var(--danger-soft); color: var(--danger); }
+    .weak-rec-banner {
+      background: var(--primary-soft); border: 1.5px solid var(--primary);
+      border-radius: 12px; padding: 10px 12px; margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .mastery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 8px; }
+    .mastery-item {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 9px; font-size: 11.5px;
+    }
+    .mastery-item.m-ok { border-color: rgba(22,163,74,0.45); background: var(--success-soft); }
+    .mastery-item.m-bad { border-color: rgba(220,38,38,0.4); background: var(--danger-soft); }
     .seg-btn.active { background: var(--primary); color: #fff; }
 
     .chip-row {
@@ -412,10 +434,10 @@
 <body>
   <header class="app-header">
     <div class="brand">
-      <div class="brand-badge">NCS v5</div>
+      <div class="brand-badge">NCS v7</div>
       <div>
-        <div class="brand-title">서울시 5영역 대용량 실전판</div>
-        <div class="brand-sub">53종 유형 · 114지문 · 50문항 풀세트</div>
+        <div class="brand-title">서울시 핵심 4대장 특화판</div>
+        <div class="brand-sub">88종 유형 · 자료·수리·논리·자원 집중</div>
       </div>
     </div>
     <div class="header-actions">
@@ -475,7 +497,7 @@
     <!-- ================= TAB 2: SUBWAY DRILL + SRS FLASHCARDS ================= -->
     <section id="tab-drill" class="tab-panel">
       <div class="seg-row two">
-        <button class="seg-btn active" data-dsub="speed">⚡ 스피드 눈풀 (7종)</button>
+        <button class="seg-btn active" data-dsub="speed">⚡ 스피드 눈풀 (10종)</button>
         <button class="seg-btn" data-dsub="flash">🧠 망각곡선 암기장 (<span id="dueCardCount">0</span>)</button>
       </div>
 
@@ -504,6 +526,18 @@
           <button class="drill-card" data-mode="doc_ox">
             <div class="drill-card-name">📝 공문·맞춤법 5초 O/X</div>
             <div class="drill-card-desc">의사 · 기호·표기·어휘</div>
+          </button>
+          <button class="drill-card" data-mode="perm_comb">
+            <div class="drill-card-name">🎲 순열(P) vs 조합(C)</div>
+            <div class="drill-card-desc">수리 · 6초 자리바꾸기 판별</div>
+          </button>
+          <button class="drill-card" data-mode="data_ox">
+            <div class="drill-card-name">📊 과반·%p·모수 O/X</div>
+            <div class="drill-card-desc">자료 · 6초 함정 판별</div>
+          </button>
+          <button class="drill-card" data-mode="formula_fast">
+            <div class="drill-card-name">⚡ 4대장 핵심공식 컷</div>
+            <div class="drill-card-desc">수리·자원·논리 10초 공식</div>
           </button>
           <button class="drill-card" data-mode="module" style="grid-column: span 2;">
             <div class="drill-card-name">🎯 5영역 핵심 모듈 퀴즈 (대인·의사·자원·문해)</div>
@@ -546,23 +580,24 @@
 
     <!-- ================= TAB 3: EXAM / VAULT / MARATHON OMR ================= -->
     <section id="tab-exam" class="tab-panel">
-      <div class="seg-row">
-        <button class="seg-btn active" data-esub="mock">⏱️ 실전 세트</button>
-        <button class="seg-btn" data-esub="vault">🗂️ 오답 (<span id="vaultSegCount">0</span>)</button>
-        <button class="seg-btn" data-esub="omr">🏁 마라톤 OMR</button>
+      <div class="seg-row four">
+        <button class="seg-btn active" data-esub="mock">⏱️ 실전세트</button>
+        <button class="seg-btn" data-esub="topic">🎯 4대장특화</button>
+        <button class="seg-btn" data-esub="vault">🗂️ 오답(<span id="vaultSegCount">0</span>)</button>
+        <button class="seg-btn" data-esub="omr">🏁 OMR</button>
       </div>
 
       <div id="esub-mock">
         <div id="examSetupView" class="card">
           <div class="card-title">
-            <span>서울시 5개 영역 대용량 실전 (v5)</span>
+            <span>서울시 핵심 4대장 &amp; 5영역 실전 (v7)</span>
             <button class="btn btn-outline btn-xs" id="openPackModalBtn">+ 문항 팩(JSON)</button>
           </div>
           <p class="subtext" style="margin-top:0;margin-bottom:8px;">
-            <strong>안 푼 문제 우선 출제(중복 방지)</strong> + <strong>고정 지문·모듈 114문항</strong> + <strong>무한 동적 엔진 36종</strong>으로 1~2월 집중 패턴 체화에 최적화했습니다.
+            <strong>안 푼 문제 우선 출제(중복 방지)</strong> + <strong>고정 지문·모듈 114문항</strong> + <strong>무한 동적 엔진 71종</strong>으로 1~2월 집중 패턴 체화에 최적화했습니다.
           </p>
           <div class="flex-between" style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin-bottom:10px;">
-            <span style="font-size:12px;font-weight:800;" id="bankProgressText">📚 신규 지문·모듈 진도: 0/114 (무한 동적 36종)</span>
+            <span style="font-size:12px;font-weight:800;" id="bankProgressText">📚 신규 지문·모듈 진도: 0/114 (무한 동적 71종)</span>
             <button class="btn btn-outline btn-xs" id="resetSeenBankBtn">순환 리셋</button>
           </div>
 
@@ -570,6 +605,7 @@
           <div class="chip-row" id="examModeChips">
             <button class="chip active" data-emode="all5">5영역 통합 (15문항)</button>
             <button class="chip" data-emode="mini25">🔥 미니실전 (25문항)</button>
+            <button class="chip" data-emode="core4_20">⚡ 핵심 4대장 집중 (20문항)</button>
             <button class="chip" data-emode="full50">🏆 실전 풀세트 (50문항)</button>
             <button class="chip" data-emode="mathlogic">수리·문해 집중 (15)</button>
             <button class="chip" data-emode="commres">의사·자원·대인 (15)</button>
@@ -586,6 +622,7 @@
             <button class="chip active" data-mins="20">20분 (15문항 적응)</button>
             <button class="chip" data-mins="17">17분 (15문항 가속)</button>
             <button class="chip" data-mins="15">15분 (15문항 실전)</button>
+            <button class="chip" data-mins="22">22분 (4대장 20문항)</button>
             <button class="chip" data-mins="25">25분 (25문항 실전)</button>
             <button class="chip" data-mins="50">50분 (50문항 풀세트)</button>
             <button class="chip" data-mins="12">12분 (단일 10문항)</button>
@@ -638,6 +675,71 @@
         </div>
 
         <div id="examResultView" class="hidden"></div>
+      </div>
+
+      <div id="esub-topic" class="hidden">
+        <div id="topicHubView">
+          <div class="card">
+            <div class="card-title">
+              <span>🎯 핵심 4대장 유형별 집중 격파</span>
+              <span class="badge badge-blue">16유형 · 71종 엔진</span>
+            </div>
+            <p class="subtext" style="margin-top:0;margin-bottom:9px;">
+              변별력 4대장(<strong>자료해석·응용수리·논리/규정·자원관리</strong>) 중 딱 1개 유형만 골라 20~30문제씩 깊게 파세요.
+            </p>
+            <div id="weakTopicBanner" class="weak-rec-banner">
+              <div>
+                <div style="font-size:11px;font-weight:900;color:var(--primary-text);">🔥 오늘의 추천 집중 유형</div>
+                <div style="font-size:13px;font-weight:800;" id="weakTopicText">기초표·증감률·지수표부터 시작해 보세요!</div>
+              </div>
+              <button class="btn btn-primary btn-xs" id="weakTopicGoBtn">바로 시작</button>
+            </div>
+            <div class="chip-row" id="topicPillarChips" style="margin-bottom:8px;">
+              <button class="chip active" data-pillar="전체">전체 (16)</button>
+              <button class="chip" data-pillar="자료해석">📊 자료해석 (3)</button>
+              <button class="chip" data-pillar="응용수리">🧮 응용수리 (6)</button>
+              <button class="chip" data-pillar="논리·규정">🧩 논리·규정 (4)</button>
+              <button class="chip" data-pillar="자원관리">📦 자원관리 (3)</button>
+            </div>
+            <div class="drill-grid" id="mathTopicGrid" style="margin-bottom:4px;"></div>
+          </div>
+
+          <div class="card" id="topicDetailCard">
+            <div class="flex-between" style="margin-bottom:8px;">
+              <span style="font-weight:900;font-size:15px;" id="selTopicTitle">📊 기초표·증감률·지수표</span>
+              <span class="badge badge-purple" id="selTopicStatBadge">미도전</span>
+            </div>
+            <div class="ba-box ba-after" style="margin-bottom:10px;">
+              <span class="ba-label" style="color:var(--success);">📌 시험장 15초 컷 핵심 공식</span>
+              <div id="selTopicCheat"></div>
+            </div>
+            <div style="font-size:12px;font-weight:800;margin-bottom:5px;">타임어택 문항 수 선택</div>
+            <div class="chip-row" id="topicCountChips" style="margin-bottom:10px;">
+              <button class="chip active" data-tcnt="10" data-tmins="12">10문항 (12분)</button>
+              <button class="chip" data-tcnt="15" data-tmins="18">15문항 (18분)</button>
+              <button class="chip" data-tcnt="20" data-tmins="22">20문항 (22분)</button>
+            </div>
+            <div class="gap-8">
+              <button class="btn btn-primary" style="flex:1.15;" id="startTopicInstantBtn">📘 즉시 해설 무한 드릴</button>
+              <button class="btn btn-warn" style="flex:1;" id="startTopicTimedBtn">⏱️ 집중 타임어택</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="topicInstantView" class="hidden">
+          <div class="exam-topbar">
+            <div>
+              <div style="font-size:11px;color:var(--text-muted);font-weight:700;" id="tiTopicName">집중 드릴</div>
+              <div style="font-size:14.5px;font-weight:900;" id="tiSessionScore">세션 0/0 (0%)</div>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:11px;color:var(--text-muted);font-weight:700;">경과 시간</div>
+              <div class="q-timer" id="tiStopwatch">00초</div>
+            </div>
+            <button class="btn btn-outline btn-sm" id="exitTopicInstantBtn">유형 선택</button>
+          </div>
+          <div class="card" id="tiQuestionCard"></div>
+        </div>
       </div>
 
       <div id="esub-vault" class="hidden">
@@ -747,6 +849,15 @@
 
       <div class="card">
         <div class="card-title">
+          <span>🎯 핵심 4대장 16유형 숙련도 맵</span>
+          <span class="muted" id="masterySummaryText">0/16 마스터</span>
+        </div>
+        <div class="muted" style="margin-bottom:4px;">초록: 80점+ &amp; 평균 55초 이하 달성 / 빨강: 70점 미만 취약</div>
+        <div id="coreMasteryGrid" class="mastery-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
           <span>120일 합격 잔디 (2027.1.1 ~ 4.30)</span>
           <span class="muted" id="grassSummaryText">0일 출석</span>
         </div>
@@ -806,8 +917,8 @@
   'use strict';
 
   // ==================== CORE CONSTANTS & STATE ====================
-  const STORAGE_KEY = 'seoul_ncs_trainer_v5';
-  const LEGACY_KEYS = ['seoul_ncs_trainer_v4', 'seoul_ncs_trainer_v3', 'seoul_ncs_trainer_v2', 'seoul_ncs_trainer_v1'];
+  const STORAGE_KEY = 'seoul_ncs_trainer_v7';
+  const LEGACY_KEYS = ['seoul_ncs_trainer_v6', 'seoul_ncs_trainer_v5', 'seoul_ncs_trainer_v4', 'seoul_ncs_trainer_v3', 'seoul_ncs_trainer_v2', 'seoul_ncs_trainer_v1'];
   const DOMAINS = ['의사소통', '수리', '문제해결', '자원관리', '대인관계'];
   const CAUSES = ['계산실수', '각주/발문함정', '개념부족', '시간초과'];
   const SRS_INTERVALS = [1, 3, 7, 14, 30]; // days
@@ -850,6 +961,7 @@
       examHistory: [],
       wrongVault: [],
       seenIds: {},
+      topicStats: {},
       routineByDate: {},
       activityPoints: {}, // 'YYYY-MM-DD' -> points (1..4+)
       activeDates: []
@@ -881,6 +993,7 @@
           customQuestions: Array.isArray(p.customQuestions) ? p.customQuestions : [],
           wrongVault: Array.isArray(p.wrongVault) ? p.wrongVault : [],
           seenIds: (p.seenIds && typeof p.seenIds === 'object') ? p.seenIds : {},
+          topicStats: (p.topicStats && typeof p.topicStats === 'object') ? p.topicStats : {},
           activityPoints: p.activityPoints || {}
         };
         // Migrate legacy masteredCards to srsMap if present
@@ -889,6 +1002,17 @@
             if (!merged.srsMap[cid]) merged.srsMap[cid] = { level: 1, nextDue: todayStr(3) };
           });
         }
+        // Migrate v6 topicStats keys to v7 IDs seamlessly
+        const v6KeyMap = {
+          combperm: 'math_combperm', salt: 'math_salt', speed: 'math_speed',
+          data: 'data_basic', work: 'math_work', profit: 'math_profit', eqseq: 'math_eqseq'
+        };
+        Object.keys(v6KeyMap).forEach(oldK => {
+          const newK = v6KeyMap[oldK];
+          if (merged.topicStats[oldK] && !merged.topicStats[newK]) {
+            merged.topicStats[newK] = merged.topicStats[oldK];
+          }
+        });
         return merged;
       }
     } catch (e) {}
@@ -3014,6 +3138,62 @@
         chain: '~친환경투자 → 탄소인증 → 조달가점 → ~등급하락 → ~수입반토막',
         contra: '수입반토막 → 등급하락 → ~조달가점 → ~탄소인증 → 친환경투자'
       }
+      ,{
+        conds: ['(가) 주민참여예산이 통과되면, 공원 조명이 교체된다.', '(나) 공원 조명이 교체되면, 야간 민원이 늘지 않는다.', '(다) 방범 순찰을 줄이면, 야간 민원이 는다.', '(라) 구청 협약이 결렬되지 않으면, 주민참여예산이 통과된다.'],
+        ok: '방범 순찰을 줄이면, 구청 협약이 결렬된다.',
+        w: ['야간 민원이 늘지 않으면, 주민참여예산이 통과된 것이다.', '구청 협약이 결렬되면, 공원 조명이 교체된다.', '방범 순찰을 유지하면, 공원 조명이 교체된다.'],
+        chain: '~협약결렬 → 예산통과 → 조명교체 → ~민원증가 → ~순찰축소',
+        contra: '순찰축소 → 민원증가 → ~조명교체 → ~예산통과 → 협약결렬'
+      },
+      {
+        conds: ['(가) 클라우드 전환이 완료되면, 종이 서류가 폐기된다.', '(나) 종이 서류가 폐기되면, 문서고 임대료가 발생하지 않는다.', '(다) 법정 보존기한이 연장되면, 문서고 임대료가 발생한다.', '(라) 정보보안 심사를 통과하면, 클라우드 전환이 완료된다.'],
+        ok: '법정 보존기한이 연장되면, 정보보안 심사를 통과하지 못한 것이다.',
+        w: ['문서고 임대료가 발생하지 않으면, 클라우드 전환이 완료된 것이다.', '법정 보존기한이 연장되지 않으면, 종이 서류가 폐기된다.', '종이 서류가 폐기되면, 정보보안 심사를 통과한 것이다.'],
+        chain: '보안통과 → 클라우드완료 → 서류폐기 → ~임대료발생 → ~기한연장',
+        contra: '기한연장 → 임대료발생 → ~서류폐기 → ~클라우드완료 → ~보안통과'
+      },
+      {
+        conds: ['(가) 유연근무제가 확대되면, 핵심 협업시간(Core Time)이 지정된다.', '(나) 핵심 협업시간이 지정되면, 불필요한 심야 보고가 사라진다.', '(다) 긴급 감사에 착수하면, 불필요한 심야 보고가 사라지지 않는다.', '(라) 노사 협의가 타결되면, 유연근무제가 확대된다.'],
+        ok: '긴급 감사에 착수하면, 노사 협의가 타결되지 않은 것이다.',
+        w: ['핵심 협업시간이 지정되면, 노사 협의가 타결된 것이다.', '긴급 감사에 착수하지 않으면, 유연근무제가 확대된다.', '유연근무제가 확대되지 않으면, 긴급 감사에 착수한 것이다.'],
+        chain: '노사타결 → 유연확대 → 코어타임 → ~심야보고 → ~긴급감사',
+        contra: '긴급감사 → 심야보고 → ~코어타임 → ~유연확대 → ~노사타결'
+      },
+      {
+        conds: ['(가) 대관 취소 위약금을 인상하면, 상습 노쇼 단체가 줄어든다.', '(나) 상습 노쇼 단체가 줄어들면, 공연장 가동률이 하락하지 않는다.', '(다) 무대 음향 설비가 고장 나면, 공연장 가동률이 하락한다.', '(라) 이사회가 규정 개정을 승인하면, 대관 취소 위약금을 인상한다.'],
+        ok: '무대 음향 설비가 고장 나면, 이사회가 규정 개정을 승인하지 않은 것이다.',
+        w: ['상습 노쇼 단체가 줄어들면, 이사회가 규정 개정을 승인한 것이다.', '무대 음향 설비가 정상이라면, 대관 취소 위약금을 인상한다.', '공연장 가동률이 유지되면, 상습 노쇼 단체가 줄어든 것이다.'],
+        chain: '이사회승인 → 위약금인상 → 노쇼감소 → ~가동률하락 → ~음향고장',
+        contra: '음향고장 → 가동률하락 → ~노쇼감소 → ~위약금인상 → ~이사회승인'
+      },
+      {
+        conds: ['(가) 직무급제가 도입되면, 근속 연공 비중이 축소된다.', '(나) 근속 연공 비중이 축소되면, 인건비 총액이 급증하지 않는다.', '(다) 정원을 20% 이상 늘리면, 인건비 총액이 급증한다.', '(라) 행안부 지침이 개정되면, 직무급제가 도입된다.'],
+        ok: '정원을 20% 이상 늘리면, 행안부 지침이 개정되지 않은 것이다.',
+        w: ['인건비 총액이 급증하지 않으면, 직무급제가 도입된 것이다.', '행안부 지침이 개정되지 않으면, 정원을 20% 이상 늘린다.', '근속 연공 비중이 축소되면, 행안부 지침이 개정된 것이다.'],
+        chain: '지침개정 → 직무급도입 → 연공축소 → ~인건비급증 → ~정원20%증원',
+        contra: '정원20%증원 → 인건비급증 → ~연공축소 → ~직무급도입 → ~지침개정'
+      },
+      {
+        conds: ['(가) 전기차 충전기를 증설하면, 친환경 인증 가점을 받는다.', '(나) 친환경 인증 가점을 받으면, 경영평가 C등급 이하로 떨어지지 않는다.', '(다) 중대안전사고가 발생하면, 경영평가 C등급 이하로 떨어진다.', '(라) 추경 예산이 배정되지 않으면, 전기차 충전기를 증설하지 못한다.'],
+        ok: '전기차 충전기를 증설하면, 중대안전사고가 발생하지 않는다.',
+        w: ['경영평가 C등급 이하로 떨어지지 않으면, 전기차 충전기를 증설한 것이다.', '추경 예산이 배정되면, 반드시 전기차 충전기를 증설한다.', '중대안전사고가 발생하지 않으면, 친환경 인증 가점을 받는다.'],
+        chain: '충전기증설 → 친환경가점 → ~C등급이하 → ~중대사고',
+        contra: '중대사고 → C등급이하 → ~친환경가점 → ~충전기증설'
+      },
+      {
+        conds: ['(가) 오픈 API를 개방하면, 민간 앱 개발이 활발해진다.', '(나) 민간 앱 개발이 활발해지면, 시민 민원 전화가 줄어든다.', '(다) 콜센터 인력을 늘려야 하는 상황이면, 시민 민원 전화가 줄어들지 않는다.', '(라) 데이터 표준화를 마치지 않으면, 오픈 API를 개방할 수 없다.'],
+        ok: '콜센터 인력을 늘려야 하는 상황이면, 오픈 API를 개방하지 않은 것이다.',
+        w: ['데이터 표준화를 마치면, 반드시 오픈 API를 개방한다.', '시민 민원 전화가 줄어들면, 오픈 API를 개방한 것이다.', '콜센터 인력을 늘리지 않으면, 민간 앱 개발이 활발해진다.'],
+        chain: 'API개방 → 민간앱활발 → 민원전화감소 → ~콜센터증원',
+        contra: '콜센터증원 → ~민원전화감소 → ~민간앱활발 → ~API개방'
+      },
+      {
+        conds: ['(가) 사전 컨설팅 감사를 받으면, 적극행정 면책이 인정된다.', '(나) 적극행정 면책이 인정되면, 실무자가 징계받지 않는다.', '(다) 고의적 예산 유용이 적발되면, 실무자가 징계받는다.', '(라) 감사실에 서류를 제출하지 않으면, 사전 컨설팅 감사를 받지 못한다.'],
+        ok: '고의적 예산 유용이 적발되면, 사전 컨설팅 감사를 받지 않은 것이다.',
+        w: ['감사실에 서류를 제출하면, 반드시 적극행정 면책이 인정된다.', '실무자가 징계받지 않으면, 사전 컨설팅 감사를 받은 것이다.', '고의적 예산 유용이 적발되지 않으면, 실무자가 징계받지 않는다.'],
+        chain: '사전컨설팅 → 면책인정 → ~실무자징계 → ~예산유용',
+        contra: '예산유용 → 실무자징계 → ~면책인정 → ~사전컨설팅'
+      }
     ];
     const s = pick(sets);
     const shuffled = shuffle([makeChoice(s.ok, true), ...s.w.map(x => makeChoice(x, false))]);
@@ -3283,6 +3463,69 @@
         w: ['모든 외부 공개 보고서는 공공데이터 개방 파일이다.', '개인정보 비식별화 검증을 통과한 파일은 모두 외부 공개 보고서이다.', '어떤 외부 공개 보고서도 비식별화 검증을 거치지 않는다.'],
         tip: '[어떤 외부 보고서 → 공공데이터 개방 파일 → 비식별화 검증 통과] 한 줄 연결!',
         detail: '<ul><li><strong>삼단논법 연결:</strong> 특칭(어떤 외부 공개 보고서) → 공공데이터 개방 파일 → 비식별화 검증 통과. 따라서 <strong>"어떤 외부 공개 보고서는 비식별화 검증을 통과해야 한다"</strong>가 유일한 필연 결론입니다.</li></ul>'
+      }
+      ,{
+        p1: '모든 소액수의계약(2천만 원 이하) 건은 2개 이상의 비교견적을 첨부해야 한다.',
+        p2: '어떤 긴급 복구 용역은 2개 이상의 비교견적을 첨부하지 않았다.',
+        ask: '위 두 전제가 모두 참일 때, <strong>반드시 참인 결론</strong>은?',
+        ok: '어떤 긴급 복구 용역은 일반 소액수의계약 대상이 아니다.',
+        w: ['모든 긴급 복구 용역은 소액수의계약 대상이 아니다.', '비교견적을 첨부한 계약은 모두 소액수의계약이다.', '어떤 소액수의계약은 비교견적을 첨부하지 않아도 된다.'],
+        tip: '1전제 대우(~비교견적 → ~소액수의계약)를 2전제(어떤 긴급복구 → ~비교견적)에 연결!',
+        detail: '<ul><li><strong>대우 연결:</strong> 어떤 긴급 복구 용역 → 비교견적 미첨부 → 일반 소액수의계약 아님. 결론에 "어떤"을 유지해야 정확합니다.</li></ul>'
+      },
+      {
+        p1: '어떠한 개인정보 포함 문서도 암호화 없이 외부 메일로 발송할 수 없다.',
+        p2: '모든 행사 참가자 명단은 개인정보 포함 문서이다.',
+        ask: '위 두 전제가 모두 참일 때, <strong>반드시 참인 결론</strong>은?',
+        ok: '어떠한 행사 참가자 명단도 암호화 없이 외부 메일로 발송할 수 없다.',
+        w: ['암호화 없이 외부 메일로 발송할 수 없는 문서는 모두 행사 참가자 명단이다.', '어떤 행사 참가자 명단은 암호화 없이 외부 발송이 가능하다.', '행사 참가자 명단이 아니면 암호화 없이 발송할 수 있다.'],
+        tip: '[행사 참가자 명단 ⊂ 개인정보 포함 문서] → 암호화 없이 외부 발송 절대 불가!',
+        detail: '<ul><li><strong>포함 관계:</strong> 행사 참가자 명단 → 개인정보 문서 → ~무암호 외부발송. 따라서 어떠한 행사 참가자 명단도 암호화 없이 외부 발송 불가!</li></ul>'
+      },
+      {
+        p1: '모든 ZEB(제로에너지건축물) 인증 건물은 고단열 패시브 설계를 적용한다.',
+        p2: '어떤 신축 공공도서관은 ZEB 인증 건물이다.',
+        ask: '위 두 전제가 모두 참일 때, <strong>반드시 참인 결론</strong>은?',
+        ok: '어떤 신축 공공도서관은 고단열 패시브 설계를 적용한다.',
+        w: ['모든 신축 공공도서관은 고단열 패시브 설계를 적용한다.', '고단열 패시브 설계를 적용한 건물은 모두 ZEB 인증 건물이다.', '어떤 ZEB 인증 건물도 신축 공공도서관이 아니다.'],
+        tip: '특칭(어떤 신축 도서관) + 전칭(모든 ZEB → 패시브) = 특칭 결론(어떤 신축 도서관 → 패시브)!',
+        detail: '<ul><li><strong>삼단논법:</strong> 어떤 신축 공공도서관 → ZEB 인증 → 고단열 패시브 설계 적용. "모든"으로 과장한 선지는 오답!</li></ul>'
+      },
+      {
+        p1: '모든 이해충돌 신고 대상자는 해당 심사위원회에서 제척·회피해야 한다.',
+        p2: '어떤 외부 평가위원은 해당 심사위원회에서 제척·회피하지 않았다.',
+        ask: '위 두 전제가 모두 참일 때, <strong>반드시 참인 결론</strong>은?',
+        ok: '어떤 외부 평가위원은 이해충돌 신고 대상자가 아니다.',
+        w: ['모든 외부 평가위원은 이해충돌 신고 대상자가 아니다.', '제척·회피한 사람은 모두 이해충돌 신고 대상자이다.', '어떤 이해충돌 신고 대상자는 제척·회피하지 않아도 된다.'],
+        tip: '대우(~제척·회피 → ~이해충돌 대상자)에 특칭 전제(어떤 외부 평가위원)를 바로 이으세요!',
+        detail: '<ul><li><strong>대우 연결:</strong> 어떤 외부 평가위원 → 제척·회피 안 함 → 이해충돌 신고 대상자 아님!</li></ul>'
+      },
+      {
+        p1: '모든 3차 방어선(내부감사기구) 직원은 경영진과 독립된 보고선을 가진다.',
+        p2: '어떤 실무 부서 직원은 경영진과 독립된 보고선을 가지지 않는다.',
+        ask: '위 두 전제가 모두 참일 때, <strong>반드시 참인 결론</strong>은?',
+        ok: '어떤 실무 부서 직원은 3차 방어선 직원이 아니다.',
+        w: ['모든 실무 부서 직원은 3차 방어선 직원이 아니다.', '독립된 보고선을 가진 직원은 모두 3차 방어선 직원이다.', '어떤 3차 방어선 직원은 독립된 보고선을 가지지 않는다.'],
+        tip: '1전제 대우(~독립 보고선 → ~3차 방어선)를 2전제(어떤 실무 직원 → ~독립 보고선)와 결합!',
+        detail: '<ul><li><strong>대우 연결:</strong> 어떤 실무 부서 직원 → 독립 보고선 X → 3차 방어선 직원 X.</li></ul>'
+      },
+      {
+        p1: '어떠한 전결 범위 초과 안건도 팀장 단독 서명으로 확정할 수 없다.',
+        p2: '모든 3천만 원 이상 계약은 전결 범위 초과 안건이다.',
+        ask: '위 두 전제가 모두 참일 때, <strong>반드시 참인 결론</strong>은?',
+        ok: '어떠한 3천만 원 이상 계약도 팀장 단독 서명으로 확정할 수 없다.',
+        w: ['팀장 단독 서명으로 확정할 수 없는 안건은 모두 3천만 원 이상 계약이다.', '어떤 3천만 원 이상 계약은 팀장 단독 서명으로 확정 가능하다.', '3천만 원 미만 계약은 모두 팀장 단독 서명으로 확정할 수 있다.'],
+        tip: '[3천만 원 이상 계약 ⊂ 전결 초과 안건] → 팀장 단독 확정 불가!',
+        detail: '<ul><li><strong>포함 연결:</strong> 3천만 원 이상 계약 → 전결 초과 → ~팀장 단독 확정.</li></ul>'
+      },
+      {
+        p1: '모든 우수 장애인고용 기관은 장애 유형별 맞춤형 직무를 운영한다.',
+        p2: '어떤 맞춤형 직무 운영 기관은 직무 지도원을 상시 배치한다.',
+        ask: '위 두 전제만으로 <strong>반드시 참이라고 단정할 수 있는 것</strong>은?',
+        ok: '어떤 직무 지도원 상시 배치 기관은 장애 유형별 맞춤형 직무를 운영한다.',
+        w: ['어떤 우수 장애인고용 기관은 직무 지도원을 상시 배치한다.', '모든 직무 지도원 상시 배치 기관은 우수 장애인고용 기관이다.', '맞춤형 직무를 운영하지 않는 기관은 직무 지도원을 배치하지 않는다.'],
+        tip: '매개어(맞춤형 직무 운영)가 1전제에선 서술어, 2전제에선 특칭 주어! 두 집단 연결은 끊기지만 "어떤 A는 B" ↔ "어떤 B는 A" 단순 환위는 항상 참!',
+        detail: '<ul><li><strong>정답 근거:</strong> 2전제("어떤 맞춤형 직무 운영 기관은 직무 지도원을 상시 배치")의 단순 환위인 <strong>"어떤 직무 지도원 상시 배치 기관은 맞춤형 직무를 운영한다"</strong>만 필연적으로 참입니다.</li></ul>'
       }
     ];
     const s = pick(sets);
@@ -4066,6 +4309,1327 @@
     };
   }
 
+
+  // ==================== v6 SPECIALIZED MATH & DATA ENGINES (+15 DYNAMIC TYPES) ====================
+
+  // --- [A] 조합 · 순열 · 확률 (5 New + genMathProbability = 6 Types) ---
+  function genMathCombVsPerm() {
+    const n = pick([5, 6, 7, 8]);
+    const isPerm = pick([true, false]);
+    const permVal = n * (n - 1);
+    const combVal = (n * (n - 1)) / 2;
+    const ansVal = isPerm ? permVal : combVal;
+    const trapVal = isPerm ? combVal : permVal;
+
+    const permScenarios = [
+      `부서원 <strong>${n}명</strong> 중에서 <strong>회장 1명과 부회장 1명</strong>을 각각 뽑는 경우의 수는?`,
+      `발표자 후보 <strong>${n}명</strong> 중에서 <strong>1번째 발표자와 2번째 발표자</strong>를 순서대로 정하는 경우의 수는?`,
+      `서로 다른 숫자 카드 <strong>${n}장</strong>(1~${n}) 중 2장을 뽑아 만들 수 있는 <strong>두 자리 자연수</strong>의 개수는?`
+    ];
+    const combScenarios = [
+      `부서원 <strong>${n}명</strong> 중에서 자격이 동일한 <strong>공동 대표 2명</strong>을 뽑는 경우의 수는?`,
+      `제안된 신규 사업 <strong>${n}개</strong> 중에서 동등한 조건으로 <strong>지원 대상 2개</strong>를 고르는 경우의 수는?`,
+      `회의 참석자 <strong>${n}명</strong> 중에서 자료 검토를 함께 맡을 <strong>검토 위원 2명</strong>을 뽑는 경우의 수는?`
+    ];
+    const stem = isPerm ? pick(permScenarios) : pick(combScenarios);
+    const extras = [ansVal + n, Math.max(2, ansVal - n), n * 2, n * n].filter(v => v !== ansVal && v !== trapVal);
+    const shuffled = shuffle([
+      makeChoice(`${ansVal}가지`, true),
+      makeChoice(`${trapVal}가지`, false),
+      makeChoice(`${extras[0]}가지`, false),
+      makeChoice(`${extras[1]}가지`, false)
+    ]);
+    return {
+      domain: '수리', cat: '수리·순열조합구분', isKiller: false,
+      stem, extraHtml: '',
+      choices: shuffled.map(c => c.text),
+      ans: shuffled.findIndex(c => c.isRight),
+      tip: isPerm
+        ? `3초 판별: A·B 자리를 바꿨을 때 다른 결과(회장↔부회장, 1번↔2번) = 순열(${n}P2 = ${n}×${n-1})! 나누기 2 금지!`
+        : `3초 판별: A·B 자리를 바꿔도 똑같은 팀(공동 대표·위원) = 조합(${n}C2 = ${n}×${n-1} ÷ 2)! 중복 제거 ÷2 필수!`,
+      detail: isPerm
+        ? `<ul><li><strong>1단계 (순열 vs 조합 판별):</strong> (A, B)와 (B, A)의 자리를 바꾸면 역할/순서가 달라지므로 <strong>순열(P, 순서 O)</strong>입니다.</li><li><strong>2단계 (계산):</strong> 첫 자리 ${n}명 × 둘째 자리 ${n-1}명 = <strong>${permVal}가지</strong>. (함정: 2로 나눈 조합값 ${combVal}가지 주의!)</li></ul>`
+        : `<ul><li><strong>1단계 (순열 vs 조합 판별):</strong> (A, B)를 뽑으나 (B, A)를 뽑으나 똑같은 2명이므로 <strong>조합(C, 순서 X)</strong>입니다.</li><li><strong>2단계 (계산):</strong> (${n} × ${n-1}) ÷ (2 × 1) = ${permVal} ÷ 2 = <strong>${combVal}가지</strong>. (함정: 나누지 않은 순열값 ${permVal}가지 주의!)</li></ul>`
+    };
+  }
+
+  function genMathComb3() {
+    const isComb = pick([true, false]);
+    if (isComb) {
+      const n = pick([6, 7, 8, 9]);
+      const p3 = n * (n - 1) * (n - 2);
+      const ansVal = p3 / 6;
+      const trapDiv3 = Math.round(p3 / 3); // classic mistake: dividing by 3 instead of 3!=6!
+      const trapDiv2 = Math.round(p3 / 2);
+      const extras = [trapDiv3, trapDiv2, ansVal + n, Math.max(4, ansVal - n)].filter((v, i, a) => v !== ansVal && a.indexOf(v) === i);
+      const shuffled = shuffle([makeChoice(`${ansVal}가지`, true), ...extras.slice(0, 3).map(v => makeChoice(`${v}가지`, false))]);
+      return {
+        domain: '수리', cat: '수리·3명조합(nC3)', isKiller: false,
+        stem: `후보자 <strong>${n}명</strong> 중에서 자격이 동일한 <strong>심사위원 3명</strong>을 뽑는 경우의 수는?`,
+        extraHtml: '',
+        choices: shuffled.map(c => c.text),
+        ans: shuffled.findIndex(c => c.isRight),
+        tip: `3명 조합(${n}C3)은 3이 아니라 3! = 3×2×1 = 6으로 나눠야 합니다! 분자에서 6을 먼저 약분하면 암산 5초 컷!`,
+        detail: `<ul><li><strong>1단계 (조합 판별):</strong> 3명의 직책·순서 구분이 없으므로 <strong>조합(${n}C3)</strong>입니다.</li><li><strong>2단계 (공식 &amp; 약분):</strong> (${n} × ${n-1} × ${n-2}) ÷ (3 × 2 × 1) = ${p3} ÷ <strong>6</strong> = <strong>${ansVal}가지</strong>.</li><li><strong>함정 주의:</strong> 3으로만 나눈 ${trapDiv3}가지를 찍는 실수가 가장 많습니다! 3명의 줄세우기 중복은 3! = 6가지입니다.</li></ul>`
+      };
+    } else {
+      const n = pick([4, 5, 6]);
+      const ansVal = n * (n - 1) * (n - 2);
+      const trapComb = ansVal / 6;
+      const extras = [trapComb, ansVal / 2, ansVal + n * 2, Math.max(6, ansVal - n * 2)].filter((v, i, a) => v !== ansVal && a.indexOf(v) === i);
+      const shuffled = shuffle([makeChoice(`${ansVal}가지`, true), ...extras.slice(0, 3).map(v => makeChoice(`${v}가지`, false))]);
+      return {
+        domain: '수리', cat: '수리·3직책순열(nP3)', isKiller: false,
+        stem: `팀원 <strong>${n}명</strong> 중에서 <strong>팀장 1명, 회계 1명, 서기 1명</strong>을 각각 다르게 뽑아 배정하는 경우의 수는?`,
+        extraHtml: '',
+        choices: shuffled.map(c => c.text),
+        ans: shuffled.findIndex(c => c.isRight),
+        tip: `직책(팀장·회계·서기)이 서로 다르면 순서가 살아있는 순열(${n}P3 = ${n}×${n-1}×${n-2})! 나누기 금지!`,
+        detail: `<ul><li><strong>1단계 (순열 판별):</strong> 누가 팀장·회계·서기를 맡느냐에 따라 결과가 달라지므로 <strong>순열(${n}P3)</strong>입니다.</li><li><strong>2단계 (계산):</strong> 팀장(${n}명) × 회계(${n-1}명) × 서기(${n-2}명) = <strong>${ansVal}가지</strong>. (조합값 ${trapComb}가지와 혼동 주의!)</li></ul>`
+      };
+    }
+  }
+
+  function genMathLineUp() {
+    const mode = pick(['adj', 'nonadj', 'ends']);
+    if (mode === 'adj') {
+      const n = pick([4, 5]);
+      // n people, 2 specific adjacent -> (n-1)! * 2!
+      const fact = n === 4 ? 6 : 24;
+      const ansVal = fact * 2;
+      const trapNoSwap = fact; // forgetting *2!
+      const totalFact = n === 4 ? 24 : 120;
+      const extras = [trapNoSwap, totalFact, ansVal + 6, Math.max(4, ansVal - 4)].filter((v, i, a) => v !== ansVal && a.indexOf(v) === i);
+      const shuffled = shuffle([makeChoice(`${ansVal}가지`, true), ...extras.slice(0, 3).map(v => makeChoice(`${v}가지`, false))]);
+      return {
+        domain: '수리', cat: '수리·이웃줄세우기', isKiller: false,
+        stem: `<strong>${n}명</strong>의 발표자가 일렬로 순서를 정할 때, <strong>김 대리와 이 대리가 반드시 연달아(이웃하여) 발표</strong>하는 경우의 수는?`,
+        extraHtml: '',
+        choices: shuffled.map(c => c.text),
+        ans: shuffled.findIndex(c => c.isRight),
+        tip: `이웃 조건 공식: [2명을 1명 덩어리로 묶어 줄세우기(${n-1}!)] × [묶음 안 자리바꿈(2! = ×2)]! 곱하기 2 빼먹기 주의!`,
+        detail: `<ul><li><strong>1단계 (덩어리 묶기):</strong> 김·이 2명을 1묶음으로 보면 총 <strong>${n-1}덩어리</strong> → 줄세우기 = ${n-1}! = <strong>${fact}가지</strong>.</li><li><strong>2단계 (묶음 내부 순서):</strong> 묶음 안에서 (김→이) / (이→김) 자리 바꾸기 = <strong>2가지</strong>.</li><li><strong>3단계 (곱의 법칙):</strong> ${fact} × 2 = <strong>${ansVal}가지</strong>. (함정: ×2를 빠뜨린 ${trapNoSwap}가지 주의!)</li></ul>`
+      };
+    } else if (mode === 'nonadj') {
+      const n = pick([4, 5]);
+      const totalFact = n === 4 ? 24 : 120;
+      const adjVal = (n === 4 ? 6 : 24) * 2;
+      const ansVal = totalFact - adjVal; // 12 or 72
+      const extras = [adjVal, totalFact, ansVal + 6, Math.max(4, ansVal - 6)].filter((v, i, a) => v !== ansVal && a.indexOf(v) === i);
+      const shuffled = shuffle([makeChoice(`${ansVal}가지`, true), ...extras.slice(0, 3).map(v => makeChoice(`${v}가지`, false))]);
+      return {
+        domain: '수리', cat: '수리·비이웃줄세우기', isKiller: false,
+        stem: `<strong>${n}명</strong>이 한 줄로 발표 순서를 정할 때, <strong>특정 2명이 서로 이웃하지 않게</strong> 배열하는 경우의 수는?`,
+        extraHtml: '',
+        choices: shuffled.map(c => c.text),
+        ans: shuffled.findIndex(c => c.isRight),
+        tip: `2명 비이웃은 [전체(${n}!) − 2명이 이웃하는 경우(${n-1}!×2)] 여사건 뺄셈이 가장 빠르고 실수가 없습니다!`,
+        detail: `<ul><li><strong>1단계 (전체 줄세우기):</strong> ${n}! = <strong>${totalFact}가지</strong>.</li><li><strong>2단계 (반대 경우 = 2명 이웃):</strong> ${n-1}! × 2 = <strong>${adjVal}가지</strong>.</li><li><strong>3단계 (여사건 뺄셈):</strong> ${totalFact} − ${adjVal} = <strong>${ansVal}가지</strong>.</li></ul>`
+      };
+    } else {
+      const n = pick([5, 6]);
+      // A and B at both ends (either A...B or B...A) -> 2 * (n-2)!
+      const midFact = n === 5 ? 6 : 24;
+      const ansVal = midFact * 2; // 12 or 48
+      const extras = [midFact, midFact * 3, midFact * 4, Math.max(4, ansVal - 4)].filter((v, i, a) => v !== ansVal && a.indexOf(v) === i);
+      const shuffled = shuffle([makeChoice(`${ansVal}가지`, true), ...extras.slice(0, 3).map(v => makeChoice(`${v}가지`, false))]);
+      return {
+        domain: '수리', cat: '수리·양끝배열', isKiller: false,
+        stem: `<strong>${n}명</strong>의 발표 순서를 정할 때, <strong>특정 2명(A, B)이 맨 처음과 맨 마지막(양 끝)에 서는</strong> 경우의 수는?`,
+        extraHtml: '',
+        choices: shuffled.map(c => c.text),
+        ans: shuffled.findIndex(c => c.isRight),
+        tip: `양 끝 고정 공식: [양 끝 자리바꿈 2가지(A…B / B…A)] × [가운데 ${n-2}명 줄세우기(${n-2}!)]!`,
+        detail: `<ul><li><strong>1단계 (양 끝 배치):</strong> (A 처음·B 마지막) 또는 (B 처음·A 마지막) = <strong>2가지</strong>.</li><li><strong>2단계 (가운데 ${n-2}명 배열):</strong> ${n-2}! = <strong>${midFact}가지</strong>.</li><li><strong>3단계 (정답):</strong> 2 × ${midFact} = <strong>${ansVal}가지</strong>.</li></ul>`
+      };
+    }
+  }
+
+  function genMathBasicProb() {
+    const sets = [
+      { a: 4, b: 3, mode: 'sameA', label: '2명 모두 내부 위원' },    // C(4,2)/C(7,2) = 6/21 = 2/7
+      { a: 5, b: 3, mode: 'oneEach', label: '내부 1명과 외부 1명' },  // 15/28
+      { a: 4, b: 4, mode: 'oneEach', label: '내부 1명과 외부 1명' },  // 16/28 = 4/7
+      { a: 3, b: 5, mode: 'sameB', label: '2명 모두 외부 위원' },    // 10/28 = 5/14
+      { a: 4, b: 2, mode: 'sameA', label: '2명 모두 내부 위원' },    // 6/15 = 2/5
+      { a: 5, b: 5, mode: 'oneEach', label: '내부 1명과 외부 1명' }   // 25/45 = 5/9
+    ];
+    const s = pick(sets);
+    const tot = s.a + s.b;
+    const denRaw = (tot * (tot - 1)) / 2;
+    let numRaw, calcText;
+    if (s.mode === 'sameA') {
+      numRaw = (s.a * (s.a - 1)) / 2;
+      calcText = `내부 ${s.a}명 중 2명 = ${s.a}C2 = <strong>${numRaw}가지</strong>`;
+    } else if (s.mode === 'sameB') {
+      numRaw = (s.b * (s.b - 1)) / 2;
+      calcText = `외부 ${s.b}명 중 2명 = ${s.b}C2 = <strong>${numRaw}가지</strong>`;
+    } else {
+      numRaw = s.a * s.b;
+      calcText = `내부 ${s.a}명 중 1명 × 외부 ${s.b}명 중 1명 = ${s.a} × ${s.b} = <strong>${numRaw}가지</strong>`;
+    }
+    const g = gcd(numRaw, denRaw);
+    const num = numRaw / g, den = denRaw / g;
+    const ansStr = `${num}/${den}`;
+    // Generate distinct plausible fraction distractors
+    const candFracs = [
+      `${den - num}/${den}`,
+      `${Math.max(1, num - 1)}/${den}`,
+      `${Math.min(den - 1, num + 1)}/${den}`,
+      `${num}/${den + 1}`,
+      `${num + 1}/${den + 2}`
+    ].filter(x => {
+      const [p, q] = x.split('/').map(Number);
+      return p > 0 && p < q && p / q !== num / den;
+    }).map(x => {
+      const [p, q] = x.split('/').map(Number);
+      const gg = gcd(p, q);
+      return `${p/gg}/${q/gg}`;
+    });
+    const uniqW = [...new Set(candFracs)].filter(x => x !== ansStr).slice(0, 3);
+    const shuffled = shuffle([makeChoice(ansStr, true), ...uniqW.map(w => makeChoice(w, false))]);
+    return {
+      domain: '수리', cat: '수리·확률계산', isKiller: false,
+      stem: `내부 위원 <strong>${s.a}명</strong>과 외부 위원 <strong>${s.b}명</strong> 중 무작위로 2명을 뽑을 때, <strong>${s.label}이 뽑힐 확률</strong>은?`,
+      extraHtml: '',
+      choices: shuffled.map(c => c.text),
+      ans: shuffled.findIndex(c => c.isRight),
+      tip: `확률 = (원하는 경우의 수) ÷ (전체 ${tot}명 중 2명 뽑는 조합 ${tot}C2 = ${denRaw})! 뽑기 순서가 없으니 분자·분모 모두 조합(C)으로 계산!`,
+      detail: `<ul><li><strong>1단계 (분모 = 전체 경우의 수):</strong> ${tot}C2 = (${tot} × ${tot-1}) ÷ 2 = <strong>${denRaw}가지</strong>.</li><li><strong>2단계 (분자 = 조건 만족 경우):</strong> ${calcText}.</li><li><strong>3단계 (기약분수 약분):</strong> ${numRaw}/${denRaw} = <strong>${ansStr}</strong>.</li></ul>`
+    };
+  }
+
+  function genMathHandshake() {
+    const n = pick([6, 7, 8, 9, 10]);
+    const isSingle = pick([true, false]);
+    const c2 = (n * (n - 1)) / 2;
+    const p2 = n * (n - 1);
+    const ansVal = isSingle ? c2 : p2;
+    const trapVal = isSingle ? p2 : c2;
+    const extras = [ansVal + n, Math.max(4, ansVal - n), n * n].filter(v => v !== ansVal && v !== trapVal);
+    const shuffled = shuffle([
+      makeChoice(`${ansVal}회`, true),
+      makeChoice(`${trapVal}회`, false),
+      makeChoice(`${extras[0]}회`, false),
+      makeChoice(`${extras[1]}회`, false)
+    ]);
+    return {
+      domain: '수리', cat: '수리·악수/리그전', isKiller: false,
+      stem: isSingle
+        ? `서울시 산하 <strong>${n}개 기관</strong> 대표가 모여 서로 빠짐없이 <strong>정확히 한 번씩 악수</strong>(또는 업무협약)를 나눌 때, 총 횟수는?`
+        : `<strong>${n}개 팀</strong>이 참가한 대회에서 모든 팀이 서로 <strong>홈 경기 1회, 원정 경기 1회씩(총 2회씩)</strong> 맞붙는다면 전체 경기 수는?`,
+      extraHtml: '',
+      choices: shuffled.map(c => c.text),
+      ans: shuffled.findIndex(c => c.isRight),
+      tip: isSingle
+        ? `악수·단일 풀리그 = 2팀 고르기 조합(${n}C2 = ${n}×${n-1} ÷ 2)! A-B와 B-A는 같은 1회이므로 반드시 ÷2!`
+        : `홈&어웨이(2회씩 맞대결) = 순열(${n}P2 = ${n}×${n-1})! A홈-B원정과 B홈-A원정이 별개이므로 ÷2 하지 않습니다!`,
+      detail: isSingle
+        ? `<ul><li><strong>조합 공식 적용:</strong> ${n}개 기관 중 2개를 뽑아 짝짓는 경우 = ${n}C2 = (${n} × ${n-1}) ÷ 2 = <strong>${c2}회</strong>.</li><li><strong>함정 주의:</strong> 나누기 2를 빠뜨린 ${p2}회는 A↔B를 두 번 센 중복값입니다.</li></ul>`
+        : `<ul><li><strong>순열 공식 적용:</strong> 단일 리그(${c2}회)를 홈·원정 2번씩 치르므로 ${c2} × 2 = ${n} × ${n-1} = <strong>${p2}회</strong>.</li></ul>`
+    };
+  }
+
+  // --- [B] 소금물 · 가중평균 확장 (3 New + 2 Existing = 5 Types) ---
+  function genMathSaltWaterChange() {
+    const sets = [
+      { c: 6, w: 300, dw: -100, ans: 9 },
+      { c: 8, w: 300, dw: -60, ans: 10 },
+      { c: 12, w: 250, dw: -50, ans: 15 },
+      { c: 5, w: 400, dw: -150, ans: 8 },
+      { c: 12, w: 200, dw: 100, ans: 8 },
+      { c: 15, w: 200, dw: 100, ans: 10 },
+      { c: 10, w: 300, dw: 200, ans: 6 },
+      { c: 9, w: 200, dw: 100, ans: 6 }
+    ];
+    const s = pick(sets);
+    const salt = Math.round((s.w * s.c) / 100);
+    const newW = s.w + s.dw;
+    const isEvap = s.dw < 0;
+    const absDw = Math.abs(s.dw);
+    const wrongs = shuffle([s.ans - 1, s.ans + 1, s.ans + 2, s.ans - 2, s.c].filter(v => v > 0 && v !== s.ans)).slice(0, 3);
+    const shuffled = shuffle([makeChoice(`${s.ans}%`, true), ...wrongs.map(v => makeChoice(`${v}%`, false))]);
+    return {
+      domain: '수리', cat: '수리·소금물(물증감)', isKiller: false,
+      stem: `<strong>${s.c}% 소금물 ${s.w}g</strong>에서 <strong>물 ${absDw}g을 ${isEvap ? '증발시켰을' : '더 넣었을'} 때</strong>, 바뀐 소금물의 농도는?`,
+      extraHtml: '',
+      choices: shuffled.map(c => c.text),
+      ans: shuffled.findIndex(c => c.isRight),
+      tip: `물이 증발하거나 추가돼도 [소금의 양 = ${salt}g]은 불변! 변한 소금물 무게(${newW}g)로 소금(${salt}g)만 나누면 10초 컷!`,
+      detail: `<ul><li><strong>1단계 (불변인 소금량):</strong> ${s.w}g × ${s.c}% = <strong>${salt}g</strong>.</li><li><strong>2단계 (바뀐 전체 무게):</strong> ${s.w}g ${isEvap ? '−' : '+'} ${absDw}g = <strong>${newW}g</strong>.</li><li><strong>3단계 (새 농도):</strong> (${salt} ÷ ${newW}) × 100 = <strong>${s.ans}%</strong>.</li></ul>`
+    };
+  }
+
+  function genMathSaltAdd() {
+    const sets = [
+      { c: 10, w: 180, ds: 20, ans: 19 },
+      { c: 10, w: 280, ds: 20, ans: 16 },
+      { c: 5, w: 160, ds: 40, ans: 24 },
+      { c: 4, w: 250, ds: 50, ans: 20 },
+      { c: 10, w: 360, ds: 40, ans: 19 },
+      { c: 5, w: 200, ds: 50, ans: 24 },
+      { c: 10, w: 160, ds: 40, ans: 28 },
+      { c: 5, w: 320, ds: 80, ans: 24 }
+    ];
+    const s = pick(sets);
+    const oldSalt = Math.round((s.w * s.c) / 100);
+    const newSalt = oldSalt + s.ds;
+    const newW = s.w + s.ds;
+    const wrongs = shuffle([s.ans - 2, s.ans + 2, s.ans + 1, s.ans - 1, s.c + Math.round((s.ds / s.w) * 100)].filter(v => v > 0 && v !== s.ans)).slice(0, 3);
+    const shuffled = shuffle([makeChoice(`${s.ans}%`, true), ...wrongs.map(v => makeChoice(`${v}%`, false))]);
+    return {
+      domain: '수리', cat: '수리·소금물(소금추가)', isKiller: false,
+      stem: `<strong>${s.c}% 소금물 ${s.w}g</strong>에 <strong>소금 ${s.ds}g</strong>을 추가로 녹였을 때, 새 소금물의 농도는?`,
+      extraHtml: '',
+      choices: shuffled.map(c => c.text),
+      ans: shuffled.findIndex(c => c.isRight),
+      tip: `소금을 넣으면 분자(소금)와 분모(전체 소금물)에 [${s.ds}g을 위아래 둘 다] 더해야 합니다! 분모에 안 더하는 함정 주의!`,
+      detail: `<ul><li><strong>1단계 (기존 소금):</strong> ${s.w}g × ${s.c}% = <strong>${oldSalt}g</strong>.</li><li><strong>2단계 (추가 후 소금 / 전체 무게):</strong> 소금 = ${oldSalt}+${s.ds} = <strong>${newSalt}g</strong> / 전체 = ${s.w}+${s.ds} = <strong>${newW}g</strong>.</li><li><strong>3단계 (새 농도):</strong> (${newSalt} ÷ ${newW}) × 100 = <strong>${s.ans}%</strong>.</li></ul>`
+    };
+  }
+
+  function genMathSaltTarget() {
+    const sets = [
+      { c1: 4, w1: 200, c2: 10, target: 8, ans: 400 },   // d1=4, d2=2 -> w1:w2 = 2:4 = 1:2 -> 400g
+      { c1: 5, w1: 300, c2: 14, target: 8, ans: 150 },   // d1=3, d2=6 -> w1:w2 = 6:3 = 2:1 -> 150g
+      { c1: 6, w1: 200, c2: 12, target: 10, ans: 400 },  // d1=4, d2=2 -> 1:2 -> 400g
+      { c1: 4, w1: 300, c2: 16, target: 10, ans: 300 },  // d1=6, d2=6 -> 1:1 -> 300g
+      { c1: 8, w1: 300, c2: 16, target: 10, ans: 100 },  // d1=2, d2=6 -> 3:1 -> 100g
+      { c1: 5, w1: 150, c2: 15, target: 11, ans: 225 }   // d1=6, d2=4 -> 2:3 -> 225g
+    ];
+    const s = pick(sets);
+    const d1 = s.target - s.c1, d2 = s.c2 - s.target;
+    const g = gcd(d1, d2);
+    const wrongs = shuffle([s.ans + 50, s.ans + 100, Math.max(50, s.ans - 50), Math.round(s.w1 * d2 / d1)].filter(v => v > 0 && v !== s.ans)).slice(0, 3);
+    const shuffled = shuffle([makeChoice(`${s.ans}g`, true), ...wrongs.map(v => makeChoice(`${v}g`, false))]);
+    return {
+      domain: '수리', cat: '수리·소금물(역산)', isKiller: false,
+      stem: `<strong>${s.c1}% 소금물 ${s.w1}g</strong>에 <strong>${s.c2}% 소금물</strong>을 섞어 정확히 <strong>${s.target}% 소금물</strong>을 만들려면, ${s.c2}% 소금물을 몇 g 넣어야 하는가?`,
+      extraHtml: '',
+      choices: shuffled.map(c => c.text),
+      ans: shuffled.findIndex(c => c.isRight),
+      tip: `시소 공식 역산 10초 컷! 목표(${s.target}%)까지 거리비(${d1}:${d2})를 뒤집으면 소금물 양의 비(${d2/g}:${d1/g})가 바로 나옵니다!`,
+      detail: `<ul><li><strong>1단계 (목표 농도까지 거리):</strong> ${s.c1}% ↔ ${s.target}% = <strong>${d1}</strong> / ${s.target}% ↔ ${s.c2}% = <strong>${d2}</strong>.</li><li><strong>2단계 (거리비 뒤집기 = 무게비):</strong> 거리비 ${d1} : ${d2} = ${d1/g} : ${d2/g} → 무게비는 반대로 <strong>${s.w1}g : X = ${d2/g} : ${d1/g}</strong>.</li><li><strong>3단계 (정답):</strong> X = ${s.w1} × (${d1/g} ÷ ${d2/g}) = <strong>${s.ans}g</strong>.</li></ul>`
+    };
+  }
+
+  // --- [C] 거속시 확장 (3 New + 2 Existing = 5 Types) ---
+  function genMathMeetOpposite() {
+    const sets = [
+      { distKm: 18, vA: 4, vB: 5, ansMin: 120, desc: '마주보고' },
+      { distKm: 15, vA: 6, vB: 9, ansMin: 60, desc: '마주보고' },
+      { distKm: 12, vA: 5, vB: 7, ansMin: 60, desc: '마주보고' },
+      { distKm: 20, vA: 8, vB: 12, ansMin: 60, desc: '마주보고' },
+      { distKm: 70, vA: 60, vB: 80, ansMin: 30, desc: '마주보고' },
+      { distKm: 45, vA: 40, vB: 50, ansMin: 30, desc: '마주보고' },
+      { distKm: 90, vA: 50, vB: 70, ansMin: 45, desc: '마주보고' }
+    ];
+    const s = pick(sets);
+    const sumV = s.vA + s.vB;
+    const wrongs = shuffle([s.ansMin + 15, s.ansMin + 30, Math.max(10, s.ansMin - 15), Math.max(15, s.ansMin - 10)].filter(v => v !== s.ansMin)).slice(0, 3);
+    const shuffled = shuffle([makeChoice(`${s.ansMin}분 후`, true), ...wrongs.map(v => makeChoice(`${v}분 후`, false))]);
+    return {
+      domain: '수리', cat: '수리·마주보기거속시', isKiller: false,
+      stem: `<strong>${s.distKm}km</strong> 떨어진 두 지점에서 A(<strong>시속 ${s.vA}km</strong>)와 B(<strong>시속 ${s.vB}km</strong>)가 동시에 서로를 향해 마주보고 출발했다. 두 사람이 처음으로 만나는 것은 출발 후 몇 분 뒤인가?`,
+      extraHtml: '',
+      choices: shuffled.map(c => c.text),
+      ans: shuffled.findIndex(c => c.isRight),
+      tip: `마주보고 출발(반대방향) = [두 속력을 더한다]! 만나는 시간 = 전체 거리 ÷ (vA + vB)! (추격은 뺄셈, 마주보기는 덧셈!)`,
+      detail: `<ul><li><strong>1단계 (합산 속력):</strong> 1시간마다 가까워지는 거리 = ${s.vA} + ${s.vB} = <strong>시속 ${sumV}km</strong>.</li><li><strong>2단계 (만나는 시간):</strong> ${s.distKm}km ÷ ${sumV}km/h = ${(s.distKm/sumV).toFixed(2)}시간 = <strong>${s.ansMin}분 후</strong>.</li></ul>`
+    };
+  }
+
+  function genMathTrainTunnel() {
+    const sets = [
+      { trainM: 200, tunnelM: 1000, vKmh: 72, vMs: 20, ansSec: 60 },
+      { trainM: 150, tunnelM: 750, vKmh: 54, vMs: 15, ansSec: 60 },
+      { trainM: 300, tunnelM: 1200, vKmh: 108, vMs: 30, ansSec: 50 },
+      { trainM: 200, tunnelM: 800, vKmh: 72, vMs: 20, ansSec: 50 },
+      { trainM: 250, tunnelM: 950, vKmh: 108, vMs: 30, ansSec: 40 },
+      { trainM: 180, tunnelM: 720, vKmh: 72, vMs: 20, ansSec: 45 }
+    ];
+    const s = pick(sets);
+    const totDist = s.trainM + s.tunnelM;
+    const trapNoTrain = Math.round(s.tunnelM / s.vMs);
+    const wrongs = shuffle([trapNoTrain, s.ansSec + 10, s.ansSec - 10, s.ansSec + 15].filter(v => v > 0 && v !== s.ansSec)).slice(0, 3);
+    const shuffled = shuffle([makeChoice(`${s.ansSec}초`, true), ...wrongs.map(v => makeChoice(`${v}초`, false))]);
+    return {
+      domain: '수리', cat: '수리·기차터널', isKiller: false,
+      stem: `길이 <strong>${s.trainM}m</strong>인 열차가 <strong>시속 ${s.vKmh}km</strong>의 일정한 속력으로 길이 <strong>${s.tunnelM}m</strong>인 터널을 <strong>완전히 통과</strong>하는 데 걸리는 시간은?`,
+      extraHtml: '',
+      choices: shuffled.map(c => c.text),
+      ans: shuffled.findIndex(c => c.isRight),
+      tip: `기차 완전 통과 2대 포인트: ① 총 이동거리 = 터널 + 기차 길이(${totDist}m) ② 시속→초속 변환(÷3.6: 72km/h=20m/s, 108km/h=30m/s)!`,
+      detail: `<ul><li><strong>1단계 (단위 변환):</strong> 시속 ${s.vKmh}km ÷ 3.6 = <strong>초속 ${s.vMs}m/s</strong>.</li><li><strong>2단계 (완전 통과 총 거리):</strong> 터널(${s.tunnelM}m) + 기차 자체 길이(${s.trainM}m) = <strong>${totDist}m</strong>.</li><li><strong>3단계 (소요 시간):</strong> ${totDist}m ÷ ${s.vMs}m/s = <strong>${s.ansSec}초</strong>. (함정: 기차 길이를 뺀 ${trapNoTrain}초 주의!)</li></ul>`
+    };
+  }
+
+  function genMathRiverBoat() {
+    const sets = [
+      { vb: 10, vr: 2, dist: 24, downT: 2, upT: 3, totT: 5 },
+      { vb: 12, vr: 3, dist: 45, downT: 3, upT: 5, totT: 8 },
+      { vb: 15, vr: 3, dist: 36, downT: 2, upT: 3, totT: 5 },
+      { vb: 8, vr: 2, dist: 30, downT: 3, upT: 5, totT: 8 },
+      { vb: 20, vr: 4, dist: 48, downT: 2, upT: 3, totT: 5 }
+    ];
+    const s = pick(sets);
+    const vDown = s.vb + s.vr, vUp = s.vb - s.vr;
+    const wrongs = shuffle([s.totT - 1, s.totT + 1, s.totT + 2, Math.round((s.dist * 2) / s.vb)].filter(v => v > 0 && v !== s.totT)).slice(0, 3);
+    const shuffled = shuffle([makeChoice(`${s.totT}시간`, true), ...wrongs.map(v => makeChoice(`${v}시간`, false))]);
+    return {
+      domain: '수리', cat: '수리·강물유속', isKiller: false,
+      stem: `흐르지 않는 물에서 <strong>시속 ${s.vb}km</strong>로 달리는 배가, 유속이 <strong>시속 ${s.vr}km</strong>인 강에서 <strong>${s.dist}km 구간을 왕복</strong>하는 데 걸리는 총 시간은?`,
+      extraHtml: '',
+      choices: shuffled.map(c => c.text),
+      ans: shuffled.findIndex(c => c.isRight),
+      tip: `강물 속력 공식: 내려갈 때 = 배 + 강물(${vDown}km/h), 올라갈 때 = 배 − 강물(${vUp}km/h)! 유속이 상쇄된다고 착각하면 오답!`,
+      detail: `<ul><li><strong>1단계 (내려갈 때):</strong> 속력 ${s.vb}+${s.vr} = ${vDown}km/h → ${s.dist} ÷ ${vDown} = <strong>${s.downT}시간</strong>.</li><li><strong>2단계 (거슬러 올라갈 때):</strong> 속력 ${s.vb}−${s.vr} = ${vUp}km/h → ${s.dist} ÷ ${vUp} = <strong>${s.upT}시간</strong>.</li><li><strong>3단계 (왕복 총 시간):</strong> ${s.downT} + ${s.upT} = <strong>${s.totT}시간</strong>.</li></ul>`
+    };
+  }
+
+  // --- [D] 일률 확장 (2 New + genMathWorkRate = 3 Types) ---
+  function genMathWorkLeave() {
+    const sets = [
+      { a: 10, b: 15, W: 30, rA: 3, rB: 2, together: 4, bRem: 5 },  // 4*(5)=20, rem 10 / 2 = 5d
+      { a: 12, b: 20, W: 60, rA: 5, rB: 3, together: 6, bRem: 4 },  // 6*(8)=48, rem 12 / 3 = 4d
+      { a: 8, b: 12, W: 24, rA: 3, rB: 2, together: 4, bRem: 2 },   // 4*(5)=20, rem 4 / 2 = 2d
+      { a: 6, b: 12, W: 12, rA: 2, rB: 1, together: 3, bRem: 3 },   // 3*(3)=9, rem 3 / 1 = 3d
+      { a: 15, b: 30, W: 30, rA: 2, rB: 1, together: 8, bRem: 6 }   // 8*(3)=24, rem 6 / 1 = 6d
+    ];
+    const s = pick(sets);
+    const doneTog = s.together * (s.rA + s.rB);
+    const remW = s.W - doneTog;
+    const totDays = s.together + s.bRem;
+    const wrongs = shuffle([s.bRem + 1, s.bRem + 2, Math.max(1, s.bRem - 1), totDays].filter(v => v !== s.bRem)).slice(0, 3);
+    const shuffled = shuffle([makeChoice(`${s.bRem}일`, true), ...wrongs.map(v => makeChoice(`${v}일`, false))]);
+    return {
+      domain: '수리', cat: '수리·일률(중도이탈)', isKiller: false,
+      stem: `어느 감사 자료 정리를 A 혼자 하면 <strong>${s.a}일</strong>, B 혼자 하면 <strong>${s.b}일</strong>이 걸린다. 두 사람이 함께 <strong>${s.together}일간 일한 뒤</strong> A가 출장으로 빠지고 B 혼자 나머지를 끝냈다면, <strong>B가 혼자 추가 작업한 기간</strong>은?`,
+      extraHtml: '',
+      choices: shuffled.map(c => c.text),
+      ans: shuffled.findIndex(c => c.isRight),
+      tip: `최소공배수(${s.W})를 전체 일의 양으로 놓으면 분수 없이 덧셈·뺄셈만으로 15초 컷!`,
+      detail: `<ul><li><strong>1단계 (전체 일 = 최소공배수 ${s.W}):</strong> A = ${s.rA}/일, B = ${s.rB}/일, 함께 = ${s.rA+s.rB}/일.</li><li><strong>2단계 (함께 한 양 &amp; 남은 양):</strong> ${s.together}일 × ${s.rA+s.rB} = ${doneTog}. 남은 양 = ${s.W} − ${doneTog} = <strong>${remW}</strong>.</li><li><strong>3단계 (B 단독 기간):</strong> ${remW} ÷ ${s.rB} = <strong>${s.bRem}일</strong>. (총 기간 ${totDays}일과 헷갈리지 않도록 발문 확인!)</li></ul>`
+    };
+  }
+
+  function genMathPipeFill() {
+    const sets = [
+      { a: 4, b: 12, W: 12, rA: 3, rB: 1, ans: 6 },
+      { a: 6, b: 12, W: 12, rA: 2, rB: 1, ans: 12 },
+      { a: 6, b: 18, W: 18, rA: 3, rB: 1, ans: 9 },
+      { a: 4, b: 8, W: 8, rA: 2, rB: 1, ans: 8 },
+      { a: 6, b: 10, W: 30, rA: 5, rB: 3, ans: 15 },
+      { a: 3, b: 6, W: 6, rA: 2, rB: 1, ans: 6 }
+    ];
+    const s = pick(sets);
+    const netRate = s.rA - s.rB;
+    const wrongs = shuffle([s.ans + 2, s.ans - 2, s.ans + 3, Math.round((s.a * s.b) / (s.a + s.b))].filter(v => v > 0 && v !== s.ans)).slice(0, 3);
+    const shuffled = shuffle([makeChoice(`${s.ans}시간`, true), ...wrongs.map(v => makeChoice(`${v}시간`, false))]);
+    return {
+      domain: '수리', cat: '수리·급수배수관', isKiller: false,
+      stem: `빈 저수조에 A 급수관으로 물을 채우면 <strong>${s.a}시간</strong>이 걸리고, 가득 찬 물을 B 배수관으로 빼면 <strong>${s.b}시간</strong>이 걸린다. 빈 저수조에서 A와 B를 <strong>동시에 열어두면</strong> 물이 가득 차는 데 몇 시간이 걸리는가?`,
+      extraHtml: '',
+      choices: shuffled.map(c => c.text),
+      ans: shuffled.findIndex(c => c.isRight),
+      tip: `급수(+)와 배수(−)가 동시면 속력을 뺍니다! 공식 = (a × b) ÷ (b − a) 또는 최소공배수(${s.W}) ÷ (${s.rA} − ${s.rB})!`,
+      detail: `<ul><li><strong>1단계 (전체 용량 = 최소공배수 ${s.W}):</strong> A 급수 = +${s.rA}/시간, B 배수 = −${s.rB}/시간.</li><li><strong>2단계 (시간당 순증가량):</strong> ${s.rA} − ${s.rB} = <strong>+${netRate}/시간</strong>.</li><li><strong>3단계 (가득 차는 시간):</strong> ${s.W} ÷ ${netRate} = <strong>${s.ans}시간</strong>.</li></ul>`
+    };
+  }
+
+  // --- [E] 원가 역산 & 과부족/나이 방정식 (+2 New) ---
+  function genMathCostReverse() {
+    const sets = [
+      { markup: 50, target: 20, disc: 20 },
+      { markup: 25, target: 0, disc: 20 },
+      { markup: 60, target: 20, disc: 25 },
+      { markup: 40, target: 12, disc: 20 },
+      { markup: 20, target: 8, disc: 10 },
+      { markup: 50, target: 5, disc: 30 }
+    ];
+    const s = pick(sets);
+    const listPrice = 100 + s.markup;
+    const targetPrice = 100 + s.target;
+    const cutAmt = listPrice - targetPrice;
+    const trapSimple = s.markup - s.target;
+    const wrongs = shuffle([trapSimple, s.disc + 5, Math.max(5, s.disc - 5), s.disc + 10].filter(v => v !== s.disc)).slice(0, 3);
+    const shuffled = shuffle([makeChoice(`${s.disc}%`, true), ...wrongs.map(v => makeChoice(`${v}%`, false))]);
+    return {
+      domain: '수리', cat: '수리·할인율역산', isKiller: false,
+      stem: `원가에 <strong>${s.markup}%의 이익</strong>을 붙여 정가를 매긴 물품을, 정가에서 할인해 팔아도 원가 대비 <strong>${s.target === 0 ? '손해 없이(이익 0%)' : s.target + '%의 순이익'}</strong>을 남기려 한다. 정가에서 <strong>최대 몇 %까지 할인</strong>할 수 있는가?`,
+      extraHtml: '',
+      choices: shuffled.map(c => c.text),
+      ans: shuffled.findIndex(c => c.isRight),
+      tip: `원가를 무조건 [100]으로 놓으세요! 정가(${listPrice}) → 목표가(${targetPrice})로 ${cutAmt} 깎아야 하므로 할인율 = ${cutAmt} ÷ ${listPrice}!`,
+      detail: `<ul><li><strong>1단계 (원가 = 100 설정):</strong> 정가 = <strong>${listPrice}</strong>, 목표 판매가 = <strong>${targetPrice}</strong>.</li><li><strong>2단계 (할인 가능 금액):</strong> ${listPrice} − ${targetPrice} = <strong>${cutAmt}</strong>.</li><li><strong>3단계 (정가 기준 할인율):</strong> (${cutAmt} ÷ ${listPrice}) × 100 = <strong>${s.disc}%</strong>. (단순 뺄셈 ${trapSimple}% 함정 주의!)</li></ul>`
+    };
+  }
+
+  function genMathAgeSurplus() {
+    const isSurplus = pick([true, false]);
+    if (isSurplus) {
+      const sets = [
+        { a: 3, p: 10, b: 5, q: 6, n: 8, tot: 34 },
+        { a: 4, p: 8, b: 6, q: 12, n: 10, tot: 48 },
+        { a: 5, p: 12, b: 7, q: 16, n: 14, tot: 82 },
+        { a: 3, p: 14, b: 5, q: 10, n: 12, tot: 50 },
+        { a: 4, p: 15, b: 7, q: 9, n: 8, tot: 47 }
+      ];
+      const s = pick(sets);
+      const askTot = pick([true, false]);
+      const ansVal = askTot ? s.tot : s.n;
+      const unit = askTot ? '권' : '명';
+      const wrongs = shuffle([ansVal + 2, ansVal + 4, Math.max(2, ansVal - 2), Math.max(3, ansVal - 4)].filter(v => v !== ansVal)).slice(0, 3);
+      const shuffled = shuffle([makeChoice(`${ansVal}${unit}`, true), ...wrongs.map(v => makeChoice(`${v}${unit}`, false))]);
+      return {
+        domain: '수리', cat: '수리·과부족방정식', isKiller: false,
+        stem: `교육 참가자들에게 교재를 1명당 <strong>${s.a}권씩</strong> 나눠주면 <strong>${s.p}권이 남고</strong>, <strong>${s.b}권씩</strong> 나눠주면 <strong>${s.q}권이 부족</strong>하다. <strong>${askTot ? '전체 교재의 수' : '교육 참가자 인원'}</strong>는?`,
+        extraHtml: '',
+        choices: shuffled.map(c => c.text),
+        ans: shuffled.findIndex(c => c.isRight),
+        tip: `과부족 10초 공식: 인원수 = (남은 수 + 부족한 수) ÷ (1인당 배부 차) = (${s.p}+${s.q}) ÷ (${s.b}-${s.a}) = ${s.n}명!`,
+        detail: `<ul><li><strong>1단계 (인원수 공식):</strong> 1명당 ${s.b-s.a}권씩 더 주려면 남던 ${s.p}권에 부족분 ${s.q}권까지 총 <strong>${s.p+s.q}권</strong>이 더 필요 → 인원 = ${s.p+s.q} ÷ ${s.b-s.a} = <strong>${s.n}명</strong>.</li><li><strong>2단계 (전체 교재 수):</strong> ${s.a} × ${s.n} + ${s.p} = <strong>${s.tot}권</strong> (검산: ${s.b}×${s.n}−${s.q} = ${s.tot}권).</li></ul>`
+      };
+    } else {
+      const sets = [
+        { old: 46, young: 20, ans: 6 },   // +6 -> 52 vs 26 (2배!)
+        { old: 48, young: 21, ans: 6 },   // +6 -> 54 vs 27 (2배!)
+        { old: 50, young: 20, ans: 10 },  // +10 -> 60 vs 30 (2배!)
+        { old: 44, young: 18, ans: 8 },   // +8 -> 52 vs 26 (2배!)
+        { old: 52, young: 22, ans: 8 }    // +8 -> 60 vs 30 (2배!)
+      ];
+      const s = pick(sets);
+      const diff = s.old - s.young;
+      const wrongs = shuffle([s.ans + 2, s.ans - 2, s.ans + 4, Math.max(2, s.ans - 3)].filter(v => v !== s.ans)).slice(0, 3);
+      const shuffled = shuffle([makeChoice(`${s.ans}년 후`, true), ...wrongs.map(v => makeChoice(`${v}년 후`, false))]);
+      return {
+        domain: '수리', cat: '수리·나이방정식', isKiller: false,
+        stem: `현재 팀장의 나이는 <strong>${s.old}세</strong>, 신입 직원의 나이는 <strong>${s.young}세</strong>이다. <strong>몇 년 후</strong>에 팀장의 나이가 신입 직원 나이의 <strong>정확히 2배</strong>가 되는가?`,
+        extraHtml: '',
+        choices: shuffled.map(c => c.text),
+        ans: shuffled.findIndex(c => c.isRight),
+        tip: `나이 차(${diff}세)는 평생 불변! 2배가 되는 순간 신입 나이 = 나이 차(${diff}세)! 따라서 ${diff} − ${s.young} = ${s.ans}년 후!`,
+        detail: `<ul><li><strong>1단계 (나이 차 고정):</strong> ${s.old} − ${s.young} = <strong>${diff}세</strong>는 몇 년이 지나도 똑같습니다.</li><li><strong>2단계 (2배가 되는 순간):</strong> 팀장 = 2×신입이면 (팀장 − 신입) = 신입 나이 = <strong>${diff}세</strong>가 됩니다.</li><li><strong>3단계 (경과 연수):</strong> 현재 ${s.young}세 → ${diff}세가 되려면 <strong>${diff} − ${s.young} = ${s.ans}년 후</strong>! (검산: ${s.old+s.ans}세 = 2 × ${s.young+s.ans}세)</li></ul>`
+      };
+    }
+  }
+
+  // --- [SPEED DRILL #8] 순열(P) vs 조합(C) 5초 판별 18문항 ---
+  const PERM_COMB_BANK = [
+    { q: '직원 8명 중 자격이 동일한 <strong>심사위원 2명</strong>을 뽑는 경우', ans: 1, exp: '조합(C)! (A, B)와 (B, A)는 같은 위원 구성이므로 순서 X.' },
+    { q: '직원 8명 중 <strong>회장 1명과 부회장 1명</strong>을 뽑는 경우', ans: 0, exp: '순열(P)! (A 회장, B 부회장)과 (B 회장, A 부회장)은 다르므로 순서 O.' },
+    { q: '7개 산하기관 중 <strong>발표 순서 1·2·3순위</strong>를 정하는 경우', ans: 0, exp: '순열(P)! 1·2·3순위 자리 바꿈이 다른 결과이므로 순서 O.' },
+    { q: '7개 산하기관 대표가 서로 <strong>한 번씩 빠짐없이 악수</strong>하는 횟수', ans: 1, exp: '조합(C)! A가 B와 악수하나 B가 A와 악수하나 똑같은 1회(순서 X).' },
+    { q: '숫자 1~6 카드 중 3장을 뽑아 <strong>세 자리 비밀번호</strong>를 만드는 경우', ans: 0, exp: '순열(P)! 123과 321은 완전히 다른 비밀번호이므로 순서 O.' },
+    { q: '예산 한도 내에서 10개 제안 사업 중 <strong>지원 대상 3개</strong>를 고르는 경우', ans: 1, exp: '조합(C)! 어느 순서로 3개 사업을 골라도 똑같은 선정 결과(순서 X).' },
+    { q: '팀원 6명 중 <strong>팀장·회계·서기</strong> 3가지 서로 다른 직책을 배정하는 경우', ans: 0, exp: '순열(P)! 직책이 서로 구분되므로 자리 바꾸면 다른 배정(순서 O).' },
+    { q: '회의실 5곳 중 청소 점검을 할 <strong>2곳을 동등하게 선택</strong>하는 경우', ans: 1, exp: '조합(C)! 선택 순서와 무관하게 뽑힌 2곳이 같으면 동일(순서 X).' },
+    { q: '6개 팀이 참가한 대회에서 <strong>금·은·동메달 수상팀</strong>을 가리는 경우', ans: 0, exp: '순열(P)! 메달 등급(1·2·3위)이 다르므로 자리 바꾸면 다른 결과(순서 O).' },
+    { q: '6개 팀이 서로 <strong>딱 한 번씩만 맞붙는 단일 풀리그</strong> 총 경기 수', ans: 1, exp: '조합(C)! A vs B 경기와 B vs A 경기는 같은 1경기(순서 X).' },
+    { q: '6개 팀이 서로 <strong>홈 경기 1회·원정 경기 1회씩(총 2회)</strong> 맞붙는 경기 수', ans: 0, exp: '순열(P)! (A홈-B원정)과 (B홈-A원정)이 별개 경기이므로 순서 O.' },
+    { q: '내부 4명·외부 3명 중 <strong>적어도 1명의 외부 위원이 포함된 2명</strong>을 뽑는 경우', ans: 1, exp: '조합(C)! 위원 2명 사이 직책 구분이 없으므로 전체 조합(7C2) − 내부만 조합(4C2).' },
+    { q: '5명이 일렬로 서서 <strong>기념사진을 찍는</strong> 자리 배치 경우의 수', ans: 0, exp: '순열(P)! 왼쪽부터 누가 서느냐가 다르면 다른 사진(5! = 순서 O).' },
+    { q: '서로 다른 5가지 과일 중 <strong>3가지를 섞어 주스 1컵</strong>을 만드는 경우', ans: 1, exp: '조합(C)! 사과·바나나·딸기를 어떤 순서로 갈아도 같은 주스(순서 X).' },
+    { q: '10명의 지원자 중 <strong>서류 합격자 3명</strong>(순위 없음)을 뽑는 경우', ans: 1, exp: '조합(C)! 합격자 3명 사이에 순위·직책 차이가 없으므로 순서 X.' },
+    { q: '4개 부서를 <strong>월·화·수·목요일에 하루 한 부서씩</strong> 배정하는 경우', ans: 0, exp: '순열(P)! 월요일과 화요일이 구분되므로 자리 바꾸면 다른 일정(순서 O).' },
+    { q: '원 위의 점 6개 중 <strong>2개를 이어 만들 수 있는 선분</strong>의 개수', ans: 1, exp: '조합(C)! 선분 AB와 선분 BA는 똑같은 선분 1개(6C2 = 순서 X).' },
+    { q: '서로 다른 역 6개 중 <strong>출발역과 도착역이 적힌 승차권</strong>의 종류', ans: 0, exp: '순열(P)! (서울→부산) 표와 (부산→서울) 표는 다른 승차권(6P2 = 순서 O).' }
+  ];
+
+
+  // ==================== v7 NEW DYNAMIC GENERATORS (+20 TYPES: DATA 6, MATH 3, LOGIC 6, RESOURCE 5) ====================
+
+  // --- [DATA +6] ---
+  function genDataWeightedTable() {
+    const sets = [
+      { m: 70, f: 85, avg: 80, rM: 1, rF: 2, more: '여성', ratioText: '남성 : 여성 = 1 : 2' },
+      { m: 72, f: 84, avg: 76, rM: 2, rF: 1, more: '남성', ratioText: '남성 : 여성 = 2 : 1' },
+      { m: 68, f: 80, avg: 77, rM: 1, rF: 3, more: '여성', ratioText: '남성 : 여성 = 1 : 3' },
+      { m: 65, f: 85, avg: 70, rM: 3, rF: 1, more: '남성', ratioText: '남성 : 여성 = 3 : 1' },
+      { m: 74, f: 86, avg: 82, rM: 1, rF: 2, more: '여성', ratioText: '남성 : 여성 = 1 : 2' }
+    ];
+    const s = pick(sets);
+    const depts = shuffle(['기획실', '운영본부', '안전단', '문화팀']);
+    const targetDept = depts[0];
+    const rows = [
+      [targetDept, `${s.m}점`, `${s.f}점`, `${s.avg}점`],
+      [depts[1], '75점', '85점', '80점'],
+      [depts[2], '70점', '80점', '75점'],
+      [depts[3], '78점', '84점', '81점']
+    ].sort((a, b) => a[0].localeCompare(b[0]));
+
+    const dM = s.avg - s.m, dF = s.f - s.avg;
+    const tableHtml = renderTable(['부서', '남성 평균', '여성 평균', '전체 평균'], rows);
+    const askRatio = pick([true, false]);
+    let stem, choices, tip, detail;
+    if (askRatio) {
+      stem = `다음은 부서별 교육 평가 평균 점수표이다. <strong>${targetDept}의 남성 : 여성 인원비</strong>로 옳은 것은?`;
+      const wrongs = ['1 : 1', '1 : 2', '2 : 1', '1 : 3', '3 : 1', '2 : 3'].filter(x => x !== `${s.rM} : ${s.rF}`);
+      choices = shuffle([makeChoice(`${s.rM} : ${s.rF}`, true), ...shuffle(wrongs).slice(0, 3).map(w => makeChoice(w, false))]);
+      tip = `가중평균 표 10초 컷: 전체 평균(${s.avg})까지 거리비(${dM}:${dF})를 뒤집으면 바로 인원비(${s.rM}:${s.rF})! 평균에 가까운 쪽에 사람이 많습니다!`;
+      detail = `<ul><li><strong>1단계 (전체 평균까지 거리):</strong> 남성(${s.m})↔전체(${s.avg}) = <strong>${dM}</strong>, 전체(${s.avg})↔여성(${s.f}) = <strong>${dF}</strong>.</li><li><strong>2단계 (거리비 뒤집기 = 인원비):</strong> 거리비 ${dM} : ${dF} → 인원비는 반대로 <strong>${s.ratioText}</strong>.</li><li><strong>검산:</strong> 전체 평균(${s.avg}점)이 ${s.more} 평균에 더 가까우므로 <strong>${s.more} 인원이 더 많습니다</strong>.</li></ul>`;
+    } else {
+      stem = `다음 표에서 <strong>남성과 여성의 인원수가 서로 다른 부서</strong>와 <strong>인원이 더 많은 성별</strong>이 바르게 짝지어진 것은?`;
+      const otherSex = s.more === '남성' ? '여성' : '남성';
+      choices = shuffle([
+        makeChoice(`${targetDept} — ${s.more}이 더 많다`, true),
+        makeChoice(`${targetDept} — ${otherSex}이 더 많다`, false),
+        makeChoice(`${depts[1]} — 여성이 더 많다`, false),
+        makeChoice(`${depts[2]} — 남성이 더 많다`, false)
+      ]);
+      tip = `단순 중간값[(남+여)÷2]과 전체 평균이 같으면 남녀 인원 1:1 동수! 전체 평균이 한쪽으로 치우친 부서(${targetDept})만 찾으면 10초 컷!`;
+      detail = `<ul><li><strong>1:1 동수 부서 소거:</strong> ${depts[1]}(75·85→중간80), ${depts[2]}(70·80→중간75), ${depts[3]}(78·84→중간81)은 모두 전체 평균이 딱 정중앙이므로 남녀 1:1 동수입니다.</li><li><strong>치우친 부서 판별:</strong> <strong>${targetDept}</strong>만 전체 평균(${s.avg})이 ${s.more} 쪽으로 치우쳐 있으므로 <strong>${s.more} 인원이 더 많습니다</strong> (${s.ratioText}).</li></ul>`;
+    }
+    return {
+      domain: '수리', cat: '자료해석·가중평균표', isKiller: false,
+      stem, extraHtml: tableHtml,
+      choices: choices.map(c => c.text), ans: choices.findIndex(c => c.isRight),
+      tip, detail
+    };
+  }
+
+  function genDataReverseBase() {
+    const sets = [
+      { base: 200, rate: 25, cur: 250 },
+      { base: 250, rate: 20, cur: 300 },
+      { base: 300, rate: 20, cur: 360 },
+      { base: 400, rate: 15, cur: 460 },
+      { base: 320, rate: 25, cur: 400 },
+      { base: 500, rate: -20, cur: 400 },
+      { base: 400, rate: -25, cur: 300 },
+      { base: 200, rate: -10, cur: 180 }
+    ];
+    const s = pick(sets);
+    const trapVal = Math.round(s.cur * (1 - s.rate / 100)); // classic trap: multiplying instead of dividing!
+    const rateStr = s.rate > 0 ? `+${s.rate}%` : `${s.rate}%`;
+    const mult = (1 + s.rate / 100).toFixed(2);
+    const wrongs = shuffle([trapVal, s.base + 20, s.base - 20, s.base + 10, s.base - 10].filter(v => v > 0 && v !== s.base)).slice(0, 3);
+    const shuffled = shuffle([makeChoice(`${s.base}억 원`, true), ...wrongs.map(v => makeChoice(`${v}억 원`, false))]);
+    const tableHtml = renderTable(['구분', '2026년 예산(억 원)', '전년 대비 증감률(%)'], [['A사업', s.cur, rateStr]]);
+    return {
+      domain: '수리', cat: '자료해석·기준값역산', isKiller: false,
+      stem: '다음 표를 바탕으로 <strong>2025년 A사업 예산</strong>을 역산하면 얼마인가?',
+      extraHtml: tableHtml,
+      choices: shuffled.map(c => c.text), ans: shuffled.findIndex(c => c.isRight),
+      tip: `역산 함정 주의! ${s.cur}에 ${s.rate>0?'-'+s.rate:'+'+Math.abs(s.rate)}% 곱하면(${trapVal}억) 100% 오답! 반드시 [현재값 ÷ ${mult}]로 나누세요!`,
+      detail: `<ul><li><strong>공식:</strong> 2025년 값 × ${mult} = ${s.cur}억 → 2025년 값 = ${s.cur} ÷ ${mult} = <strong>${s.base}억 원</strong>.</li><li><strong>빠른 분수 암산:</strong> ${s.rate === 25 ? '+25% = 5/4배 → 역산은 4/5 곱하기' : (s.rate === 20 ? '+20% = 6/5배 → 역산은 5/6 곱하기' : (s.rate === -20 ? '-20% = 4/5배 → 역산은 5/4 곱하기' : `×${mult}의 역연산 = ÷${mult}`))}!</li><li><strong>함정 검산:</strong> ${trapVal}억은 현재값 기준으로 증감률을 잘못 적용한 오답입니다.</li></ul>`
+    };
+  }
+
+  function genDataBogiElim() {
+    const names = shuffle(['갑구', '을구', '병구', '정구']);
+    const [g0, g1, g2, g3] = names;
+    // Construct deterministic 4-row table:
+    // g0: 25=40, 26=52 (+12, +30% -> highest rate!)
+    // g1: 25=80, 26=96 (+16, +20% -> highest diff & highest 2026!)
+    // g2: 25=50, 26=45 (-5, -10% -> decreased!)
+    // g3: 25=30, 26=33 (+3, +10%)
+    const scale = pick([1, 2]);
+    const data = [
+      { n: g0, y25: 40*scale, y26: 52*scale, diff: 12*scale, pct: 30 },
+      { n: g1, y25: 80*scale, y26: 96*scale, diff: 16*scale, pct: 20 },
+      { n: g2, y25: 50*scale, y26: 45*scale, diff: -5*scale, pct: -10 },
+      { n: g3, y25: 30*scale, y26: 33*scale, diff: 3*scale, pct: 10 }
+    ].sort((a, b) => a.n.localeCompare(b.n));
+    const tot25 = 200 * scale, tot26 = 226 * scale;
+    const rows = data.map(x => [x.n, x.y25, x.y26]);
+    rows.push(['합계', tot25, tot26]);
+
+    // 4 Bogi statements: 2 True, 2 False
+    // ㄱ: FALSE (g0 has largest diff -> actually g1!)
+    // ㄴ: TRUE (g0 has highest growth rate 30%)
+    // ㄷ: TRUE (only 1 district decreased -> g2)
+    // ㄹ: FALSE (2026 g1 is over 50% of total -> 96*2=192 < 226!)
+    const bogiBox = `<div class="footnote"><strong>&lt;보 기&gt;</strong><br>
+      ㄱ. 2025년 대비 2026년 예산 증가폭이 가장 큰 자치구는 ${g0}이다.<br>
+      ㄴ. 2025년 대비 2026년 예산 증가율이 가장 높은 자치구는 ${g0}이다.<br>
+      ㄷ. 2025년 대비 2026년 예산이 감소한 자치구는 총 1곳뿐이다.<br>
+      ㄹ. 2026년 ${g1}의 예산은 4개 자치구 전체 합계의 50%를 넘는다.</div>`;
+    const shuffled = shuffle([
+      makeChoice('ㄴ, ㄷ', true),
+      makeChoice('ㄱ, ㄴ', false),
+      makeChoice('ㄱ, ㄷ', false),
+      makeChoice('ㄷ, ㄹ', false)
+    ]);
+    return {
+      domain: '수리', cat: '자료해석·보기소거형', isKiller: false,
+      stem: '다음 표를 보고 <strong>&lt;보기&gt;에서 옳은 것만을 모두 고른</strong> 것은?',
+      extraHtml: renderTable(['자치구', '2025년(억)', '2026년(억)'], rows) + bogiBox,
+      choices: shuffled.map(c => c.text), ans: shuffled.findIndex(c => c.isRight),
+      tip: `PSAT 보기 소거법 15초 컷! 가장 쉬운 ㄹ(과반 ×2 체크: ${96*scale}×2=${192*scale} < ${tot26} → X)과 ㄱ(증가폭은 ${g1} +${16*scale}억 → X)만 지워도 [ㄴ, ㄷ]이 바로 남습니다!`,
+      detail: `<ul><li><strong>ㄱ (거짓):</strong> 증가폭은 ${g1}(+${16*scale}억)가 ${g0}(+${12*scale}억)보다 큽니다.</li><li><strong>ㄴ (참):</strong> 증가율은 ${g0}(+30%) > ${g1}(+20%) > ${g3}(+10%) > ${g2}(-10%)로 ${g0}가 1위입니다.</li><li><strong>ㄷ (참):</strong> 감소한 곳은 ${g2}(${50*scale}→${45*scale}) 1곳뿐입니다.</li><li><strong>ㄹ (거짓):</strong> ${g1}(${96*scale}억) × 2 = ${192*scale}억 < 합계(${tot26}억)이므로 50% 미만입니다.</li></ul>`
+    };
+  }
+
+  function genDataTwoTable() {
+    const orgs = shuffle(['A재단', 'B재단', 'C재단']);
+    const [o1, o2, o3] = orgs;
+    // Budget(억) & Safety share(%) -> exact clean products!
+    const b1 = pick([200, 300]), s1 = pick([15, 20]);
+    const b2 = pick([400, 500]), s2 = pick([10, 12]);
+    const b3 = pick([250, 300]), s3 = pick([16, 20]);
+    let arr = [
+      { n: o1, b: b1, s: s1, act: Math.round(b1 * s1 / 100) },
+      { n: o2, b: b2, s: s2, act: Math.round(b2 * s2 / 100) },
+      { n: o3, b: b3, s: s3, act: Math.round(b3 * s3 / 100) }
+    ];
+    // Ensure unique max!
+    if (arr[0].act === arr[1].act || arr[0].act === arr[2].act || arr[1].act === arr[2].act) {
+      arr = [
+        { n: o1, b: 300, s: 20, act: 60 },
+        { n: o2, b: 400, s: 12, act: 48 },
+        { n: o3, b: 250, s: 16, act: 40 }
+      ];
+    }
+    const sorted = [...arr].sort((a, b) => b.act - a.act);
+    const win = sorted[0];
+    const sumAct = arr.reduce((a, x) => a + x.act, 0);
+    const disp = [...arr].sort((a, b) => a.n.localeCompare(b.n));
+    const t1 = renderTable(['<표1> 기관별 총예산', ...disp.map(x => x.n)], [['총예산(억 원)', ...disp.map(x => x.b)]]);
+    const t2 = renderTable(['<표2> 안전예산 비중', ...disp.map(x => x.n)], [['안전 비중(%)', ...disp.map(x => `${x.s}%`)]]);
+    const askSum = pick([true, false]);
+    let stem, choices, tip, detail;
+    if (askSum) {
+      stem = '다음 두 표를 종합할 때, <strong>3개 재단의 실제 안전예산 총합</strong>은 얼마인가?';
+      const wrongs = shuffle([sumAct + 10, sumAct - 10, sumAct + 12, sumAct - 8, sumAct + 16].filter(v => v > 0 && v !== sumAct)).slice(0, 3);
+      choices = shuffle([makeChoice(`${sumAct}억 원`, true), ...wrongs.map(v => makeChoice(`${v}억 원`, false))]);
+      tip = `2표 연계 기본형: 각 기관의 [총예산 × 안전비중%]을 암산해 3개만 더하면 25초 컷!`;
+      detail = `<ul>${disp.map(x => `<li><strong>${x.n}:</strong> ${x.b}억 × ${x.s}% = <strong>${x.act}억 원</strong></li>`).join('')}<li><strong>3개 재단 총합:</strong> ${disp.map(x=>x.act).join(' + ')} = <strong>${sumAct}억 원</strong>.</li></ul>`;
+    } else {
+      stem = '다음 두 표를 종합할 때, <strong>실제 안전예산 금액이 가장 큰 기관과 그 금액</strong>이 바르게 짝지어진 것은?';
+      choices = shuffle([
+        makeChoice(`${win.n} (${win.act}억 원)`, true),
+        makeChoice(`${sorted[1].n} (${sorted[1].act}억 원)`, false),
+        makeChoice(`${sorted[2].n} (${sorted[2].act}억 원)`, false),
+        makeChoice(`${win.n} (${win.act + 8}억 원)`, false)
+      ]);
+      tip = `비중(%)이 제일 높은 곳이나 총예산이 제일 큰 곳만 보고 찍으면 함정! 반드시 3개 곱셈(총예산×비중)을 확인하세요.`;
+      detail = `<ul>${disp.map(x => `<li><strong>${x.n}:</strong> ${x.b}억 × ${x.s}% = <strong>${x.act}억 원</strong>${x.n===win.n?' 🏆':''}</li>`).join('')}<li><strong>결론:</strong> <strong>${win.n}(${win.act}억 원)</strong>이 가장 큽니다.</li></ul>`;
+    }
+    return {
+      domain: '수리', cat: '자료해석·2표연계형', isKiller: false,
+      stem, extraHtml: t1 + t2,
+      choices: choices.map(c => c.text), ans: choices.findIndex(c => c.isRight),
+      tip, detail
+    };
+  }
+
+  function genDataRankShift() {
+    const items = shuffle(['도서관', '미술관', '공연장', '박물관']);
+    const [a, b, c, d] = items;
+    // 2025 rank: a(1st:92), b(2nd:84), c(3rd:76), d(4th:68)
+    // 2026 rank: d(1st:95 -> +3 ranks!), a(2nd:90 -> -1), c(3rd:82 -> same 0), b(4th:74 -> -2)
+    const arr = [
+      { n: a, s25: 92, r25: 1, s26: 90, r26: 2 },
+      { n: b, s25: 84, r25: 2, s26: 74, r26: 4 },
+      { n: c, s25: 76, r25: 3, s26: 82, r26: 3 },
+      { n: d, s25: 68, r25: 4, s26: 95, r26: 1 }
+    ].sort((x, y) => x.n.localeCompare(y.n));
+    const tableHtml = renderTable(['시설명', '2025년 만족도(점)', '2026년 만족도(점)'], arr.map(x => [x.n, x.s25, x.s26]));
+    const shuffled = shuffle([
+      makeChoice(`${d}은(는) 2025년 4위에서 2026년 1위로 순위가 3계단 상승하였다.`, false),
+      makeChoice(`${c}은(는) 2025년 대비 2026년 점수는 상승하였으나 순위에는 변동이 없다.`, false),
+      makeChoice(`${b}은(는) 2025년 2위에서 2026년 4위로 순위가 하락하였다.`, false),
+      makeChoice(`${a}은(는) 2025년과 2026년 모두 만족도 1위를 유지하였다.`, true)
+    ]);
+    return {
+      domain: '수리', cat: '자료해석·순위변동표', isKiller: false,
+      stem: '다음은 4개 문화시설의 연도별 시민 만족도 점수표이다. 표에 대한 설명으로 <strong>옳지 않은</strong> 것은?',
+      extraHtml: tableHtml,
+      choices: shuffled.map(x => x.text), ans: shuffled.findIndex(x => x.isRight),
+      tip: `순위 변동 표는 계산 없이 각 열 옆에 [1·2·3·4] 순위 숫자만 5초 만에 적어두고 비교하면 실수 0%!`,
+      detail: `<ul><li><strong>2025년 순위:</strong> 1위 ${a}(92) → 2위 ${b}(84) → 3위 ${c}(76) → 4위 ${d}(68).</li><li><strong>2026년 순위:</strong> 1위 ${d}(95) → 2위 ${a}(90) → 3위 ${c}(82) → 4위 ${b}(74).</li><li><strong>정답(옳지 않은 것):</strong> ${a}는 2026년에 ${d}(95점)에게 밀려 2위로 내려갔으므로 1위 유지는 거짓입니다.</li></ul>`
+    };
+  }
+
+  function genDataSharePieDiff() {
+    const sets = [
+      { y25: 20, y26: 25, pp: 5, rate: 25 },
+      { y25: 20, y26: 30, pp: 10, rate: 50 },
+      { y25: 25, y26: 30, pp: 5, rate: 20 },
+      { y25: 40, y26: 50, pp: 10, rate: 25 },
+      { y25: 10, y26: 15, pp: 5, rate: 50 }
+    ];
+    const s = pick(sets);
+    const other25 = 100 - s.y25, other26 = 100 - s.y26;
+    const tableHtml = renderTable(['항목', '2025년 구성비(%)', '2026년 구성비(%)'], [['온라인 민원', `${s.y25}%`, `${s.y26}%`], ['오프라인 민원', `${other25}%`, `${other26}%`], ['합계', '100%', '100%']]) +
+      '<div class="footnote">※ 전체 민원 총 건수(모수)는 제시되지 않음.</div>';
+    const shuffled = shuffle([
+      makeChoice(`온라인 민원 비중은 전년 대비 ${s.pp}%p 상승하였다.`, false),
+      makeChoice(`온라인 민원 비중의 전년 대비 증가율은 ${s.rate}%이다.`, false),
+      makeChoice(`오프라인 민원 비중은 전년 대비 ${s.pp}%p 하락하였다.`, false),
+      makeChoice(`온라인 민원 비중이 상승했으므로 2026년 실제 온라인 민원 건수도 반드시 증가하였다.`, true)
+    ]);
+    return {
+      domain: '수리', cat: '자료해석·%p와모수함정', isKiller: false,
+      stem: '다음은 민원 접수 채널별 구성비(%) 표이다. 표에 대한 해석으로 <strong>옳지 않은</strong> 것은?',
+      extraHtml: tableHtml,
+      choices: shuffled.map(x => x.text), ans: shuffled.findIndex(x => x.isRight),
+      tip: `자료해석 2대 필살 개념: ① % 수치의 뺄셈은 %p(${s.pp}%p), 비율 변화는 증가율(${s.pp}÷${s.y25}=${s.rate}%) ② 전체 모수(총 건수)가 없으면 실제 건수 증감은 절대 알 수 없음!`,
+      detail: `<ul><li><strong>정답(옳지 않은 것):</strong> 표에 전체 민원 총 건수(모수)가 없으므로, 전체 건수가 절반으로 줄었다면 비중이 ${s.y25}%→${s.y26}%로 올라도 실제 온라인 건수는 오히려 줄었을 수 있습니다!</li><li><strong>핵심 구분 검산:</strong> 비중 차 = ${s.y26}−${s.y25} = <strong>+${s.pp}%p</strong>(O), 비중 자체의 증가율 = ${s.pp}÷${s.y25} = <strong>+${s.rate}%</strong>(O).</li></ul>`
+    };
+  }
+
+  // --- [MATH +3] ---
+  function genMathCondProb() {
+    const sets = [
+      { tot: 10, target: 4, label: '당첨 제비', num: 2, den: 15 },     // 4/10 * 3/9 = 12/90 = 2/15
+      { tot: 10, target: 5, label: '친환경 제품', num: 2, den: 9 },    // 5/10 * 4/9 = 20/90 = 2/9
+      { tot: 8, target: 4, label: '외부 전문가', num: 3, den: 14 },    // 4/8 * 3/7 = 12/56 = 3/14
+      { tot: 6, target: 3, label: '우수 제안서', num: 1, den: 5 },     // 3/6 * 2/5 = 6/30 = 1/5
+      { tot: 9, target: 3, label: '불량 품목', num: 1, den: 12 },      // 3/9 * 2/8 = 6/72 = 1/12
+      { tot: 8, target: 5, label: '정규직 사원', num: 5, den: 14 }     // 5/8 * 4/7 = 20/56 = 5/14
+    ];
+    const s = pick(sets);
+    const ansStr = `${s.num}/${s.den}`;
+    // Classic trap: with replacement (target/tot)^2!
+    const gTrap = gcd(s.target * s.target, s.tot * s.tot);
+    const trapStr = `${(s.target*s.target)/gTrap}/${(s.tot*s.tot)/gTrap}`;
+    const cands = [trapStr, `${s.num + 1}/${s.den}`, `${Math.max(1, s.num - 1)}/${s.den}`, `${s.num}/${s.den + 1}`, `${s.target}/${s.tot}`]
+      .filter(x => {
+        const [p, q] = x.split('/').map(Number);
+        return p > 0 && p < q && p / q !== s.num / s.den;
+      }).map(x => {
+        const [p, q] = x.split('/').map(Number);
+        const gg = gcd(p, q);
+        return `${p/gg}/${q/gg}`;
+      });
+    const uniqW = [...new Set(cands)].filter(x => x !== ansStr).slice(0, 3);
+    const shuffled = shuffle([makeChoice(ansStr, true), ...uniqW.map(w => makeChoice(w, false))]);
+    return {
+      domain: '수리', cat: '수리·비복원연속확률', isKiller: false,
+      stem: `총 <strong>${s.tot}개</strong> 중 <strong>${s.label}가 ${s.target}개</strong> 들어 있다. 꺼낸 것을 <strong>다시 넣지 않고(비복원)</strong> 연속으로 2개를 뽑을 때, <strong>2개 모두 ${s.label}일 확률</strong>은?`,
+      extraHtml: '',
+      choices: shuffled.map(c => c.text), ans: shuffled.findIndex(c => c.isRight),
+      tip: `비복원 연속 확률 = (첫 번째 ${s.target}/${s.tot}) × (두 번째 ${s.target-1}/${s.tot-1})! 분자·분모가 1씩 줄어드는 걸 놓치면(${trapStr}) 함정!`,
+      detail: `<ul><li><strong>1회차 확률:</strong> 전체 ${s.tot}개 중 ${s.target}개 = <strong>${s.target}/${s.tot}</strong>.</li><li><strong>2회차 확률 (다시 넣지 않음):</strong> 남은 ${s.tot-1}개 중 ${s.target-1}개 = <strong>${s.target-1}/${s.tot-1}</strong>.</li><li><strong>곱셈 및 약분:</strong> (${s.target}/${s.tot}) × (${s.target-1}/${s.tot-1}) = ${s.target*(s.target-1)}/${s.tot*(s.tot-1)} = <strong>${ansStr}</strong>. (복원 추출 함정값 ${trapStr} 주의!)</li></ul>`
+    };
+  }
+
+  function genMathCircularTrack() {
+    const sets = [
+      { track: 1200, vA: 80, vB: 120, oppMin: 6, sameMin: 30 },
+      { track: 1800, vA: 70, vB: 110, oppMin: 10, sameMin: 45 },
+      { track: 2400, vA: 90, vB: 150, oppMin: 10, sameMin: 40 },
+      { track: 1500, vA: 60, vB: 90, oppMin: 10, sameMin: 50 },
+      { track: 2000, vA: 80, vB: 120, oppMin: 10, sameMin: 50 }
+    ];
+    const s = pick(sets);
+    const isSame = pick([true, false]);
+    const ansMin = isSame ? s.sameMin : s.oppMin;
+    const trapMin = isSame ? s.oppMin : s.sameMin;
+    const extras = [ansMin + 5, Math.max(2, ansMin - 5), ansMin + 10, Math.max(3, ansMin - 2)].filter(v => v !== ansMin && v !== trapMin);
+    const shuffled = shuffle([makeChoice(`${ansMin}분 후`, true), makeChoice(`${trapMin}분 후`, false), makeChoice(`${extras[0]}분 후`, false), makeChoice(`${extras[1]}분 후`, false)]);
+    return {
+      domain: '수리', cat: '수리·원형트랙거속시', isKiller: false,
+      stem: `둘레가 <strong>${s.track.toLocaleString()}m</strong>인 공원 원형 트랙의 같은 지점에서 A(<strong>분속 ${s.vA}m</strong>)와 B(<strong>분속 ${s.vB}m</strong>)가 동시에 <strong>${isSame ? '같은 방향' : '반대 방향'}</strong>으로 출발했다. 두 사람이 출발 후 <strong>처음으로 다시 만나는 시각</strong>은?`,
+      extraHtml: '',
+      choices: shuffled.map(c => c.text), ans: shuffled.findIndex(c => c.isRight),
+      tip: isSame
+        ? `원형 트랙 [같은 방향] = 빠른 사람이 정확히 1바퀴 더 돌아 추월 → [둘레 ÷ 속력 차(${s.vB}-${s.vA})]!`
+        : `원형 트랙 [반대 방향] = 두 사람이 합쳐서 1바퀴 완성 → [둘레 ÷ 속력 합(${s.vA}+${s.vB})]!`,
+      detail: isSame
+        ? `<ul><li><strong>같은 방향 원리:</strong> 1분마다 B가 A보다 ${s.vB} − ${s.vA} = <strong>${s.vB-s.vA}m</strong> 더 앞서갑니다.</li><li><strong>한 바퀴 추월 시간:</strong> ${s.track.toLocaleString()}m ÷ ${s.vB-s.vA}m/분 = <strong>${ansMin}분 후</strong>.</li></ul>`
+        : `<ul><li><strong>반대 방향 원리:</strong> 1분마다 두 사람이 합쳐 ${s.vA} + ${s.vB} = <strong>${s.vA+s.vB}m</strong>를 채웁니다.</li><li><strong>만나는 시간:</strong> ${s.track.toLocaleString()}m ÷ ${s.vA+s.vB}m/분 = <strong>${ansMin}분 후</strong>.</li></ul>`
+    };
+  }
+
+  function genMathWork3People() {
+    const sets = [
+      { a: 6, b: 12, c: 12, W: 12, rA: 2, rB: 1, rC: 1, ans: 3 },
+      { a: 10, b: 15, c: 30, W: 30, rA: 3, rB: 2, rC: 1, ans: 5 },
+      { a: 12, b: 20, c: 30, W: 60, rA: 5, rB: 3, rC: 2, ans: 6 },
+      { a: 8, b: 12, c: 24, W: 24, rA: 3, rB: 2, rC: 1, ans: 4 },
+      { a: 12, b: 24, c: 24, W: 24, rA: 2, rB: 1, rC: 1, ans: 6 }
+    ];
+    const s = pick(sets);
+    const sumR = s.rA + s.rB + s.rC;
+    const wrongs = shuffle([s.ans + 1, s.ans + 2, Math.max(1, s.ans - 1), s.ans + 3].filter(v => v !== s.ans)).slice(0, 3);
+    const shuffled = shuffle([makeChoice(`${s.ans}일`, true), ...wrongs.map(v => makeChoice(`${v}일`, false))]);
+    return {
+      domain: '수리', cat: '수리·3인공동일률', isKiller: false,
+      stem: `어느 대규모 전산 이관 작업을 A 혼자 하면 <strong>${s.a}일</strong>, B 혼자 하면 <strong>${s.b}일</strong>, C 혼자 하면 <strong>${s.c}일</strong>이 걸린다. <strong>세 사람이 처음부터 함께 작업</strong>하면 며칠 만에 끝나는가?`,
+      extraHtml: '',
+      choices: shuffled.map(c => c.text), ans: shuffled.findIndex(c => c.isRight),
+      tip: `3명 일률도 분수 금지! 세 숫자의 최소공배수(${s.W})를 전체 업무량으로 놓으면 하루 합산 속력(${sumR})으로 나눠 10초 컷!`,
+      detail: `<ul><li><strong>1단계 (전체 일 = 최소공배수 ${s.W}):</strong> A = ${s.rA}/일, B = ${s.rB}/일, C = ${s.rC}/일.</li><li><strong>2단계 (3인 합산 하루 작업량):</strong> ${s.rA} + ${s.rB} + ${s.rC} = <strong>${sumR}/일</strong>.</li><li><strong>3단계 (완료 기간):</strong> ${s.W} ÷ ${sumR} = <strong>${s.ans}일</strong>.</li></ul>`
+    };
+  }
+
+  // --- [LOGIC & RULES +6] ---
+  function genLogicNecessary() {
+    const sets = [
+      {
+        stmt: '안전점검을 통과하지 <u>않는 한</u>(Unless), 공연장 개관을 승인할 수 없다.',
+        ok: '공연장 개관이 승인되었다면, 안전점검을 통과한 것이다.',
+        w: ['안전점검을 통과했다면, 반드시 공연장 개관이 승인된다.', '공연장 개관이 승인되지 않았다면, 안전점검을 통과하지 못한 것이다.', '안전점검 통과 여부와 관계없이 공연장 개관이 승인될 수 있다.'],
+        arrow: '~안전점검통과 → ~개관승인  (대우: 개관승인 → 안전점검통과)',
+        tip: '"~하지 않는 한(Unless) B하지 않는다" = [~A → ~B] = [B → A]! 즉 A(안전점검)는 B(개관승인)의 필요조건입니다.'
+      },
+      {
+        stmt: '<u>오직</u> 이사회 의결을 거친 경우<u>에만</u> 예비비를 집행할 수 있다.',
+        ok: '예비비를 집행했다면, 이사회 의결을 거친 것이다.',
+        w: ['이사회 의결을 거쳤다면, 반드시 예비비를 집행한다.', '예비비를 집행하지 않았다면, 이사회 의결을 거치지 않은 것이다.', '이사회 의결 없이도 예비비를 집행할 수 있다.'],
+        arrow: '예비비집행 → 이사회 의결  (대우: ~이사회 의결 → ~예비비집행)',
+        tip: '"오직 A일 때만 B할 수 있다(Only if)"는 화살표가 [B → A] 방향! A → B로 거꾸로 읽는 게 PSAT 최고 빈출 함정입니다!'
+      },
+      {
+        stmt: '재무팀의 사전 검토를 받기 <u>위해서는 반드시</u> 사업계획서를 제출해야 한다.',
+        ok: '사업계획서를 제출하지 않았다면, 재무팀의 사전 검토를 받을 수 없다.',
+        w: ['사업계획서를 제출했다면, 반드시 재무팀의 사전 검토를 받는다.', '재무팀의 사전 검토를 받지 않았다면, 사업계획서를 제출하지 않은 것이다.', '사업계획서를 제출하지 않아도 재무팀의 사전 검토를 받을 수 있다.'],
+        arrow: '사전검토 → 사업계획서 제출  (대우: ~사업계획서 제출 → ~사전검토)',
+        tip: '"B하기 위해서는 반드시 A해야 한다" = [B → A] (대우: ~A → ~B)! A는 필요조건이지 충분조건이 아닙니다.'
+      },
+      {
+        stmt: '긴급 재난 복구 사유가 입증되는 것은 1인 견적 수의계약의 <u>충분조건</u>이다.',
+        ok: '1인 견적 수의계약이 불가능하다면, 긴급 재난 복구 사유가 입증되지 않은 것이다.',
+        w: ['1인 견적 수의계약을 체결했다면, 반드시 긴급 재난 복구 사유가 입증된 것이다.', '긴급 재난 복구 사유가 입증되지 않았다면, 어떠한 경우에도 1인 견적 수의계약이 불가하다.', '긴급 재난 복구 사유가 입증되어도 1인 견적 수의계약을 할 수 없다.'],
+        arrow: '긴급재난 입증 → 1인 수의계약 가능  (대우: ~1인 수의계약 → ~긴급재난 입증)',
+        tip: '"P는 Q의 충분조건" = [P → Q] (대우: ~Q → ~P)! 화살표를 거꾸로(Q→P) 읽지 마세요.'
+      },
+      {
+        stmt: '청렴 교육 미이수자는 <u>결코</u> 승진 심사 대상자가 될 수 없다.',
+        ok: '승진 심사 대상자라면, 청렴 교육을 이수한 사람이다.',
+        w: ['청렴 교육을 이수한 사람은 모두 승진 심사 대상자이다.', '승진 심사 대상자가 아니라면, 청렴 교육을 미이수한 사람이다.', '청렴 교육 미이수자 중 일부는 승진 심사 대상자가 된다.'],
+        arrow: '~청렴교육 → ~승진대상  (대우: 승진대상 → 청렴교육 이수)',
+        tip: '"~A는 결코 B가 아니다" = [~A → ~B] = 대우 [B → A]!'
+      }
+    ];
+    const s = pick(sets);
+    const shuffled = shuffle([makeChoice(s.ok, true), ...s.w.map(x => makeChoice(x, false))]);
+    return {
+      domain: '문제해결', cat: '문제해결·필요충분명제', isKiller: false,
+      stem: '다음 규정이 참일 때, 이로부터 <strong>반드시 도출되는 진술</strong>은?',
+      extraHtml: `<div class="passage-box" style="font-weight:700;">"${s.stmt}"</div>`,
+      choices: shuffled.map(c => c.text), ans: shuffled.findIndex(c => c.isRight),
+      tip: s.tip,
+      detail: `<ul><li><strong>화살표 변환:</strong> <code>${s.arrow}</code></li><li><strong>정답 확인:</strong> 원명제 또는 대우와 정확히 일치하는 <strong>"${s.ok}"</strong>가 반드시 참입니다. 나머지 선지는 화살표를 뒤집은 역(Converse)이나 이(Inverse) 함정입니다.</li></ul>`
+    };
+  }
+
+  function genLogicTwoLiars() {
+    // 4 people: EXACTLY ONE tells the truth (reverse of classic 1-liar!), super crisp contradiction pair!
+    const people = shuffle(['갑', '을', '병', '정']);
+    const [p0, p1, p2, p3] = people;
+    // Statements where p0 & p1 are contradictory, and p2 points to p3 being innocent -> wait:
+    // Let's make 100% airtight mathematically!
+    // Suppose culprit is p2!
+    // Exactly ONE person tells the TRUTH (3 people LIE):
+    // - p0: "p2가 법인카드를 분실했어." -> TRUE (if p2 is culprit)
+    // - p1: "나는 분실하지 않았어." -> TRUE (uh oh, two trues!). Avoid!
+    // Classic airtight 1-Truth puzzle:
+    // Culprit is p3!
+    // - p0: "p1이 범인이야." -> FALSE
+    // - p1: "p3가 범인이야." -> TRUE (ONLY TRUTH!)
+    // - p2: "나는 범인이 아니야." -> Wait, if p3 is culprit, p2 saying "I am not culprit" is TRUE! So p2 must say "p2 is culprit"? No, nobody confesses.
+    // Standard airtight 1-Truth puzzle (very famous in PSAT/NCS!):
+    // Culprit = p2:
+    // - p0: "p1이 범인이야." (False)
+    // - p1: "p3가 범인이야." (False)
+    // - p2: "나는 범인이 아니야." (False! Because p2 IS the culprit!)
+    // - p3: "p1의 말은 거짓이야." (TRUE! Because p1 said p3 is culprit, which is false!)
+    // Let's verify ALL 4 possibilities for culprit!
+    // Case culprit = p0: p0(F), p1(F), p2(T), p3(T) -> 2 trues (invalid)
+    // Case culprit = p1: p0(T), p1(F), p2(T), p3(T) -> 3 trues (invalid)
+    // Case culprit = p2: p0(F), p1(F), p2(F), p3(T) -> EXACTLY 1 TRUE! (VALID & UNIQUE!)
+    // Case culprit = p3: p0(F), p1(T), p2(T), p3(F) -> 2 trues (invalid)
+    // 100% UNIQUE MATHEMATICAL PROOF!
+    const statements = shuffle([
+      { who: p0, text: `${p1}이(가) 공용 열쇠를 잃어버렸어.` },
+      { who: p1, text: `${p3}이(가) 공용 열쇠를 잃어버렸어.` },
+      { who: p2, text: `나는 공용 열쇠를 잃어버리지 않았어.` },
+      { who: p3, text: `${p1}의 말은 거짓말이야.` }
+    ]);
+    const box = `<div class="footnote">${statements.map(s => `• <strong>${s.who}</strong>: "${s.text}"`).join('<br>')}</div>`;
+    const shuffled = shuffle(people.map(x => makeChoice(x, x === p2)));
+    return {
+      domain: '문제해결', cat: '문제해결·1인참추리', isKiller: false,
+      stem: '4명 중 단 1명이 공용 열쇠를 분실했고, 아래 진술 중 <strong>오직 1명만 참말</strong>(나머지 3명은 거짓말)을 하고 있다. <strong>열쇠를 분실한 사람</strong>은?',
+      extraHtml: box,
+      choices: shuffled.map(c => c.text), ans: shuffled.findIndex(c => c.isRight),
+      tip: `"1명만 참" 문제도 모순 쌍(${p1} vs ${p3}) 먼저 묶기! 둘 중 1명이 유일한 참말쟁이이므로 나머지 2명(${p0}, ${p2})은 무조건 거짓입니다!`,
+      detail: `<ul><li><strong>1단계 (모순 쌍 묶기):</strong> <strong>${p1}</strong>("${p3}이 범인")과 <strong>${p3}</strong>("${p1}의 말은 거짓")은 정반대이므로, 둘 중 <strong>정확히 1명이 유일한 참말쟁이</strong>입니다.</li><li><strong>2단계 (나머지 거짓 확정):</strong> 유일한 참이 ${p1}·${p3} 안에 있으므로, 나머지 <strong>${p0}과 ${p2}의 말은 100% 거짓</strong>입니다.</li><li><strong>3단계 (정답 즉시 확정):</strong> <strong>${p2}</strong>("나는 안 잃어버렸어")가 거짓이므로, 열쇠를 분실한 사람은 바로 <strong>${p2}</strong>입니다!</li></ul>`
+    };
+  }
+
+  function genLogicOvertime() {
+    const hourly = pick([12000, 14000, 16000, 20000]);
+    const otH = pick([2, 3, 4]);       // 평일 연장 (1.5배)
+    const nightH = pick([1, 2]);       // 야간 22시 이후 중복 (+0.5배 추가 -> 총 2.0배, 여기선 otH 중 nightH시간이 야간!)
+    const holH = pick([4, 6, 8]);      // 휴일 8시간 이내 (1.5배)
+    // Calculation:
+    // 평일 연장 otH시간 중 nightH시간은 야간중복(2.0배), 나머지 (otH-nightH)시간은 일반연장(1.5배)
+    // + 휴일 holH시간 (1.5배)
+    const dayOtPay = (otH - nightH) * hourly * 1.5;
+    const nightOtPay = nightH * hourly * 2.0;
+    const holPay = holH * hourly * 1.5;
+    const total = Math.round(dayOtPay + nightOtPay + holPay);
+    const trapNoNight = Math.round((otH + holH) * hourly * 1.5); // forgot night +0.5x!
+    const wrongs = shuffle([trapNoNight, total + hourly, total - hourly, Math.round(total + hourly * 0.5)].filter(v => v > 0 && v !== total)).slice(0, 3);
+    const tableHtml = renderTable(
+      ['근로 유형', '가산 지급 기준 (통상시급 기준)'],
+      [
+        ['평일 연장근로 (18:00~22:00)', '통상시급 × 1.5배'],
+        ['야간 연장근로 (22:00~06:00 중복)', '통상시급 × 2.0배 (연장 1.5 + 야간 0.5)'],
+        ['휴일근로 (8시간 이내)', '통상시급 × 1.5배']
+      ]
+    );
+    const shuffled = shuffle([makeChoice(`${total.toLocaleString()}원`, true), ...wrongs.map(v => makeChoice(`${v.toLocaleString()}원`, false))]);
+    return {
+      domain: '문제해결', cat: '문제해결·가산수당정산', isKiller: false,
+      stem: `통상시급이 <strong>${hourly.toLocaleString()}원</strong>인 직원이 이번 주에 <strong>평일 연장 총 ${otH}시간(이 중 ${nightH}시간은 22시 이후 야간 중복)</strong>과 <strong>토요일 휴일근로 ${holH}시간</strong>을 수행했다. 지급받을 총 가산수당은?`,
+      extraHtml: tableHtml,
+      choices: shuffled.map(c => c.text), ans: shuffled.findIndex(c => c.isRight),
+      tip: `배수부터 먼저 다 더한 뒤 통상시급을 딱 1번만 곱하세요! [(${otH-nightH}×1.5) + (${nightH}×2.0) + (${holH}×1.5)] × ${hourly.toLocaleString()}원!`,
+      detail: `<ul><li><strong>일반 연장 (${otH-nightH}시간 × 1.5):</strong> ${((otH-nightH)*1.5).toFixed(1)}배 = <strong>${dayOtPay.toLocaleString()}원</strong></li><li><strong>야간 연장 중복 (${nightH}시간 × 2.0):</strong> ${(nightH*2).toFixed(1)}배 = <strong>${nightOtPay.toLocaleString()}원</strong></li><li><strong>휴일근로 (${holH}시간 × 1.5):</strong> ${(holH*1.5).toFixed(1)}배 = <strong>${holPay.toLocaleString()}원</strong></li><li><strong>총 가산수당:</strong> <strong>${total.toLocaleString()}원</strong>. (야간 중복 0.5배 누락 함정값 ${trapNoNight.toLocaleString()}원 주의!)</li></ul>`
+    };
+  }
+
+  function genLogicTaxBracket() {
+    // Progressive tax bracket (만 원 단위): 0~1000만: 10%, 1000만 초과~3000만: 20%, 3000만 초과: 30%
+    const income = pick([2400, 2800, 3500, 4000, 4500]);
+    const t1 = 1000 * 0.1; // 100만
+    const t2 = Math.min(2000, Math.max(0, income - 1000)) * 0.2;
+    const t3 = Math.max(0, income - 3000) * 0.3;
+    const totalTax = Math.round(t1 + t2 + t3);
+    const trapFlat = Math.round(income * (income > 3000 ? 0.3 : 0.2));
+    const wrongs = shuffle([trapFlat, totalTax + 50, totalTax - 50, totalTax + 100].filter(v => v > 0 && v !== totalTax)).slice(0, 3);
+    const tableHtml = renderTable(
+      ['과세표준 구간 (초과누진세율)', '적용 세율'],
+      [['1,000만 원 이하', '10%'], ['1,000만 원 초과 ~ 3,000만 원 이하', '20%'], ['3,000만 원 초과', '30%']]
+    );
+    const shuffled = shuffle([makeChoice(`${totalTax}만 원`, true), ...wrongs.map(v => makeChoice(`${v}만 원`, false))]);
+    return {
+      domain: '문제해결', cat: '문제해결·누진세율정산', isKiller: false,
+      stem: `과세표준 소득이 <strong>${income.toLocaleString()}만 원</strong>일 때, 아래 초과누진세율표에 따라 산출되는 <strong>총 세액</strong>은?`,
+      extraHtml: tableHtml,
+      choices: shuffled.map(c => c.text), ans: shuffled.findIndex(c => c.isRight),
+      tip: `초과누진세율은 전체 소득에 최고세율 곱하기(${trapFlat}만 원) 절대 금지! 1,000만 원(100만) + 다음 2,000만 원(최대 400만) + 초과분으로 쪼개 더하세요.`,
+      detail: `<ul><li><strong>1구간 (0~1,000만):</strong> 1,000 × 10% = <strong>100만 원</strong></li><li><strong>2구간 (1,000~${Math.min(3000, income).toLocaleString()}만):</strong> ${Math.min(2000, income-1000).toLocaleString()} × 20% = <strong>${t2}만 원</strong></li>${income > 3000 ? `<li><strong>3구간 (3,000~${income.toLocaleString()}만):</strong> ${income-3000} × 30% = <strong>${t3}만 원</strong></li>` : ''}<li><strong>총 산출 세액:</strong> <strong>${totalTax}만 원</strong>.</li></ul>`
+    };
+  }
+
+  function genLogicDateCalc() {
+    // Business-day deadline calculator (excluding Sat, Sun, and 1 specified public holiday)
+    // Start on Monday 5th, ask N business days later (excluding Sat/Sun and holiday on Wednesday 14th)
+    const sets = [
+      { startDay: 4, startDow: '월', holDay: 8, holDow: '금', needBiz: 7, ansDay: 14, ansDow: '목', desc: '5(화)①, 6(수)②, 7(목)③, [8금 공휴·9토·10일 제외], 11(월)④, 12(화)⑤, 13(수)⑥, 14(목)⑦' },
+      { startDay: 5, startDow: '화', holDay: 11, holDow: '월', needBiz: 6, ansDay: 14, ansDow: '목', desc: '6(수)①, 7(목)②, 8(금)③, [9토·10일·11월 공휴 제외], 12(화)④, 13(수)⑤, 14(목)⑥' },
+      { startDay: 6, startDow: '수', holDay: 13, holDow: '수', needBiz: 7, ansDay: 18, ansDow: '월', desc: '7(목)①, 8(금)②, [9토·10일 제외], 11(월)③, 12(화)④, [13수 공휴 제외], 14(목)⑤, 15(금)⑥, [16토·17일 제외], 18(월)⑦' },
+      { startDay: 3, startDow: '월', holDay: 6, holDow: '목', needBiz: 5, ansDay: 11, ansDow: '화', desc: '4(화)①, 5(수)②, [6목 공휴 제외], 7(금)③, [8토·9일 제외], 10(월)④, 11(화)⑤' }
+    ];
+    const s = pick(sets);
+    const ansStr = `5월 ${s.ansDay}일(${s.ansDow})`;
+    const dows = ['일', '월', '화', '수', '목', '금', '토'];
+    const dowIdx = dows.indexOf(s.ansDow);
+    const fmtOffset = (delta) => `5월 ${s.ansDay + delta}일(${dows[(dowIdx + delta + 7) % 7]})`;
+    const wrongs = [fmtOffset(-1), fmtOffset(1), fmtOffset(-2)];
+    const shuffled = shuffle([makeChoice(ansStr, true), ...wrongs.map(w => makeChoice(w, false))]);
+    return {
+      domain: '문제해결', cat: '문제해결·영업일마감', isKiller: false,
+      stem: `민원 처리 규정상 접수일 <strong>다음 날부터 기산해 ${s.needBiz}영업일 이내</strong>(토·일요일 및 법정공휴일 제외)에 회신해야 한다. <strong>5월 ${s.startDay}일(${s.startDow})</strong>에 접수되었고 <strong>5월 ${s.holDay}일(${s.holDow})이 공휴일</strong>이라면, 최종 회신 마감일은?`,
+      extraHtml: '',
+      choices: shuffled.map(c => c.text), ans: shuffled.findIndex(c => c.isRight),
+      tip: `영업일 계산 함정 2개: ① 접수 당일 제외(익일 기산) ② 중간에 낀 주말(토·일) + 공휴일(${s.holDay}일)을 건너뛰며 손가락으로 세기!`,
+      detail: `<ul><li><strong>기산일 카운트 (${s.needBiz}영업일):</strong> ${s.desc}.</li><li><strong>최종 마감일:</strong> <strong>${ansStr}</strong>.</li></ul>`
+    };
+  }
+
+  function genLogicSeatMatch() {
+    const people = shuffle(['김 대리', '이 대리', '박 대리', '최 대리']);
+    const [p0, p1, p2, p3] = people;
+    const tasks = shuffle(['예산', '계약', '안전', '홍보']);
+    const [t0, t1, t2, t3] = tasks;
+    // True pairing: p0-t0, p1-t1, p2-t2, p3-t3
+    // Clean deterministic clues:
+    // (1) p0는 t1도 아니고 t3도 아니다. (p0 in {t0, t2})
+    // (2) p2는 t2를 담당한다. -> IMMEDIATELY fixes p2=t2 AND forces p0=t0!
+    // (3) p1은 t3을 담당하지 않는다. -> Remaining {t1, t3} for {p1, p3} -> p1=t1, p3=t3!
+    const conds = [
+      `(1) ${p0}는 ${t1} 업무와 ${t3} 업무를 모두 담당하지 않는다.`,
+      `(2) ${p2}는 ${t2} 업무를 담당한다.`,
+      `(3) ${p1}는 ${t3} 업무를 담당하지 않는다.`
+    ];
+    const askTarget = pick([
+      { who: p0, ans: t0 },
+      { who: p1, ans: t1 },
+      { who: p3, ans: t3 }
+    ]);
+    const shuffled = shuffle(tasks.map(t => makeChoice(`${t} 업무`, t === askTarget.ans)));
+    return {
+      domain: '문제해결', cat: '문제해결·업무매칭', isKiller: false,
+      stem: `4명의 대리가 각기 다른 1개 업무(${tasks.join('·')})를 맡고 있다. 아래 조건을 모두 만족할 때 <strong>${askTarget.who}가 맡은 업무</strong>는?`,
+      extraHtml: `<div class="footnote">${conds.join('<br>')}</div>`,
+      choices: shuffled.map(c => c.text), ans: shuffled.findIndex(c => c.isRight),
+      tip: `2변수(사람×업무) 매칭은 확정 조건(2)을 먼저 박아넣고, 남은 소거 조건(1)→(3)을 순서대로 연결하면 20초 보너스 문제!`,
+      detail: `<ul><li><strong>1단계 (확정):</strong> 조건 (2) → <strong>${p2} = ${t2}</strong>.</li><li><strong>2단계 (소거 적용):</strong> 조건 (1)의 ${p0}는 ${t1}·${t3} 불가이고 ${t2}도 이미 찼으므로 <strong>${p0} = ${t0}</strong> 확정.</li><li><strong>3단계 (마무리):</strong> 남은 {${t1}, ${t3}} 중 조건 (3)에 따라 <strong>${p1} = ${t1}</strong>, <strong>${p3} = ${t3}</strong>.</li></ul>`
+    };
+  }
+
+  // --- [RESOURCE +5] ---
+  function genResPertSlack() {
+    // Path 1: A -> B -> E (shorter, has slack!)
+    // Path 2: A -> C -> D -> E (critical path!)
+    const a = randInt(2, 3), c = randInt(4, 5), d = randInt(4, 6), e = randInt(2, 3);
+    const critMid = c + d; // 8~11
+    const slack = pick([2, 3, 4]);
+    const b = critMid - slack; // strictly shorter than c + d by `slack` days!
+    const p1 = a + b + e, p2 = a + c + d + e;
+    const tableHtml = renderTable(
+      ['작업', '선행작업', '소요일'],
+      [['A (착수)', '없음', `${a}일`], ['B (홍보물)', 'A', `${b}일`], ['C (입찰)', 'A', `${c}일`], ['D (시공)', 'C', `${d}일`], ['E (준공)', 'B, D', `${e}일`]]
+    );
+    const wrongs = shuffle([slack - 1, slack + 1, slack + 2, 0].filter(v => v >= 0 && v !== slack)).slice(0, 3);
+    const shuffled = shuffle([makeChoice(`최대 ${slack}일`, true), ...wrongs.map(v => makeChoice(v === 0 ? '지연 불가 (0일)' : `최대 ${v}일`, false))]);
+    return {
+      domain: '자원관리', cat: '자원관리·PERT여유시간', isKiller: false,
+      stem: '다음 공정표에서 <strong>B(홍보물) 작업이 최대 며칠까지 지연되어도</strong> 전체 준공 완료일에는 전혀 지장이 없는가?',
+      extraHtml: tableHtml,
+      choices: shuffled.map(c => c.text), ans: shuffled.findIndex(c => c.isRight),
+      tip: `여유시간(Slack) 공식 10초 컷 = [주공정 기간(${p2}일) − 해당 작업 포함 경로 기간(${p1}일)] = ${slack}일!`,
+      detail: `<ul><li><strong>1단계 (전체 완료일 = 주공정):</strong> 경로 A→C→D→E = ${a}+${c}+${d}+${e} = <strong>${p2}일</strong>.</li><li><strong>2단계 (B 포함 경로):</strong> 경로 A→B→E = ${a}+${b}+${e} = <strong>${p1}일</strong>.</li><li><strong>3단계 (여유시간 계산):</strong> ${p2}일 − ${p1}일 = <strong>최대 ${slack}일</strong> 지연되어도 전체 마감(${p2}일)은 늘어나지 않습니다!</li></ul>`
+    };
+  }
+
+  function genResBreakEven() {
+    const sets = [
+      { fix: 600, price: 2.0, varC: 0.5, targetProf: 0, ans: 400 },    // 600 / 1.5 = 400명
+      { fix: 800, price: 2.5, varC: 0.5, targetProf: 0, ans: 400 },    // 800 / 2.0 = 400명
+      { fix: 900, price: 3.0, varC: 1.5, targetProf: 0, ans: 600 },    // 900 / 1.5 = 600명
+      { fix: 600, price: 2.0, varC: 1.0, targetProf: 300, ans: 900 },  // (600+300) / 1.0 = 900명
+      { fix: 1000, price: 3.0, varC: 1.0, targetProf: 200, ans: 600 }  // (1000+200) / 2.0 = 600명
+    ];
+    const s = pick(sets);
+    const margin = s.price - s.varC;
+    const trapNoVar = Math.round((s.fix + s.targetProf) / s.price);
+    const wrongs = shuffle([trapNoVar, s.ans + 100, Math.max(100, s.ans - 100), s.ans + 200].filter(v => v !== s.ans)).slice(0, 3);
+    const shuffled = shuffle([makeChoice(`${s.ans.toLocaleString()}명`, true), ...wrongs.map(v => makeChoice(`${v.toLocaleString()}명`, false))]);
+    return {
+      domain: '자원관리', cat: '자원관리·손익분기점', isKiller: false,
+      stem: `기획 공연의 대관·무대 <strong>고정비용이 ${s.fix.toLocaleString()}만 원</strong>이고, 관람객 1인당 티켓 가격은 <strong>${(s.price*10000).toLocaleString()}원</strong>, 1인당 안내·기념품 변동비는 <strong>${(s.varC*10000).toLocaleString()}원</strong>이다. ${s.targetProf === 0 ? '적자를 면하는 <strong>손익분기점(최소 유료 관객 수)</strong>' : `<strong>순이익 ${s.targetProf}만 원</strong>을 달성하기 위한 최소 관객 수`}은?`,
+      extraHtml: '',
+      choices: shuffled.map(c => c.text), ans: shuffled.findIndex(c => c.isRight),
+      tip: `손익분기점(BEP) 10초 공식 = (고정비 + 목표이익) ÷ (판매가 − 1인 변동비)! 변동비 빼기 까먹으면(${trapNoVar}명) 함정!`,
+      detail: `<ul><li><strong>1단계 (1인당 공헌이익):</strong> 티켓 ${(s.price*10000).toLocaleString()}원 − 변동비 ${(s.varC*10000).toLocaleString()}원 = <strong>${(margin*10000).toLocaleString()}원(${margin}만 원)</strong>.</li><li><strong>2단계 (필요 총액 나누기):</strong> ${(s.fix+s.targetProf).toLocaleString()}만 원 ÷ ${margin}만 원 = <strong>${s.ans.toLocaleString()}명</strong>.</li></ul>`
+    };
+  }
+
+  function genResLeaseVsBuy() {
+    // Buy: initial cost P + monthly maint mB / Lease: 0 initial + monthly fee mL
+    // Break-even month = P / (mL - mB) -> strictly cheaper starting at month + 1!
+    const sets = [
+      { buyInit: 180, buyM: 2, leaseM: 8, eqM: 30, ansM: 31 },  // diff=6/m -> 180/6=30m equal, 31m buy cheaper!
+      { buyInit: 240, buyM: 3, leaseM: 11, eqM: 30, ansM: 31 }, // diff=8/m -> 240/8=30m -> 31m
+      { buyInit: 120, buyM: 2, leaseM: 7, eqM: 24, ansM: 25 },  // diff=5/m -> 120/5=24m -> 25m
+      { buyInit: 144, buyM: 4, leaseM: 10, eqM: 24, ansM: 25 }, // diff=6/m -> 144/6=24m -> 25m
+      { buyInit: 180, buyM: 5, leaseM: 15, eqM: 18, ansM: 19 }  // diff=10/m -> 180/10=18m -> 19m
+    ];
+    const s = pick(sets);
+    const diffM = s.leaseM - s.buyM;
+    const trapNoMaint = Math.floor(s.buyInit / s.leaseM) + 1;
+    const wrongs = shuffle([s.eqM, s.ansM + 2, s.ansM - 2, trapNoMaint].filter(v => v > 0 && v !== s.ansM)).slice(0, 3);
+    const shuffled = shuffle([makeChoice(`${s.ansM}개월째부터`, true), ...wrongs.map(v => makeChoice(`${v}개월째부터`, false))]);
+    const tableHtml = renderTable(
+      ['도입 방식', '초기 구매비', '월 유지·구독료'],
+      [['일시불 구매', `${s.buyInit}만 원`, `월 ${s.buyM}만 원`], ['월 구독 임차', '0원', `월 ${s.leaseM}만 원`]]
+    );
+    return {
+      domain: '자원관리', cat: '자원관리·구매vs임차', isKiller: false,
+      stem: '사무용 복합기를 아래 조건으로 도입하려 한다. 누적 총비용 기준으로 <strong>일시불 구매가 월 구독 임차보다 저렴해지기 시작하는 시점</strong>은 몇 개월째부터인가?',
+      extraHtml: tableHtml,
+      choices: shuffled.map(c => c.text), ans: shuffled.findIndex(c => c.isRight),
+      tip: `동점 시점 = 초기 구매비 ÷ (월 임차료 − 월 유지비) = ${s.buyInit} ÷ ${diffM} = ${s.eqM}개월! "저렴해지기 시작"이므로 딱 +1개월(${s.ansM}개월)!`,
+      detail: `<ul><li><strong>1단계 (월별 비용 차):</strong> 임차가 매달 ${s.leaseM} − ${s.buyM} = <strong>${diffM}만 원 더 비쌈</strong>.</li><li><strong>2단계 (누적 총비용 동점 시점):</strong> 초기 구매비 ${s.buyInit}만 원 ÷ 월 ${diffM}만 원 = <strong>${s.eqM}개월째에 똑같아짐</strong>.</li><li><strong>3단계 (더 저렴해지는 시점):</strong> ${s.eqM}개월을 넘는 <strong>${s.ansM}개월째부터</strong> 일시불 구매가 유리합니다! (동점값 ${s.eqM}개월 함정 주의!)</li></ul>`
+    };
+  }
+
+  function genResGlobalTime() {
+    const cities = [
+      { name: '런던 (UTC+0)', diff: -9, flight: 13 },
+      { name: '파리 (UTC+1)', diff: -8, flight: 13 },
+      { name: '뉴욕 (UTC-5)', diff: -14, flight: 15 },
+      { name: '쿠알라룸푸르 (UTC+8)', diff: -1, flight: 6 },
+      { name: '시드니 (UTC+10)', diff: +1, flight: 10 }
+    ];
+    const c = pick(cities);
+    const depH = pick([10, 11, 13, 14]);
+    const arrKstH = depH + c.flight;
+    const arrLocalRaw = arrKstH + c.diff;
+    let dayLabel = '당일';
+    let finalH = arrLocalRaw;
+    if (finalH >= 24) { dayLabel = '다음 날'; finalH -= 24; }
+    else if (finalH < 0) { dayLabel = '전날'; finalH += 24; }
+    const ansStr = `${dayLabel} ${String(finalH).padStart(2,'0')}:00`;
+    // Classic trap: flipping sign of timezone diff!
+    let trapRaw = arrKstH - c.diff;
+    let trapDay = '당일';
+    if (trapRaw >= 24) { trapDay = '다음 날'; trapRaw -= 24; }
+    else if (trapRaw < 0) { trapDay = '전날'; trapRaw += 24; }
+    const trapStr = `${trapDay} ${String(trapRaw).padStart(2,'0')}:00`;
+    const fmtShift = (dh) => {
+      let r = arrLocalRaw + dh, d = '당일';
+      if (r >= 24) { d = '다음 날'; r -= 24; }
+      else if (r < 0) { d = '전날'; r += 24; }
+      return `${d} ${String(r).padStart(2,'0')}:00`;
+    };
+    const wrongs = [...new Set([trapStr, fmtShift(1), fmtShift(-1), fmtShift(2)])].filter(x => x !== ansStr).slice(0, 3);
+    const shuffled = shuffle([makeChoice(ansStr, true), ...wrongs.map(w => makeChoice(w, false))]);
+    const diffStr = c.diff > 0 ? `+${c.diff}시간` : `${c.diff}시간`;
+    return {
+      domain: '자원관리', cat: '자원관리·해외시차계산', isKiller: false,
+      stem: `출장자가 <strong>서울(UTC+9)에서 ${String(depH).padStart(2,'0')}:00</strong>에 출발해 비행시간 <strong>${c.flight}시간</strong>이 걸리는 <strong>${c.name}</strong>로 이동한다. 목적지 <strong>현지 시각 기준 도착 시각</strong>은?`,
+      extraHtml: '',
+      choices: shuffled.map(x => x.text), ans: shuffled.findIndex(x => x.isRight),
+      tip: `시차 공식 1줄 컷: [서울 출발시각 + 비행시간 + 시차(${diffStr})] = ${depH} + ${c.flight} + (${c.diff}) = ${arrLocalRaw}시! 24 넘으면 다음 날!`,
+      detail: `<ul><li><strong>1단계 (시차 구하기):</strong> 목적지 UTC − 서울(+9) = <strong>${diffStr}</strong>.</li><li><strong>2단계 (서울 기준 도착시각):</strong> ${depH}:00 + ${c.flight}시간 = 서울 기준 ${arrKstH}:00.</li><li><strong>3단계 (현지 시각 변환):</strong> ${arrKstH} + (${c.diff}) = <strong>${arrLocalRaw}시 → ${ansStr}</strong>.</li></ul>`
+    };
+  }
+
+  function genResRoomCapacity() {
+    // 3 simultaneous meetings with headcounts: pick optimal 3 distinct rooms from 4 rooms to minimize cost!
+    const sets = [
+      { need: [18, 32, 48], rooms: [{ n: '소회의실', cap: 20, cost: 10 }, { n: '중회의실A', cap: 35, cost: 18 }, { n: '중회의실B', cap: 40, cost: 22 }, { n: '대강당', cap: 60, cost: 30 }], ans: 58, picked: '소회의실(10)+중회의실A(18)+대강당(30)' },
+      { need: [15, 28, 52], rooms: [{ n: '소회의실', cap: 20, cost: 12 }, { n: '중회의실A', cap: 30, cost: 20 }, { n: '중회의실B', cap: 45, cost: 28 }, { n: '대강당', cap: 60, cost: 35 }], ans: 67, picked: '소회의실(12)+중회의실A(20)+대강당(35)' },
+      { need: [22, 34, 42], rooms: [{ n: '소회의실', cap: 20, cost: 10 }, { n: '중회의실A', cap: 30, cost: 16 }, { n: '중회의실B', cap: 40, cost: 24 }, { n: '대강당', cap: 55, cost: 32 }], ans: 72, picked: '중회의실A(16)+중회의실B(24)+대강당(32)' }
+    ];
+    const s = pick(sets);
+    const tableHtml = renderTable(['회의실', '최대 수용 인원', '대관료'], s.rooms.map(r => [r.n, `${r.cap}명`, `${r.cost}만 원`]));
+    const totalAll = s.rooms.reduce((a, r) => a + r.cost, 0);
+    const other3 = s.rooms.map((_, skipIdx) => s.rooms.filter((_, i) => i !== skipIdx).reduce((a, r) => a + r.cost, 0));
+    const wrongs = shuffle([...new Set([...other3, totalAll, s.ans + 4, s.ans - 4])].filter(v => v !== s.ans)).slice(0, 3);
+    const shuffled = shuffle([makeChoice(`${s.ans}만 원`, true), ...wrongs.map(v => makeChoice(`${v}만 원`, false))]);
+    return {
+      domain: '자원관리', cat: '자원관리·공간배정최적화', isKiller: false,
+      stem: `같은 시간대에 <strong>${s.need.join('명, ')}명</strong> 규모의 3개 분과 회의를 동시에 진행해야 한다. 각 회의실에 1개 회의만 배정할 때, 수용 인원을 모두 충족하는 <strong>최소 대관료 합계</strong>는?`,
+      extraHtml: tableHtml,
+      choices: shuffled.map(x => x.text), ans: shuffled.findIndex(x => x.isRight),
+      tip: `인원이 가장 큰 회의(${s.need[2]}명)부터 정원이 맞는 가장 싼 회의실을 차례로 짝지으면 15초 컷!`,
+      detail: `<ul><li><strong>큰 인원부터 최소 비용 매칭:</strong><br>• ${s.need[2]}명 → 정원 충족 최소 공간 배정<br>• ${s.need[1]}명 → 남은 공간 중 최소 비용<br>• ${s.need[0]}명 → 남은 공간 중 최소 비용</li><li><strong>최적 조합:</strong> ${s.picked} = <strong>${s.ans}만 원</strong>.</li></ul>`
+    };
+  }
+
+  // --- [SPEED DRILL #9 & #10] 자료해석 %p·과반 5초 O/X & 핵심공식 8초 컷 ---
+  const DATA_TRAP_OX_BANK = [
+    { q: '비중이 20%에서 25%로 올랐다면, "전년 대비 5% 증가했다"는 표현이 정확하다.', ans: 1, exp: 'X! 20%→25%는 [+5%p 상승]이고, 증가율은 (5÷20) = [+25% 증가]입니다!' },
+    { q: '전체 합계가 240억 원일 때 A부서가 125억 원이면, A부서는 전체의 50%를 넘는다.', ans: 0, exp: 'O! 과반 판별은 ×2: 125 × 2 = 250 > 240 이므로 50% 초과!' },
+    { q: '전체 합계가 310억 원일 때 B부서가 152억 원이면, B부서는 전체의 50%를 넘는다.', ans: 1, exp: 'X! 152 × 2 = 304 < 310 이므로 50% 미만(약 49%)입니다.' },
+    { q: 'A기관과 B기관의 2024년=100 지수표에서 2026년 지수가 A=130, B=115라면 실제 금액도 A가 더 크다.', ans: 1, exp: 'X! 지수표에는 기준연도 실제 금액(모수)이 없으므로 기관 간 실제 규모는 비교 불가!' },
+    { q: 'A기관 예산이 +30%, 방문객이 +20% 늘었다면 방문객 1인당 예산은 전년 대비 증가했다.', ans: 0, exp: 'O! 분자(예산) 증가율 > 분모(방문객) 증가율이면 분수값(1인당 예산)은 반드시 증가!' },
+    { q: '비중(%)만 제시된 표에서 A사업 비중이 30%에서 40%로 올랐다면 실제 사업비도 반드시 증가했다.', ans: 1, exp: 'X! 전체 총예산(모수)이 크게 줄었다면 비중이 올라도 실제 금액은 감소할 수 있습니다.' },
+    { q: '2025년 지수가 120, 2026년 지수가 132라면 2025년 대비 2026년 증가율은 12%이다.', ans: 1, exp: 'X! 132-120=12는 지수 차이고, 증가율은 12 ÷ 120 = 정확히 10%입니다!' },
+    { q: '20% 증가한 뒤 다시 20% 감소하면 원래의 기준값과 정확히 같아진다.', ans: 1, exp: 'X! 100 → 120 → 96으로 원래보다 4% 작아집니다. 원복하려면 16.7%(1/6) 감소해야 합니다.' },
+    { q: 'A부서(70점)와 B부서(80점)의 전체 평균이 78점이라면 B부서 인원이 A부서보다 많다.', ans: 0, exp: 'O! 전체 평균이 80점에 가까우므로 B부서 인원이 더 많습니다 (인원비 A:B = 2:8 = 1:4).' },
+    { q: '누적 실적표에서 2026년 누적치가 가장 크다면 당해 연도(2026년) 실적도 가장 크다.', ans: 1, exp: 'X! 누적표는 매년 쌓이므로 2026년이 제일 큰 게 당연! 당해 실적은 [2026−2025] 뺄셈으로 확인해야 합니다.' },
+    { q: '4개 부서 중 목표 달성률이 가장 높은 부서를 찾을 때, 미달률[(목표-달성)÷목표]이 가장 작은 곳을 찾아도 같다.', ans: 0, exp: 'O! 달성률 + 미달률 = 100%이므로 미달률이 가장 작은 부서가 달성률 1위입니다.' },
+    { q: '평균과 중앙값 중 극단적으로 큰 값(이상치) 하나가 추가될 때 더 크게 영향을 받는 것은 중앙값이다.', ans: 1, exp: 'X! 이상치에 민감하게 흔들리는 건 "평균"이고, 중앙값은 크기순 정가운데 값이라 안정적입니다.' }
+  ];
+
+  const FORMULA_FAST_BANK = [
+    { domain: '자원관리', q: '주공정(A-C-D-E)이 14일, 병렬 경로(A-B-E)가 10일일 때, B작업의 최대 여유시간(Slack)은?', choices: ['0일', '2일', '4일', '10일'], ans: 2, exp: '여유시간 = 주공정(14일) − B포함 경로(10일) = 4일!' },
+    { domain: '자원관리', q: '고정비 600만 원, 판매가 2만 원, 1인 변동비 5천 원일 때 손익분기점(BEP) 관객 수는?', choices: ['300명', '400명', '450명', '600명'], ans: 1, exp: 'BEP = 고정비(600만) ÷ 공헌이익(1.5만) = 400명!' },
+    { domain: '자원관리', q: '일평균 소모 20개, 리드타임 4일, 안전재고 30개일 때 재발주점(ROP)은?', choices: ['80개', '100개', '110개', '140개'], ans: 2, exp: 'ROP = (20 × 4) + 안전재고 30 = 110개!' },
+    { domain: '자원관리', q: '일시불 구매(초기 120만 + 월 2만) vs 임차(월 7만). 구매가 더 싸지기 시작하는 달은?', choices: ['24개월째', '25개월째', '18개월째', '20개월째'], ans: 1, exp: '월 차액 5만 → 120÷5 = 24개월 동점 → 25개월째부터 구매가 저렴!' },
+    { domain: '수리', q: '갈 때 시속 60km, 올 때 시속 40km로 같은 거리를 왕복할 때 평균 속력은?', choices: ['시속 50km', '시속 48km', '시속 45km', '시속 52km'], ans: 1, exp: '조화평균 = (2×60×40) ÷ (60+40) = 4800 ÷ 100 = 48km/h!' },
+    { domain: '수리', q: 'A 혼자 6일, B 혼자 12일 걸리는 일을 두 사람이 처음부터 함께하면 며칠?', choices: ['3일', '4일', '4.5일', '9일'], ans: 1, exp: '(6×12) ÷ (6+12) = 72 ÷ 18 = 4일! (최소공배수 12 ÷ (2+1) = 4일)' },
+    { domain: '수리', q: '5명 중 자격이 같은 공동위원 3명을 뽑는 조합(5C3)의 경우의 수는?', choices: ['10가지', '15가지', '20가지', '60가지'], ans: 0, exp: '5C3 = 5C2 = (5×4) ÷ 2 = 10가지!' },
+    { domain: '문제해결', q: '전체 50명 중 A자격 35명, B자격 30명일 때 두 자격을 모두 가진 최소 인원은?', choices: ['5명', '10명', '15명', '30명'], ans: 2, exp: '최소 교집합 = (35 + 30) − 50 = 15명! (최대는 min(35,30)=30명)' },
+    { domain: '문제해결', q: '4일마다·6일마다 당직을 서는 두 사람이 월요일에 함께 섰다면, 다음 함께 서는 요일은?', choices: ['금요일', '토요일', '일요일', '월요일'], ans: 1, exp: '최소공배수 = 12일 후 → 12 ÷ 7 = 나머지 5일 → 월+5 = 토요일!' },
+    { domain: '문제해결', q: '"오직 이사회 의결을 거친 경우에만 예비비를 집행한다"의 올바른 화살표 방향은?', choices: ['이사회 의결 → 예비비 집행', '예비비 집행 → 이사회 의결', '~예비비 집행 → ~이사회 의결', '이사회 의결 → ~예비비 집행'], ans: 1, exp: '"오직 A일 때만 B"는 [B → A](예비비 집행 → 이사회 의결)입니다!' },
+    { domain: '수리', q: '시속 72km로 달리는 200m 열차가 1,000m 터널을 완전 통과하는 시간은?', choices: ['50초', '60초', '72초', '40초'], ans: 1, exp: '72km/h = 20m/s, 총거리 = 1,200m → 1,200 ÷ 20 = 60초!' },
+    { domain: '수리', q: '1명당 4권씩 주면 8권 남고, 6권씩 주면 12권 부족할 때 인원수는?', choices: ['8명', '10명', '12명', '14명'], ans: 1, exp: '과부족 공식 = (남음 8 + 부족 12) ÷ (6 − 4) = 20 ÷ 2 = 10명!' }
+  ];
+
+  // ==================== 🎯 CORE 4-PILLAR 16 DEEP-DIVE TOPICS (v7) ====================
+  const CORE_TOPICS = [
+    // [1] 자료해석 (3 Topics)
+    {
+      id: 'data_basic', pillar: '자료해석', domain: '수리', icon: '📊', name: '기초표·증감률·지수표', sub: '5종 · 증가폭/율·1인당·달성률·지수표',
+      cheat: '• 증가폭(뺄셈) ≠ 증가율(나눗셈) / 1인당 증감 = <strong>분자% > 분모%</strong><br>• 달성률 1위 = <strong>미달률 최소</strong> / 지수표(100)는 <u>실제 규모 비교 불가</u>!',
+      gens: [genDataIncTrap, genDataPerCapita, genDataAchievement, genDataIndex100, genDataRankSum]
+    },
+    {
+      id: 'data_ratio', pillar: '자료해석', domain: '수리', icon: '📐', name: '비중·모수·누적·가중표', sub: '5종 · 비중역산·기준값역산·누적·교차·가중표',
+      cheat: '• 비중표에 모수(총액) 없으면 <strong>실제 건수 비교 불가</strong><br>• 기준값 역산 = <strong>현재값 ÷ (1±r)</strong> / 누적표 = <strong>전년 빼기</strong><br>• 가중평균 표: 전체 평균이 치우친 쪽에 <strong>인원이 더 많음</strong>!',
+      gens: [genDataShareBase, genDataCumulative, genDataCrossRatio, genDataWeightedTable, genDataReverseBase]
+    },
+    {
+      id: 'data_psat', pillar: '자료해석', domain: '수리', icon: '🔍', name: 'PSAT 보기소거·2표·순위', sub: '4종 · <보기>소거·2표연계·순위변동·%p함정',
+      cheat: '• <code>&lt;보기&gt;</code> 문제는 <strong>가장 쉬운 ㄱ/ㄹ 1개만 먼저 판별</strong>해 선지 소거!<br>• 과반(50%) = <strong>×2 > 합계</strong> / 20%→25%는 <strong>+5%p(+25% 증가)</strong>!',
+      gens: [genDataBogiElim, genDataTwoTable, genDataRankShift, genDataSharePieDiff]
+    },
+
+    // [2] 응용수리 (6 Topics)
+    {
+      id: 'math_combperm', pillar: '응용수리', domain: '수리', icon: '🎲', name: '조합·순열·확률', sub: '7종 · 구분·nC3·이웃·여사건·확률·비복원',
+      cheat: '• A·B 자리 바꿔 <u>다르면 순열(P)</u>, <u>같으면 조합(C)</u>!<br>• nC3 = ÷<strong>6</strong> / "적어도 1명" = 전체−0명 / 이웃 = 덩어리×<strong>2!</strong><br>• 비복원 연속 확률: 2회차 <strong>분자·분모 1씩 감소</strong>!',
+      gens: [genMathCombVsPerm, genMathComb3, genMathLineUp, genMathProbability, genMathBasicProb, genMathHandshake, genMathCondProb]
+    },
+    {
+      id: 'math_salt', pillar: '응용수리', domain: '수리', icon: '🧂', name: '소금물·가중평균', sub: '5종 · 혼합·물증발·소금추가·역산·시소',
+      cheat: '• <strong>시소 공식:</strong> 목표까지 거리비 뒤집기 = 양(인원)의 비!<br>• 물 증발/추가 = <strong>소금량 불변</strong> / 소금 추가 = <strong>위아래 둘 다 +소금</strong>!',
+      gens: [genMathSaltwater, genMathSaltWaterChange, genMathSaltAdd, genMathSaltTarget, genMathWeightedAvg]
+    },
+    {
+      id: 'math_speed', pillar: '응용수리', domain: '수리', icon: '🚗', name: '거속시 핵심', sub: '6종 · 왕복·추격·마주보기·기차·강물·트랙',
+      cheat: '• 왕복 평균 = <strong>2ab÷(a+b)</strong> / 마주보기 = 합(+) · 추격/같은방향 트랙 = 차(−)<br>• 기차 완전통과 = <strong>터널+기차</strong> (72km/h=20m/s, 108km/h=30m/s)!',
+      gens: [genMathSpeedDist, genMathCatchUp, genMathMeetOpposite, genMathTrainTunnel, genMathRiverBoat, genMathCircularTrack]
+    },
+    {
+      id: 'math_work', pillar: '응용수리', domain: '수리', icon: '⚙️', name: '일률(공동작업)', sub: '4종 · 선행합류·중도이탈·급수배수·3인작업',
+      cheat: '• <strong>분수 금지!</strong> 기간의 <strong>최소공배수(W)</strong> = 전체 업무량!<br>• 급수(+)·배수(−) 동시 = 속력 차 / 3인 함께 = W ÷ (rA+rB+rC)!',
+      gens: [genMathWorkRate, genMathWorkLeave, genMathPipeFill, genMathWork3People]
+    },
+    {
+      id: 'math_profit', pillar: '응용수리', domain: '수리', icon: '💰', name: '원가·이익·증감률', sub: '4종 · 정가할인·할인역산·복리·비례배분',
+      cheat: '• <strong>기준값 = 100 대입법!</strong> +25% 후 -20% 할인 = 100×1.25×0.8 = 100(0%)<br>• 최대 할인율 역산 = <strong>(정가 − 목표가) ÷ 정가</strong>!',
+      gens: [genMathMargin, genMathCostReverse, genMathCompound, genMathRatioSplit]
+    },
+    {
+      id: 'math_eqseq', pillar: '응용수리', domain: '수리', icon: '🧮', name: '방정식·수열·통계', sub: '4종 · 전원가정·과부족/나이·수열·대푯값',
+      cheat: '• 연립 = <strong>전원 가정법</strong> / 과부족 = <strong>(남음+부족)÷배부차</strong><br>• 나이 차는 평생 불변 / 중앙값은 <strong>크기순 정렬</strong> 후 가운데!',
+      gens: [genMathEquation, genMathAgeSurplus, genMathNumberSeq, genMathMedianMean]
+    },
+
+    // [3] 문제해결 (논리·규정·상황판단 4 Topics)
+    {
+      id: 'logic_prop', pillar: '논리·규정', domain: '문제해결', icon: '🔗', name: '명제·삼단논법·필요충분', sub: '3종 · 연쇄18세트·삼단15세트·Unless/OnlyIf',
+      cheat: '• 대우(<strong>~Q→~P</strong>)만 항상 참! 역·이는 100% 오답!<br>• "오직 A일 때만 B" / "~하지 않는 한 ~B" = <strong>[B → A]</strong> 방향 주의!',
+      gens: [genLogicChain, genLogicSyllogism, genLogicNecessary]
+    },
+    {
+      id: 'logic_puzzle', pillar: '논리·규정', domain: '문제해결', icon: '🕵️', name: '참거짓·순서·순위·선발', sub: '6종 · 1거짓·1참·순서·순위·선발·업무매칭',
+      cheat: '• 참거짓: <strong>모순 쌍 2명</strong> 먼저 묶으면 나머지 진술이 즉시 확정!<br>• 순서·매칭: <strong>확정 자리/제약 좁은 조건</strong>부터 고정, 선발은 선지 역산!',
+      gens: [genLogicTruthLiar, genLogicTwoLiars, genLogicOrder, genLogicRank, genLogicSelect, genLogicSeatMatch]
+    },
+    {
+      id: 'logic_rules', pillar: '논리·규정', domain: '문제해결', icon: '⚖️', name: '행정 규정·요금·수당·세율', sub: '6종 · 여비·대관료·전결·코드·가산수당·누진세',
+      cheat: '• 규정 정독 금지! <strong>사례 조건 → 표 행 역추적 + 하단 ※예외 각주</strong>!<br>• 중복 불가(유리한 1종), 1인 수의계약(1단계 상향), 야간 연장(2.0배), 누진세(구간 쪼개기)!',
+      gens: [genLogicRule, genLogicFareRule, genLogicApproval, genLogicCipher, genLogicOvertime, genLogicTaxBracket]
+    },
+    {
+      id: 'logic_calvenn', pillar: '논리·규정', domain: '문제해결', icon: '📅', name: '집합·요일·영업일·가중평가', sub: '4종 · 교집합·당직주기·영업일마감·가중평가',
+      cheat: '• 교집합 최소 = <strong>A+B−전체</strong>, 최대 = min(A,B) / 당직 = <strong>LCM ÷ 7 나머지</strong><br>• 영업일: 익일 기산 + 주말·공휴일 제외 / 가중평가 = 상위 2개 차이값만!',
+      gens: [genLogicVenn, genLogicCalendar, genLogicDateCalc, genLogicWeight]
+    },
+
+    // [4] 자원관리 (예산·공정·일정 최적화 3 Topics)
+    {
+      id: 'res_pert', pillar: '자원관리', domain: '자원관리', icon: '🏗️', name: '공정표(PERT)·단축·밸런싱', sub: '4종 · 주공정·여유시간·최소단축비·업무배분',
+      cheat: '• 최단 완료일 = <strong>가장 긴 경로(주공정)</strong> / 여유시간 = <strong>주공정 − 해당경로</strong><br>• 공정 단축: 비주공정은 아무리 싸도 효과 0! 반드시 <strong>주공정</strong>에서 최저비용 단축!',
+      gens: [genResPert, genResPertSlack, genResCrash, genResLoadBalance]
+    },
+    {
+      id: 'res_cost', pillar: '자원관리', domain: '자원관리', icon: '💳', name: '예산·구매·BEP·구매vs임차', sub: '6종 · ROI배분·구매총액·구간단가·배차·BEP·TCO',
+      cheat: '• BEP = <strong>(고정비+목표이익)÷(판가−변동비)</strong> / 구매vs임차 = 초기비÷월차액 <strong>+1개월</strong><br>• 구간 누진 단가는 구간별 쪼개기 / 예산 조합은 선지 4개 덧셈 역산!',
+      gens: [genResBudgetROI, genResPurchaseCost, genResTierPrice, genResVehicle, genResBreakEven, genResLeaseVsBuy]
+    },
+    {
+      id: 'res_sched', pillar: '자원관리', domain: '자원관리', icon: '🗓️', name: '일정·시차·재고·공간배정', sub: '6종 · 회의실·시차·이동시간·ROP·교대·공간배정',
+      cheat: '• 재발주점(ROP) = <strong>(일소모×리드타임)+안전재고</strong><br>• 해외 시차 = <strong>출발+비행+(목적지UTC−서울9)</strong> / 공간배정 = 큰 인원부터 최소비용!',
+      gens: [genResSchedule, genResTimeZone, genResInventory, genResShift, genResGlobalTime, genResRoomCapacity]
+    }
+  ];
+
   function hydrateCustomQ(cq) {
     const idxOrder = shuffle([0, 1, 2, 3]);
     return {
@@ -4106,20 +5670,28 @@
       () => genCommOrder(coIdx[0]), () => genCommOrder(coIdx[1]),
       () => genCommEmail(ceIdx[0])
     ]);
-    const mathPool = () => shuffle([
+    const dataPool = () => shuffle([
       genDataIncTrap, genDataPerCapita, genDataAchievement, genDataShareBase, genDataCumulative, genDataRankSum,
-      genDataIndex100, genDataCrossRatio,
-      genMathWeightedAvg, genMathSaltwater, genMathSpeedDist, genMathCatchUp, genMathMargin, genMathWorkRate,
-      genMathNumberSeq, genMathProbability, genMathEquation, genMathCompound, genMathRatioSplit, genMathMedianMean
+      genDataIndex100, genDataCrossRatio, genDataWeightedTable, genDataReverseBase,
+      genDataBogiElim, genDataTwoTable, genDataRankShift, genDataSharePieDiff
     ]);
+    const appliedMathPool = () => shuffle([
+      genMathWeightedAvg, genMathSaltwater, genMathSaltWaterChange, genMathSaltAdd, genMathSaltTarget,
+      genMathSpeedDist, genMathCatchUp, genMathMeetOpposite, genMathTrainTunnel, genMathRiverBoat, genMathCircularTrack,
+      genMathMargin, genMathCostReverse, genMathWorkRate, genMathWorkLeave, genMathPipeFill, genMathWork3People,
+      genMathNumberSeq, genMathProbability, genMathCombVsPerm, genMathComb3, genMathLineUp, genMathBasicProb, genMathHandshake, genMathCondProb,
+      genMathEquation, genMathAgeSurplus, genMathCompound, genMathRatioSplit, genMathMedianMean
+    ]);
+    const mathPool = () => shuffle([...dataPool().slice(0, 8), ...appliedMathPool().slice(0, 12)]);
     const logicPool = () => shuffle([
       genLogicChain, genLogicRule, genLogicFareRule, genLogicWeight, genLogicTruthLiar, genLogicOrder,
       genLogicVenn, genLogicCalendar, genLogicSyllogism,
-      genLogicRank, genLogicSelect, genLogicCipher, genLogicApproval
+      genLogicRank, genLogicSelect, genLogicCipher, genLogicApproval,
+      genLogicNecessary, genLogicTwoLiars, genLogicOvertime, genLogicTaxBracket, genLogicDateCalc, genLogicSeatMatch
     ]);
     const resPool = () => shuffle([
-      genResPert, genResBudgetROI, genResPurchaseCost, genResSchedule, genResLoadBalance, genResTimeZone, genResInventory,
-      genResCrash, genResTierPrice, genResVehicle, genResShift
+      genResPert, genResPertSlack, genResBudgetROI, genResPurchaseCost, genResSchedule, genResLoadBalance, genResTimeZone, genResInventory,
+      genResCrash, genResTierPrice, genResVehicle, genResShift, genResBreakEven, genResLeaseVsBuy, genResGlobalTime, genResRoomCapacity
     ]);
     const killerPool = shuffle([genKillerData, genKillerLogic, genKillerRes]);
 
@@ -4141,6 +5713,15 @@
         lG[0](), lG[1](), lG[2](), lG[3](), genKillerLogic(),
         rG[0](), rG[1](), rG[2](), rG[3](), genKillerRes(),
         genInterpersonal(ipIdx[0]), genInterpersonal(ipIdx[1]), genInterpersonal(ipIdx[2]), genInterpersonal(ipIdx[3]), genInterpersonal(ipIdx[4])
+      ];
+    } else if (mode === 'core4_20') {
+      // Core 4 Pillars only (NO Comm, NO Interpersonal!): Data(5) + AppliedMath(5) + Logic/Rules(5) + Resource(5) including 2 killers
+      const dG = dataPool(), aG = appliedMathPool(), lG = logicPool(), rG = resPool();
+      list = [
+        dG[0](), dG[1](), dG[2](), dG[3](), genKillerData(),
+        aG[0](), aG[1](), aG[2](), aG[3](), aG[4](),
+        lG[0](), lG[1](), lG[2](), lG[3](), genKillerLogic(),
+        rG[0](), rG[1](), rG[2](), rG[3](), rG[4]()
       ];
     } else if (mode === 'full50') {
       // Real Seoul 50-question full mock: 10 per domain (50 mins, 6 killers embedded!)
@@ -4227,7 +5808,7 @@
     const bp = document.getElementById('bankProgressText');
     if (bp) {
       const prog = getStaticBankProgress();
-      bp.textContent = `📚 신규 지문·모듈 진도: ${prog.seen}/${prog.total} (무한 동적 36종)`;
+      bp.textContent = `📚 신규 지문·모듈 진도: ${prog.seen}/${prog.total} (무한 동적 71종)`;
     }
   }
 
@@ -4398,7 +5979,7 @@
     const tips = getTodayTips();
     const due = getDueCards();
     const cards = (due.length >= 5 ? shuffle(due) : shuffle(allCards())).slice(0, 5);
-    const drillModes = shuffle(['fraction', 'mult', 'percent', 'killer', 'prop_ox', 'doc_ox', 'module']).slice(0, 5);
+    const drillModes = shuffle(['fraction', 'mult', 'percent', 'killer', 'prop_ox', 'doc_ox', 'perm_comb', 'data_ox', 'formula_fast', 'module']).slice(0, 5);
     const drills = drillModes.map(m => buildDrillItem(m));
     courseState = { step: 0, tips, cards, drills, idx: 0, flipped: false, drillScore: 0, drillAnswered: false };
     renderCourseModal();
@@ -4479,6 +6060,12 @@
           <div class="compare-wrap">
             <button class="btn btn-primary" style="font-size:18px;padding:16px;" data-cda="0">⭕ O (맞다)</button>
             <button class="btn btn-danger" style="font-size:18px;padding:16px;" data-cda="1">❌ X (틀리다)</button>
+          </div>`;
+      } else if (dr.type === 'pc') {
+        inner = `<div style="font-size:14.5px;font-weight:800;margin-bottom:12px;">${dr.q}</div>
+          <div class="compare-wrap">
+            <button class="btn btn-primary" style="padding:15px 8px;" data-cda="0">🔀 순열 (P·순서O)</button>
+            <button class="btn btn-success" style="padding:15px 8px;" data-cda="1">🤝 조합 (C·순서X)</button>
           </div>`;
       } else {
         inner = `<div style="font-size:14.5px;font-weight:800;margin-bottom:8px;">${dr.q}</div>
@@ -4644,6 +6231,18 @@
       const item = pick(DOC_OX_BANK);
       return { type: 'ox', domain: '의사소통', badge: '공문·맞춤법 5초 O/X', sec: 7, q: item.q, ans: item.ans, exp: item.exp };
     }
+    if (mode === 'perm_comb') {
+      const item = pick(PERM_COMB_BANK);
+      return { type: 'pc', domain: '수리', badge: '순열(P) vs 조합(C) 6초 판별', sec: 6, q: item.q, ans: item.ans, exp: item.exp };
+    }
+    if (mode === 'data_ox') {
+      const item = pick(DATA_TRAP_OX_BANK);
+      return { type: 'ox', domain: '수리', badge: '자료해석 과반·%p·모수 6초 O/X', sec: 6, q: item.q, ans: item.ans, exp: item.exp };
+    }
+    if (mode === 'formula_fast') {
+      const item = pick(FORMULA_FAST_BANK);
+      return { type: 'mcq', domain: item.domain, badge: `${item.domain} · 10초 공식 컷`, sec: 10, q: item.q, choices: item.choices, ans: item.ans, exp: item.exp };
+    }
     const mq = pick(MODULE_QUIZZES);
     return { type: 'mcq', domain: mq.domain, badge: `${mq.domain} · 12초 퀴즈`, sec: 12, q: mq.q, choices: mq.choices, ans: mq.ans, exp: mq.exp };
   }
@@ -4680,6 +6279,13 @@
         <div class="compare-wrap">
           <button class="btn btn-primary" style="font-size:18px;padding:18px 10px;" data-da="0">⭕ O (맞다)</button>
           <button class="btn btn-danger" style="font-size:18px;padding:18px 10px;" data-da="1">❌ X (틀리다)</button>
+        </div><div id="drillFeedback"></div>`;
+    } else if (drillCurrent.type === 'pc') {
+      body.innerHTML = `<div class="muted" style="margin-bottom:6px;">💡 A·B 자리를 바꿨을 때 다르면 순열(P), 같으면 조합(C)!</div>
+        <div style="font-size:15px;font-weight:800;line-height:1.55;background:var(--surface-2);padding:13px;border-radius:12px;border:1px solid var(--border);">${drillCurrent.q}</div>
+        <div class="compare-wrap" style="margin-top:12px;">
+          <button class="btn btn-primary" style="padding:16px 8px;font-size:14px;" data-da="0">🔀 순열 (P · 순서 O)</button>
+          <button class="btn btn-success" style="padding:16px 8px;font-size:14px;" data-da="1">🤝 조합 (C · 순서 X)</button>
         </div><div id="drillFeedback"></div>`;
     } else {
       body.innerHTML = `<div style="font-size:14.5px;font-weight:700;line-height:1.55;">${drillCurrent.q}</div>
@@ -4824,10 +6430,305 @@
       const sub = btn.dataset.esub;
       document.querySelectorAll('[data-esub]').forEach(b => b.classList.toggle('active', b === btn));
       document.getElementById('esub-mock').classList.toggle('hidden', sub !== 'mock');
+      document.getElementById('esub-topic').classList.toggle('hidden', sub !== 'topic');
       document.getElementById('esub-vault').classList.toggle('hidden', sub !== 'vault');
       document.getElementById('esub-omr').classList.toggle('hidden', sub !== 'omr');
+      if (sub !== 'topic') stopTopicTimer();
+      if (sub === 'topic') renderMathTopicHub();
       if (sub === 'vault') renderVaultList();
     });
+  });
+
+  // ==================== 🎯 CORE 4-PILLAR 16-TOPIC TRAINER (v7) ====================
+  let selectedPillar = '전체';
+  let selectedTopicId = 'data_basic';
+  let topicTimedCount = 10, topicTimedMins = 12;
+  let tiActiveTopic = null, tiCurQ = null, tiAnswered = false, tiStartTs = 0, tiTimer = null;
+  let tiSessTotal = 0, tiSessCorrect = 0, tiLastGenIdx = -1, tiStruck = [false,false,false,false], tiMemo = '';
+
+  function stopTopicTimer() { if (tiTimer) { clearInterval(tiTimer); tiTimer = null; } }
+
+  function recordTopicStat(topicId, ok, sec) {
+    if (!state.topicStats || typeof state.topicStats !== 'object') state.topicStats = {};
+    if (!state.topicStats[topicId]) state.topicStats[topicId] = { c: 0, t: 0, secSum: 0 };
+    state.topicStats[topicId].t++;
+    if (ok) state.topicStats[topicId].c++;
+    state.topicStats[topicId].secSum += Math.min(300, Math.max(1, sec));
+  }
+
+  function findRecommendedWeakTopic() {
+    // Priority 1: attempted topics with acc < 80% or avgSec > 60s (worst score first)
+    const attempted = CORE_TOPICS.map(tp => {
+      const st = (state.topicStats && state.topicStats[tp.id]) || { c: 0, t: 0, secSum: 0 };
+      const acc = st.t ? Math.round((st.c / st.t) * 100) : null;
+      const avgS = st.t ? Math.round(st.secSum / st.t) : null;
+      return { tp, st, acc, avgS };
+    });
+    const weak = attempted.filter(x => x.st.t >= 2 && (x.acc < 80 || x.avgS > 60))
+      .sort((a, b) => (a.acc - b.acc) || (b.avgS - a.avgS));
+    if (weak.length) {
+      const w = weak[0];
+      return { tp: w.tp, msg: `${w.tp.icon} ${w.tp.name} (${w.acc}% · 평균 ${w.avgS}초) 집중 보강!` };
+    }
+    // Priority 2: untouched high-ROI core topics in strategic order
+    const priorityOrder = ['data_basic', 'math_combperm', 'logic_prop', 'res_pert', 'data_psat', 'math_salt', 'logic_rules', 'res_cost'];
+    for (const pid of priorityOrder) {
+      const f = attempted.find(x => x.tp.id === pid && x.st.t === 0);
+      if (f) return { tp: f.tp, msg: `${f.tp.icon} ${f.tp.name} (미도전 · 변별력 최우선)` };
+    }
+    const anyLow = attempted.sort((a, b) => (a.st.t - b.st.t))[0];
+    return { tp: anyLow.tp, msg: `${anyLow.tp.icon} ${anyLow.tp.name} 속도 강화 추천!` };
+  }
+
+  function renderMathTopicHub() {
+    const grid = document.getElementById('mathTopicGrid');
+    if (!grid) return;
+
+    // Update weak topic recommender banner
+    const rec = findRecommendedWeakTopic();
+    const recTextEl = document.getElementById('weakTopicText');
+    const recBtnEl = document.getElementById('weakTopicGoBtn');
+    if (recTextEl && rec) recTextEl.textContent = rec.msg;
+    if (recBtnEl && rec) {
+      recBtnEl.onclick = () => {
+        selectedTopicId = rec.tp.id;
+        selectedPillar = '전체';
+        document.querySelectorAll('#topicPillarChips .chip').forEach(c => c.classList.toggle('active', c.dataset.pillar === '전체'));
+        renderMathTopicHub();
+        document.getElementById('startTopicInstantBtn').click();
+      };
+    }
+
+    const filtered = selectedPillar === '전체' ? CORE_TOPICS : CORE_TOPICS.filter(t => t.pillar === selectedPillar);
+    if (!filtered.some(t => t.id === selectedTopicId) && filtered.length) selectedTopicId = filtered[0].id;
+
+    grid.innerHTML = filtered.map(tp => {
+      const st = (state.topicStats && state.topicStats[tp.id]) || { c: 0, t: 0, secSum: 0 };
+      let statStr = '미도전', pillCls = '';
+      if (st.t > 0) {
+        const acc = Math.round(st.c / st.t * 100);
+        const avgS = Math.round(st.secSum / st.t);
+        statStr = `${acc}% · ${avgS}초 (${st.t})`;
+        pillCls = (acc >= 80 && avgS <= 55) ? 'ok' : (acc < 70 ? 'bad' : 'warn');
+      }
+      return `
+        <button class="drill-card ${tp.id === selectedTopicId ? 'active' : ''}" data-mtopic="${tp.id}">
+          <div class="drill-card-name">${tp.icon} ${tp.name}</div>
+          <div class="drill-card-desc">${tp.sub}</div>
+          <span class="topic-stat-pill ${pillCls}">${statStr}</span>
+        </button>`;
+    }).join('');
+    grid.querySelectorAll('[data-mtopic]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedTopicId = btn.dataset.mtopic;
+        renderMathTopicHub();
+      });
+    });
+
+    const cur = CORE_TOPICS.find(x => x.id === selectedTopicId) || CORE_TOPICS[0];
+    const st = (state.topicStats && state.topicStats[cur.id]) || { c: 0, t: 0, secSum: 0 };
+    document.getElementById('selTopicTitle').textContent = `${cur.icon} ${cur.name} (${cur.pillar})`;
+    document.getElementById('selTopicStatBadge').textContent = st.t
+      ? `누적 ${Math.round(st.c / st.t * 100)}점 · 평균 ${Math.round(st.secSum / st.t)}초`
+      : '첫 도전 대기';
+    document.getElementById('selTopicCheat').innerHTML = cur.cheat;
+    document.getElementById('startTopicTimedBtn').textContent = `⏱️ ${topicTimedCount}문항 (${topicTimedMins}분)`;
+  }
+
+  document.querySelectorAll('#topicPillarChips .chip').forEach(ch => {
+    ch.addEventListener('click', () => {
+      selectedPillar = ch.dataset.pillar;
+      document.querySelectorAll('#topicPillarChips .chip').forEach(c => c.classList.toggle('active', c === ch));
+      renderMathTopicHub();
+    });
+  });
+
+  document.querySelectorAll('#topicCountChips .chip').forEach(ch => {
+    ch.addEventListener('click', () => {
+      topicTimedCount = Number(ch.dataset.tcnt);
+      topicTimedMins = Number(ch.dataset.tmins);
+      document.querySelectorAll('#topicCountChips .chip').forEach(c => c.classList.toggle('active', c === ch));
+      renderMathTopicHub();
+    });
+  });
+
+  function renderTopicInstantBody() {
+    const card = document.getElementById('tiQuestionCard');
+    card.innerHTML = `
+      <div class="flex-between" style="margin-bottom:8px;">
+        <span class="badge badge-blue">${tiCurQ.cat}</span>
+        <div class="gap-6">
+          <button class="btn btn-outline btn-xs" id="tiToggleMemoBtn">📝 연습장</button>
+          <button class="btn btn-outline btn-xs" id="tiToggleHintBtn">📌 공식</button>
+        </div>
+      </div>
+      <div id="tiHintBox" class="footnote hidden" style="margin-bottom:8px;border-left:3px solid var(--success);">${tiActiveTopic.cheat}</div>
+      <textarea id="tiMemoArea" class="memo-area ${tiMemo ? '' : 'hidden'}" style="margin-bottom:8px;min-height:58px;" placeholder="화살표(~B→~A), 시소 공식, 구간 계산 메모...">${tiMemo}</textarea>
+      <div style="font-size:14.5px;font-weight:700;line-height:1.55;">${tiCurQ.stem}</div>
+      ${tiCurQ.extraHtml || ''}
+      <div class="choice-list">
+        ${tiCurQ.choices.map((c, i) => `
+          <div class="choice-row">
+            <button class="choice-btn ${tiStruck[i] ? 'struck' : ''}" data-tipick="${i}">
+              <span style="font-weight:900;">${'①②③④'[i]}</span><span>${c}</span>
+            </button>
+            <button class="strike-btn" data-tistrike="${i}" title="소거">✕</button>
+          </div>`).join('')}
+      </div>
+      <div id="tiFeedbackArea"></div>`;
+
+    document.getElementById('tiToggleHintBtn').addEventListener('click', () => {
+      document.getElementById('tiHintBox').classList.toggle('hidden');
+    });
+    document.getElementById('tiToggleMemoBtn').addEventListener('click', () => {
+      document.getElementById('tiMemoArea').classList.toggle('hidden');
+    });
+    document.getElementById('tiMemoArea').addEventListener('input', e => { tiMemo = e.target.value; });
+
+    card.querySelectorAll('[data-tistrike]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (tiAnswered) return;
+        const idx = Number(btn.dataset.tistrike);
+        tiStruck[idx] = !tiStruck[idx];
+        const targetBtn = card.querySelector(`[data-tipick="${idx}"]`);
+        if (targetBtn) targetBtn.classList.toggle('struck', tiStruck[idx]);
+      });
+    });
+
+    card.querySelectorAll('[data-tipick]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (tiAnswered) return;
+        tiAnswered = true;
+        stopTopicTimer();
+        const picked = Number(btn.dataset.tipick);
+        const sec = Math.max(1, Math.round((Date.now() - tiStartTs) / 1000));
+        const ok = picked === tiCurQ.ans;
+        const dom = tiCurQ.domain || tiActiveTopic.domain || '수리';
+
+        tiSessTotal++;
+        if (ok) tiSessCorrect++;
+        recordDomainResult(dom, ok);
+        recordTopicStat(tiActiveTopic.id, ok, sec);
+        if (tiSessTotal % 3 === 0) addActivity(1);
+
+        let savedVaultId = null, savedMsg = '';
+        if (!ok || sec >= 90) {
+          const reason = !ok ? '오답' : '90초 초과';
+          savedVaultId = `v_${Date.now()}_${randInt(100,999)}`;
+          state.wrongVault.unshift({
+            vaultId: savedVaultId, savedAt: todayStr(), reason, cause: '',
+            domain: dom, cat: tiCurQ.cat, isKiller: false,
+            stem: tiCurQ.stem, extraHtml: tiCurQ.extraHtml || '',
+            choices: tiCurQ.choices, ans: tiCurQ.ans, tip: tiCurQ.tip, detail: tiCurQ.detail || ''
+          });
+          if (state.wrongVault.length > 80) state.wrongVault.pop();
+          savedMsg = ` · 🗂️ 오답함 자동 저장(${reason})`;
+        }
+        saveState();
+
+        card.querySelectorAll('[data-tipick]').forEach(b => {
+          const idx = Number(b.dataset.tipick);
+          if (idx === tiCurQ.ans) {
+            b.style.borderColor = 'var(--success)';
+            b.style.background = 'var(--success-soft)';
+          } else if (idx === picked && !ok) {
+            b.style.borderColor = 'var(--danger)';
+            b.style.background = 'var(--danger-soft)';
+          }
+        });
+
+        const newPct = Math.round((tiSessCorrect / tiSessTotal) * 100);
+        document.getElementById('tiSessionScore').textContent = `세션 ${tiSessCorrect}/${tiSessTotal} (${newPct}%)`;
+        const paceBadge = sec <= 50 ? '⚡ 50초 컷!' : (sec < 90 ? `${sec}초` : `🚨 ${sec}초(초과)`);
+        const needCause = !ok || sec >= 90;
+
+        document.getElementById('tiFeedbackArea').innerHTML = `
+          <div class="feedback-box ${ok ? 'feedback-ok' : 'feedback-no'}">
+            <div style="font-weight:900;margin-bottom:4px;">${ok ? `✅ 정답! (${paceBadge})` : `❌ 오답! 정답은 ${'①②③④'[tiCurQ.ans]} (${paceBadge})`}${savedMsg}</div>
+            <div style="margin-bottom:6px;"><strong>⚡ 15초 컷 전략:</strong> ${tiCurQ.tip}</div>
+            ${tiCurQ.detail ? `<div class="detail-box" style="margin-top:6px;"><span class="detail-head">📘 단계별 상세 풀이</span>${tiCurQ.detail}</div>` : ''}
+            ${needCause ? `
+              <div class="cause-row" id="tiCauseBox">
+                <span style="font-size:11px;font-weight:800;color:var(--text-muted);align-self:center;">원인 태그:</span>
+                ${CAUSES.map(c => `<button class="cause-tag" data-ticause="${c}">${c}</button>`).join('')}
+              </div>` : ''}
+            <button class="btn btn-primary btn-block mt-12" id="tiNextBtn">다음 ${tiActiveTopic.name} 문제 →</button>
+          </div>`;
+
+        let tiTagged = '';
+        card.querySelectorAll('[data-ticause]').forEach(cb => {
+          cb.addEventListener('click', () => {
+            const cause = cb.dataset.ticause;
+            if (tiTagged === cause) return;
+            if (tiTagged && state.causeStats[tiTagged] > 0) state.causeStats[tiTagged]--;
+            state.causeStats[cause] = (state.causeStats[cause] || 0) + 1;
+            tiTagged = cause;
+            if (savedVaultId) {
+              const v = state.wrongVault.find(x => x.vaultId === savedVaultId);
+              if (v) v.cause = cause;
+            }
+            saveState();
+            card.querySelectorAll('[data-ticause]').forEach(x => x.classList.toggle('active', x === cb));
+          });
+        });
+
+        document.getElementById('tiNextBtn').addEventListener('click', nextTopicInstantQ);
+      });
+    });
+  }
+
+  function nextTopicInstantQ() {
+    stopTopicTimer();
+    tiAnswered = false;
+    tiStruck = [false, false, false, false];
+    tiMemo = '';
+    const gens = tiActiveTopic.gens;
+    let gIdx = randInt(0, gens.length - 1);
+    if (gens.length > 1 && gIdx === tiLastGenIdx) gIdx = (gIdx + 1) % gens.length;
+    tiLastGenIdx = gIdx;
+    tiCurQ = gens[gIdx]();
+    tiStartTs = Date.now();
+
+    document.getElementById('tiTopicName').textContent = `${tiActiveTopic.icon} ${tiActiveTopic.name} · 즉시 해설`;
+    const pct = tiSessTotal ? Math.round((tiSessCorrect / tiSessTotal) * 100) : 0;
+    document.getElementById('tiSessionScore').textContent = `세션 ${tiSessCorrect}/${tiSessTotal} (${pct}%)`;
+
+    const sw = document.getElementById('tiStopwatch');
+    sw.textContent = '00초'; sw.className = 'q-timer';
+    tiTimer = setInterval(() => {
+      const sec = Math.max(0, Math.floor((Date.now() - tiStartTs) / 1000));
+      sw.textContent = sec >= 90 ? `${sec}초 🚨` : `${String(sec).padStart(2, '0')}초`;
+      sw.className = 'q-timer' + (sec >= 90 ? ' danger' : sec >= 60 ? ' warn' : '');
+    }, 300);
+
+    renderTopicInstantBody();
+  }
+
+  document.getElementById('startTopicInstantBtn').addEventListener('click', () => {
+    tiActiveTopic = CORE_TOPICS.find(x => x.id === selectedTopicId) || CORE_TOPICS[0];
+    tiSessTotal = 0; tiSessCorrect = 0; tiLastGenIdx = -1;
+    document.getElementById('topicHubView').classList.add('hidden');
+    document.getElementById('topicInstantView').classList.remove('hidden');
+    nextTopicInstantQ();
+  });
+
+  document.getElementById('exitTopicInstantBtn').addEventListener('click', () => {
+    stopTopicTimer();
+    document.getElementById('topicInstantView').classList.add('hidden');
+    document.getElementById('topicHubView').classList.remove('hidden');
+    renderMathTopicHub();
+  });
+
+  document.getElementById('startTopicTimedBtn').addEventListener('click', () => {
+    const tp = CORE_TOPICS.find(x => x.id === selectedTopicId) || CORE_TOPICS[0];
+    const qSet = [];
+    for (let i = 0; i < topicTimedCount; i++) {
+      const fn = tp.gens[i % tp.gens.length];
+      qSet.push({ ...fn(), num: i + 1, userAns: null, skipped: false, struck: [false,false,false,false], timeSec: 0, topicId: tp.id });
+    }
+    isVaultRun = false;
+    examLimitMins = topicTimedMins;
+    startExamSession(shuffle(qSet).map((q, idx) => ({ ...q, num: idx + 1 })), topicTimedMins, false);
   });
 
   // JSON Pack Injector Modal
@@ -4911,7 +6812,7 @@
     ch.addEventListener('click', () => {
       examMode = ch.dataset.emode;
       document.querySelectorAll('#examModeChips .chip').forEach(c => c.classList.toggle('active', c === ch));
-      const recMins = examMode === 'full50' ? 50 : (examMode === 'mini25' ? 25 : (examMode.startsWith('only_') ? 12 : 20));
+      const recMins = examMode === 'full50' ? 50 : (examMode === 'mini25' ? 25 : (examMode === 'core4_20' ? 22 : (examMode.startsWith('only_') ? 12 : 20)));
       const targetTimeChip = document.querySelector(`#timeLimitChips .chip[data-mins="${recMins}"]`);
       if (targetTimeChip) {
         examLimitMins = recMins;
@@ -4978,6 +6879,7 @@
 
     document.querySelectorAll('[data-esub]').forEach(b => b.classList.toggle('active', b.dataset.esub === 'mock'));
     document.getElementById('esub-mock').classList.remove('hidden');
+    document.getElementById('esub-topic').classList.add('hidden');
     document.getElementById('esub-vault').classList.add('hidden');
     document.getElementById('esub-omr').classList.add('hidden');
 
@@ -5132,6 +7034,7 @@
     examQuestions.forEach(q => {
       const ok = q.userAns === q.ans;
       if (q.domain) recordDomainResult(q.domain, ok);
+      if (q.topicId) recordTopicStat(q.topicId, ok, q.timeSec || 1);
 
       if (isVaultRun && q.vaultId) {
         if (ok && q.timeSec < 90) {
@@ -5680,6 +7583,29 @@
         <div style="font-size:16px;font-weight:900;color:var(--danger);">${state.causeStats[c] || 0}건</div>
       </div>`).join('');
 
+    // Core 4-Pillar 16-Topic Mastery Map (v7)
+    const mGrid = document.getElementById('coreMasteryGrid');
+    if (mGrid) {
+      let masteredCnt = 0;
+      mGrid.innerHTML = CORE_TOPICS.map(tp => {
+        const st = (state.topicStats && state.topicStats[tp.id]) || { c: 0, t: 0, secSum: 0 };
+        let cls = '', desc = '미도전';
+        if (st.t > 0) {
+          const acc = Math.round(st.c / st.t * 100);
+          const avgS = Math.round(st.secSum / st.t);
+          desc = `${acc}점 · ${avgS}초 (${st.t}문)`;
+          if (acc >= 80 && avgS <= 55 && st.t >= 3) { cls = 'm-ok'; masteredCnt++; }
+          else if (acc < 70) cls = 'm-bad';
+        }
+        return `<div class="mastery-item ${cls}">
+          <div style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${tp.icon} ${tp.name}</div>
+          <div class="muted" style="font-size:10.5px;margin-top:2px;">${tp.pillar} · <strong>${desc}</strong></div>
+        </div>`;
+      }).join('');
+      const ms = document.getElementById('masterySummaryText');
+      if (ms) ms.textContent = `${masteredCnt}/${CORE_TOPICS.length} 마스터`;
+    }
+
     // 120-Day Heatmap
     renderHeatmap120();
 
@@ -5718,13 +7644,18 @@
     }).join('\n');
     const causeLines = CAUSES.map(c => `${c} ${state.causeStats[c]||0}건`).join(', ');
     const recentExams = state.examHistory.slice(-5).map(h => `${h.date}(${h.type}): ${h.score100}점(90초초과 ${h.over90}개)`).join(' / ') || '없음';
+    const topicLines = CORE_TOPICS.map(tp => {
+      const st = (state.topicStats && state.topicStats[tp.id]) || { c: 0, t: 0, secSum: 0 };
+      return st.t ? `${tp.name} ${Math.round(st.c/st.t*100)}%(${st.t}문제, 평균${Math.round(st.secSum/st.t)}초)` : null;
+    }).filter(Boolean).join(' / ') || '아직 없음';
     const promptText = `[서울시 통합채용 NCS 주간 약점 진단 요청]
 기준일: ${todayStr()} / 목표일: ${state.targetDate} (연속 ${calcStreak()}일)
 1) 5개 영역 최근 성적(목표 80점+):
 ${domLines}
-2) 누적 오답 원인: ${causeLines}
-3) 최근 모의고사: ${recentExams}
-4) 오답보관함 잔여: ${state.wrongVault.length}문항
+2) 핵심 4대장 16유형별 집중 성적: ${topicLines}
+3) 누적 오답 원인: ${causeLines}
+4) 최근 모의고사: ${recentExams}
+5) 오답보관함 잔여: ${state.wrongVault.length}문항
 
 위 데이터를 바탕으로 ① 이번 주 가장 시급한 약점 2가지 처방 ② 다음 주 평일/주말 공부 비중 조정안 ③ 내 앱 [문항 팩(JSON) 주입기]에 바로 붙여넣을 수 있는 약점 저격 문항 5개 + 암기카드 5장 JSON을 만들어줘.`;
 
@@ -5806,6 +7737,7 @@ ${domLines}
   updateDdayAndBackupBanner();
   renderTips();
   updateBadges();
+  renderMathTopicHub();
 })();
 </script>
 </body>
