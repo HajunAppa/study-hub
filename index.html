@@ -1,0 +1,3614 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="서울NCS" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>서울시 통합채용 NCS 트레이너 v3</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232563eb'/><text x='50' y='64' font-size='44' font-weight='800' text-anchor='middle' fill='white' font-family='sans-serif'>NCS</text></svg>" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='%232563eb'/><text x='90' y='112' font-size='64' font-weight='800' text-anchor='middle' fill='white' font-family='sans-serif'>NCS</text></svg>" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #94a3b8;
+      --primary: #2563eb;
+      --primary-soft: #dbeafe;
+      --primary-text: #1d4ed8;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --purple: #7c3aed;
+      --purple-soft: #ede9fe;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1e293b;
+      --border: #283548;
+      --text: #f1f5f9;
+      --text-sub: #cbd5e1;
+      --text-muted: #64748b;
+      --primary: #3b82f6;
+      --primary-soft: rgba(59, 130, 246, 0.18);
+      --primary-text: #93c5fd;
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.16);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.18);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.18);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.18);
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      background: var(--bg); color: var(--text);
+      min-height: 100%; line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, textarea, select { font-family: inherit; color: inherit; }
+
+    .app-header {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + var(--safe-top)) 14px 10px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; }
+    .brand-badge {
+      background: linear-gradient(135deg, #2563eb, #4f46e5); color: #fff;
+      font-weight: 900; font-size: 11.5px; padding: 5px 8px; border-radius: 9px;
+      letter-spacing: -0.3px;
+    }
+    .brand-title { font-weight: 800; font-size: 15px; letter-spacing: -0.4px; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .dday-pill {
+      background: var(--primary-soft); color: var(--primary-text);
+      font-weight: 800; font-size: 12px; padding: 5px 9px; border-radius: 999px;
+    }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; cursor: pointer;
+    }
+
+    .main-container {
+      max-width: 640px; margin: 0 auto;
+      padding: 12px 12px calc(88px + var(--safe-bottom));
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.14s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 15px; margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .card-title { font-size: 15px; font-weight: 800; margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .muted { color: var(--text-muted); font-size: 12px; }
+    .subtext { color: var(--text-sub); font-size: 13.5px; }
+
+    /* Backup Reminder Banner */
+    .backup-alert {
+      background: var(--warn-soft); border: 1px solid var(--warn);
+      border-radius: 12px; padding: 10px 12px; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12.5px; font-weight: 700; color: var(--warn);
+    }
+
+    /* Segmented Control */
+    .seg-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: var(--surface); padding: 5px; border-radius: 13px;
+      border: 1px solid var(--border); margin-bottom: 12px;
+    }
+    .seg-row.two { grid-template-columns: repeat(2, 1fr); }
+    .seg-btn {
+      border: none; background: transparent; padding: 8px 6px; border-radius: 9px;
+      font-size: 12.5px; font-weight: 800; color: var(--text-sub); cursor: pointer;
+    }
+    .seg-btn.active { background: var(--primary); color: #fff; }
+
+    /* Pills & Chips */
+    .chip-row {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto; border: 1px solid var(--border); background: var(--surface);
+      color: var(--text-sub); padding: 6.5px 11.5px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .badge {
+      display: inline-flex; align-items: center; padding: 3px 8px;
+      border-radius: 7px; font-size: 11px; font-weight: 800;
+    }
+    .badge-blue { background: var(--primary-soft); color: var(--primary-text); }
+    .badge-green { background: var(--success-soft); color: var(--success); }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); }
+    .badge-red { background: var(--danger-soft); color: var(--danger); }
+    .badge-purple { background: var(--purple-soft); color: var(--purple); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: none; border-radius: 12px; padding: 11px 14px;
+      font-size: 13.5px; font-weight: 700; cursor: pointer; transition: transform 0.08s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-outline { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(220,38,38,0.25); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-warn { background: var(--warn-soft); color: var(--warn); border: 1px solid rgba(217,119,6,0.3); }
+    .btn-purple { background: var(--purple); color: #fff; }
+    .btn-sm { padding: 6.5px 10.5px; font-size: 12px; border-radius: 9px; }
+    .btn-xs { padding: 4px 8px; font-size: 11px; border-radius: 7px; }
+    .btn-block { width: 100%; }
+
+    /* Inputs */
+    .input-field, .memo-area, .select-field {
+      width: 100%; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-2); padding: 9px 11px; font-size: 13px;
+    }
+    .memo-area { min-height: 76px; resize: vertical; }
+
+    /* Banners */
+    .today-banner {
+      background: linear-gradient(135deg, #1d4ed8, #2563eb 55%, #4f46e5);
+      color: #fff; border: none;
+    }
+    .today-banner .muted, .today-banner .subtext { color: rgba(255,255,255,0.88); }
+    .course-btn {
+      margin-top: 12px; width: 100%; padding: 12px 14px; border-radius: 12px;
+      background: rgba(255,255,255,0.18); border: 1.5px solid rgba(255,255,255,0.38);
+      color: #fff; font-weight: 800; font-size: 13.5px; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .course-btn:active { background: rgba(255,255,255,0.28); }
+
+    /* Tip Cards */
+    .tip-box-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 10px; }
+    .ba-box { border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+    .ba-before { background: var(--danger-soft); border-left: 3px solid var(--danger); }
+    .ba-after { background: var(--success-soft); border-left: 3px solid var(--success); }
+    .ba-label { font-weight: 800; font-size: 11px; margin-bottom: 3px; display: block; }
+    .tip-actions { display: flex; gap: 8px; margin-top: 12px; justify-content: flex-end; }
+
+    /* Drill & Flashcards */
+    .drill-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .drill-card {
+      background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px;
+      padding: 10px 10px; text-align: left; cursor: pointer;
+    }
+    .drill-card.active { border-color: var(--primary); background: var(--primary-soft); }
+    .drill-card-name { font-weight: 800; font-size: 13px; }
+    .drill-card-desc { font-size: 11px; color: var(--text-sub); margin-top: 2px; }
+
+    .timer-bar-wrap { height: 7px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin: 10px 0 14px; }
+    .timer-bar { height: 100%; background: var(--primary); width: 100%; transition: width 0.1s linear; }
+    .timer-bar.warn { background: var(--warn); }
+    .timer-bar.danger { background: var(--danger); }
+
+    .compare-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+    .compare-btn {
+      background: var(--surface-2); border: 2px solid var(--border); border-radius: 14px;
+      padding: 18px 10px; text-align: center; cursor: pointer;
+    }
+    .compare-btn:active { transform: scale(0.97); }
+    .frac-num { font-size: 23px; font-weight: 900; display: block; }
+    .frac-line { height: 2px; background: var(--text); width: 65%; margin: 6px auto; }
+    .frac-den { font-size: 21px; font-weight: 800; color: var(--text-sub); display: block; }
+
+    .flashcard-box {
+      min-height: 195px; border-radius: 16px; border: 2px solid var(--border);
+      background: var(--surface-2); padding: 20px 16px;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      text-align: center; cursor: pointer; transition: border-color 0.15s;
+    }
+    .flashcard-box.flipped { border-color: var(--primary); background: var(--primary-soft); }
+    .fc-front { font-size: 17px; font-weight: 900; line-height: 1.45; }
+    .fc-back { font-size: 14px; font-weight: 700; line-height: 1.6; color: var(--text); margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); width: 100%; }
+
+    .choice-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .choice-row { display: flex; gap: 6px; align-items: stretch; }
+    .choice-btn {
+      flex: 1; text-align: left; background: var(--surface-2);
+      border: 1.5px solid var(--border); border-radius: 12px;
+      padding: 11px 12px; font-size: 13.5px; font-weight: 600; cursor: pointer;
+      display: flex; align-items: flex-start; gap: 8px; line-height: 1.45;
+    }
+    .choice-btn.selected { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-text); }
+    .choice-btn.struck { text-decoration: line-through; opacity: 0.45; }
+    .strike-btn {
+      width: 35px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text-muted); font-weight: 800; cursor: pointer; flex-shrink: 0;
+    }
+
+    .feedback-box { margin-top: 12px; padding: 12px 14px; border-radius: 12px; font-size: 13px; line-height: 1.55; }
+    .feedback-ok { background: var(--success-soft); border: 1px solid rgba(22,163,74,0.3); }
+    .feedback-no { background: var(--danger-soft); border: 1px solid rgba(220,38,38,0.3); }
+
+    /* Tables & Passages */
+    .data-table-wrap { overflow-x: auto; margin: 10px 0; border-radius: 10px; border: 1px solid var(--border); }
+    table.ncs-table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: center; }
+    table.ncs-table th { background: var(--surface-2); font-weight: 800; padding: 8px 6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    table.ncs-table td { padding: 7px 6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    table.ncs-table tr:last-child td { border-bottom: none; }
+    .footnote { font-size: 12px; color: var(--text-sub); background: var(--surface-2); padding: 9px 11px; border-radius: 9px; margin-top: 7px; line-height: 1.6; }
+    .passage-box { font-size: 13px; color: var(--text); background: var(--surface-2); border-left: 3px solid var(--primary); padding: 11px 12px; border-radius: 8px; margin: 9px 0; line-height: 1.65; }
+
+    /* Exam & OMR UI */
+    .exam-topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; background: var(--surface-2); border-radius: 12px; margin-bottom: 10px;
+      border: 1px solid var(--border);
+    }
+    .q-timer { font-variant-numeric: tabular-nums; font-weight: 900; font-size: 14px; padding: 4px 9px; border-radius: 8px; background: var(--surface); }
+    .q-timer.warn { background: var(--warn-soft); color: var(--warn); }
+    .q-timer.danger { background: var(--danger-soft); color: var(--danger); animation: pulse 0.9s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.55; } }
+
+    .q-nav-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; }
+    .q-dot {
+      padding: 7px 0; border-radius: 9px; font-size: 12px; font-weight: 800;
+      border: 1px solid var(--border); background: var(--surface-2); cursor: pointer; text-align: center;
+    }
+    .q-dot.current { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-soft); }
+    .q-dot.answered { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .q-dot.skipped { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
+
+    .omr-row {
+      display: grid; grid-template-columns: 42px repeat(4, 1fr) 40px; gap: 5px;
+      align-items: center; padding: 6px 8px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-2); margin-bottom: 6px;
+    }
+    .omr-row.active-row { border-color: var(--primary); background: var(--primary-soft); }
+    .omr-num { font-weight: 900; font-size: 12px; text-align: center; cursor: pointer; line-height: 1.2; }
+    .omr-bubble {
+      height: 34px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+    .omr-bubble.picked { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .omr-skip {
+      height: 34px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .omr-skip.on { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
+
+    .lap-strip {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 8px;
+    }
+    .lap-pill {
+      padding: 5px 4px; border-radius: 8px; text-align: center; font-size: 10.5px; font-weight: 800;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text-sub);
+    }
+    .lap-pill.now { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-text); }
+
+    /* Error Cause Tag Chips */
+    .cause-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .cause-tag {
+      padding: 4px 9px; border-radius: 99px; font-size: 11px; font-weight: 800;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text-sub); cursor: pointer;
+    }
+    .cause-tag.active { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+    /* Stats, Domain Bars & 120-Day Heatmap */
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 12px; }
+    .stat-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 11px; }
+    .stat-val { font-size: 19px; font-weight: 900; color: var(--primary); margin-top: 2px; }
+
+    .domain-bar-row { margin-bottom: 10px; }
+    .domain-bar-track { height: 10px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-top: 4px; position: relative; }
+    .domain-bar-fill { height: 100%; border-radius: 99px; transition: width 0.3s ease; }
+    .cutoff-line { position: absolute; left: 80%; top: 0; bottom: 0; width: 2px; background: var(--danger); opacity: 0.75; }
+
+    .heatmap-grid {
+      display: grid; grid-template-columns: repeat(15, 1fr); gap: 4px; margin-top: 8px;
+    }
+    .hm-cell {
+      aspect-ratio: 1; border-radius: 4px; background: var(--surface-2); border: 1px solid var(--border);
+      position: relative;
+    }
+    .hm-cell.lv1 { background: #bfdbfe; border-color: #93c5fd; }
+    .hm-cell.lv2 { background: #60a5fa; border-color: #3b82f6; }
+    .hm-cell.lv3 { background: #2563eb; border-color: #1d4ed8; }
+    .hm-cell.lv4 { background: #16a34a; border-color: #15803d; }
+    .hm-cell.today { box-shadow: 0 0 0 2px var(--warn); }
+    [data-theme="dark"] .hm-cell.lv1 { background: #1e3a5f; border-color: #2563eb; }
+    [data-theme="dark"] .hm-cell.lv2 { background: #1d4ed8; border-color: #3b82f6; }
+    [data-theme="dark"] .hm-cell.lv3 { background: #3b82f6; border-color: #60a5fa; }
+    [data-theme="dark"] .hm-cell.lv4 { background: #22c55e; border-color: #4ade80; }
+
+    .routine-item {
+      display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+      background: var(--surface-2); border-radius: 12px; margin-bottom: 7px; cursor: pointer;
+      border: 1px solid var(--border);
+    }
+    .routine-item.done { background: var(--success-soft); border-color: rgba(22,163,74,0.3); }
+    .check-circle {
+      width: 23px; height: 23px; border-radius: 99px; border: 2px solid var(--text-muted);
+      display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; flex-shrink: 0;
+    }
+    .routine-item.done .check-circle { background: var(--success); border-color: var(--success); color: #fff; }
+
+    /* Modal Overlay */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 90; background: rgba(15, 23, 42, 0.65);
+      display: flex; align-items: flex-end; justify-content: center; padding: 12px;
+    }
+    .modal-sheet {
+      width: 100%; max-width: 600px; max-height: 88vh; overflow-y: auto;
+      background: var(--surface); border-radius: 20px; padding: 18px 16px calc(18px + var(--safe-bottom));
+      border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: var(--surface); border-top: 1px solid var(--border);
+      padding: 6px 8px calc(8px + var(--safe-bottom));
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+      max-width: 640px; margin: 0 auto;
+    }
+    @media (min-width: 641px) {
+      .bottom-nav { left: 50%; transform: translateX(-50%); width: 640px; border-left: 1px solid var(--border); border-right: 1px solid var(--border); border-radius: 16px 16px 0 0; }
+    }
+    .nav-btn {
+      border: none; background: transparent; padding: 6px 4px; border-radius: 10px;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      color: var(--text-muted); font-size: 11px; font-weight: 700; cursor: pointer;
+      position: relative;
+    }
+    .nav-btn .nav-icon { font-size: 19px; line-height: 1.1; }
+    .nav-btn.active { color: var(--primary); background: var(--primary-soft); }
+    .nav-dot-badge {
+      position: absolute; top: 2px; right: 16%;
+      background: var(--danger); color: #fff; font-size: 9.5px; font-weight: 900;
+      min-width: 16px; height: 16px; border-radius: 99px; padding: 0 4px;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .hidden { display: none !important; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .gap-6 { display: flex; gap: 6px; }
+    .gap-8 { display: flex; gap: 8px; }
+    .mt-8 { margin-top: 8px; }
+    .mt-12 { margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-badge">NCS v3</div>
+      <div>
+        <div class="brand-title">서울시 5영역 완결판</div>
+        <div class="brand-sub">120일 84점 돌파 · 출퇴근 &amp; 실전</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="dday-pill" id="headerDday">D-?</span>
+      <button class="icon-btn" id="soundToggle" title="알림음 켜기/끄기">🔇</button>
+      <button class="icon-btn" id="themeToggle" title="다크모드">🌙</button>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <div id="backupAlertBanner" class="backup-alert hidden">
+      <span>🛡️ 최근 7일간 기록 백업이 없습니다!</span>
+      <button class="btn btn-warn btn-xs" id="quickBackupGoBtn">지금 백업</button>
+    </div>
+
+    <!-- ================= TAB 1: TIPS & 5-MIN COMMUTE COURSE ================= -->
+    <section id="tab-tips" class="tab-panel active">
+      <div class="card today-banner">
+        <div class="flex-between">
+          <div>
+            <div style="font-size:12px;font-weight:700;opacity:0.9;" id="todayDateText">출근길 5분 워밍업</div>
+            <div style="font-size:17px;font-weight:900;margin-top:2px;">서울시 5개 영역 84점 돌파 공식</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:19px;font-weight:900;" id="tipsProgressText">0/40</div>
+            <div style="font-size:11px;opacity:0.85;">체화 완료</div>
+          </div>
+        </div>
+        <button class="course-btn" id="start5MinCourseBtn">
+          <span>🚇 출퇴근 원클릭 5분 코스 시작</span>
+          <span style="font-size:12px;opacity:0.92;">팁2 → 암기5 → 눈풀5 →</span>
+        </button>
+      </div>
+
+      <div id="todayTipsContainer"></div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>전체 팁 &amp; 내 함정 메모 (<span id="tipCountLabel">40</span>)</span>
+          <button class="btn btn-outline btn-xs" id="openAddTipBtn">+ 내 함정 1줄 추가</button>
+        </div>
+        <div class="chip-row" id="tipFilterChips">
+          <button class="chip active" data-cat="전체">전체</button>
+          <button class="chip" data-cat="내메모">✍️ 내 메모</button>
+          <button class="chip" data-cat="북마크">★ 북마크</button>
+          <button class="chip" data-cat="의사소통">의사소통</button>
+          <button class="chip" data-cat="수리">수리</button>
+          <button class="chip" data-cat="문제해결">문제해결</button>
+          <button class="chip" data-cat="자원관리">자원관리</button>
+          <button class="chip" data-cat="대인관계">대인관계</button>
+          <button class="chip" data-cat="시간관리">시간관리</button>
+        </div>
+        <div id="allTipsList"></div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2: SUBWAY DRILL + SRS FLASHCARDS ================= -->
+    <section id="tab-drill" class="tab-panel">
+      <div class="seg-row two">
+        <button class="seg-btn active" data-dsub="speed">⚡ 스피드 눈풀 (7종)</button>
+        <button class="seg-btn" data-dsub="flash">🧠 망각곡선 암기장 (<span id="dueCardCount">0</span>)</button>
+      </div>
+
+      <!-- Sub A: Speed Drills -->
+      <div id="dsub-speed">
+        <div class="drill-grid">
+          <button class="drill-card active" data-mode="fraction">
+            <div class="drill-card-name">⚖️ 분수 대소비교</div>
+            <div class="drill-card-desc">수리 · 12초 어림산</div>
+          </button>
+          <button class="drill-card" data-mode="mult">
+            <div class="drill-card-name">✖️ 곱셈 대소비교</div>
+            <div class="drill-card-desc">수리 · A×B vs C×D</div>
+          </button>
+          <button class="drill-card" data-mode="percent">
+            <div class="drill-card-name">📈 증가율·비중 컷</div>
+            <div class="drill-card-desc">수리 · 10% 기준 암산</div>
+          </button>
+          <button class="drill-card" data-mode="killer">
+            <div class="drill-card-name">🚨 킬러 10초 손절</div>
+            <div class="drill-card-desc">전영역 · GO vs PASS</div>
+          </button>
+          <button class="drill-card" data-mode="prop_ox">
+            <div class="drill-card-name">🔀 명제 대우 5초 O/X</div>
+            <div class="drill-card-desc">문해 · 역/이 함정 판별</div>
+          </button>
+          <button class="drill-card" data-mode="doc_ox">
+            <div class="drill-card-name">📝 공문·맞춤법 5초 O/X</div>
+            <div class="drill-card-desc">의사 · 기호·표기·어휘</div>
+          </button>
+          <button class="drill-card" data-mode="module" style="grid-column: span 2;">
+            <div class="drill-card-name">🎯 5영역 핵심 모듈 퀴즈 (대인·의사·자원·문해)</div>
+            <div class="drill-card-desc">12초 단답형 스피드 암기 점검</div>
+          </button>
+        </div>
+
+        <div class="card" id="drillStage">
+          <div class="flex-between">
+            <span class="badge badge-blue" id="drillModeBadge">분수 대소비교</span>
+            <div class="gap-6" style="align-items:center;">
+              <span class="badge badge-green" id="drillComboBadge">🔥 0 콤보</span>
+              <span class="muted" id="drillScoreText">0/0</span>
+            </div>
+          </div>
+          <div class="timer-bar-wrap"><div class="timer-bar" id="drillTimerBar"></div></div>
+          <div id="drillBody"></div>
+        </div>
+      </div>
+
+      <!-- Sub B: SRS Flashcards -->
+      <div id="dsub-flash" class="hidden">
+        <div class="card">
+          <div class="card-title">
+            <span>망각곡선 암기장 (1·3·7·14일 복습)</span>
+            <button class="btn btn-outline btn-xs" id="openAddCardBtn">+ 내 카드 추가</button>
+          </div>
+          <div class="chip-row" id="fcCatChips">
+            <button class="chip active" data-fcat="오늘복습">🔔 오늘 복습</button>
+            <button class="chip" data-fcat="전체">전체</button>
+            <button class="chip" data-fcat="분수암기">필수 분수</button>
+            <button class="chip" data-fcat="대인관계">대인관계</button>
+            <button class="chip" data-fcat="의사소통">의사·공문</button>
+            <button class="chip" data-fcat="자원·문해">자원·명제</button>
+            <button class="chip" data-fcat="내카드">✍️ 내 카드</button>
+          </div>
+          <div id="fcStage"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3: EXAM / VAULT / MARATHON OMR ================= -->
+    <section id="tab-exam" class="tab-panel">
+      <div class="seg-row">
+        <button class="seg-btn active" data-esub="mock">⏱️ 15문제 실전</button>
+        <button class="seg-btn" data-esub="vault">🗂️ 오답 (<span id="vaultSegCount">0</span>)</button>
+        <button class="seg-btn" data-esub="omr">🏁 마라톤 OMR</button>
+      </div>
+
+      <!-- Sub 1: 15-Question Mock -->
+      <div id="esub-mock">
+        <div id="examSetupView" class="card">
+          <div class="card-title">
+            <span>서울시 5개 영역 실전 타임어택</span>
+            <button class="btn btn-outline btn-xs" id="openPackModalBtn">+ 문항 팩(JSON)</button>
+          </div>
+          <p class="subtext" style="margin-top:0;">
+            매번 수치·비율·정답 주체가 무작위로 생성되는 <strong>완전 동적 엔진</strong>입니다.
+            화면 잠금 중에도 정확한 <code>Date.now()</code> 타이머로 작동합니다.
+          </p>
+
+          <div style="margin:11px 0 6px;font-weight:800;font-size:13px;">출제 모드 선택</div>
+          <div class="chip-row" id="examModeChips">
+            <button class="chip active" data-emode="all5">5영역 통합 (각 3문항)</button>
+            <button class="chip" data-emode="mathlogic">수리·문해 집중 (1월용)</button>
+            <button class="chip" data-emode="commres">의사·자원·대인 집중</button>
+            <button class="chip" data-emode="custompack">📦 주입된 팩만 풀기</button>
+          </div>
+
+          <div style="margin:10px 0 6px;font-weight:800;font-size:13px;">목표 제한 시간</div>
+          <div class="chip-row" id="timeLimitChips">
+            <button class="chip active" data-mins="20">20분 (적응기)</button>
+            <button class="chip" data-mins="17">17분 (가속기)</button>
+            <button class="chip" data-mins="15">15분 (실전 컷)</button>
+          </div>
+
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin:10px 0 14px;cursor:pointer;">
+            <input type="checkbox" id="prescanToggle" checked style="width:18px;height:18px;" />
+            시작 전 '1분 킬러 스캔 모드' 켜기 (추천)
+          </label>
+
+          <button class="btn btn-primary btn-block" id="startExamBtn">새 15문제 세트 시작하기</button>
+        </div>
+
+        <div id="examActiveView" class="hidden">
+          <div class="exam-topbar">
+            <div>
+              <div style="font-size:11px;color:var(--text-muted);font-weight:700;" id="examPhaseLabel">실전 풀이 중</div>
+              <div style="font-size:17px;font-weight:900;font-variant-numeric:tabular-nums;" id="examTotalClock">20:00</div>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:11px;color:var(--text-muted);font-weight:700;">현재 문항 시간</div>
+              <div class="q-timer" id="qStopwatch">00초</div>
+            </div>
+            <button class="btn btn-success btn-sm" id="finishExamBtn">제출·채점</button>
+          </div>
+
+          <div id="prescanBanner" class="card hidden" style="background:var(--warn-soft);border-color:var(--warn);padding:11px 13px;">
+            <div class="flex-between">
+              <div>
+                <div style="font-weight:900;font-size:13px;color:var(--warn);">👀 1분 킬러 스캔 (<span id="prescanClock">60</span>초)</div>
+                <div style="font-size:11.5px;color:var(--text-sub);">풀지 말고 버릴 2문제를 [★ 손절]로 미리 찍어두세요.</div>
+              </div>
+              <button class="btn btn-warn btn-sm" id="endPrescanBtn">풀이 시작</button>
+            </div>
+          </div>
+
+          <div class="card" id="examQuestionCard"></div>
+
+          <div class="card" style="padding:12px;">
+            <div class="flex-between">
+              <span style="font-size:12px;font-weight:800;">문항 이동 (파랑:응답 / 노랑:손절)</span>
+              <button class="btn btn-outline btn-sm" id="fillBlankBtn">빈칸 한 번호 밀기</button>
+            </div>
+            <div class="q-nav-grid" id="examNavGrid"></div>
+          </div>
+        </div>
+
+        <div id="examResultView" class="hidden"></div>
+      </div>
+
+      <!-- Sub 2: Wrong & Slow Vault -->
+      <div id="esub-vault" class="hidden">
+        <div class="card">
+          <div class="card-title">
+            <span>자동 오답 · 90초 초과 · 킬러실패 보관함</span>
+            <span class="badge badge-red" id="vaultCountBadge">0문항</span>
+          </div>
+          <div class="chip-row" id="vaultFilterChips">
+            <button class="chip active" data-vf="전체">전체</button>
+            <button class="chip" data-vf="오답">오답</button>
+            <button class="chip" data-vf="90초 초과">90초 초과</button>
+            <button class="chip" data-vf="킬러 손절 실패">킬러 실패</button>
+            <button class="chip" data-vf="의사소통">의사소통</button>
+            <button class="chip" data-vf="수리">수리</button>
+            <button class="chip" data-vf="문제해결">문제해결</button>
+            <button class="chip" data-vf="자원관리">자원관리</button>
+            <button class="chip" data-vf="대인관계">대인관계</button>
+          </div>
+          <div class="gap-8">
+            <button class="btn btn-primary" style="flex:1;" id="startVaultQuizBtn">필터 약점 10문제 재도전</button>
+            <button class="btn btn-outline btn-sm" id="clearVaultBtn">비우기</button>
+          </div>
+        </div>
+        <div id="vaultListContainer"></div>
+      </div>
+
+      <!-- Sub 3: Marathon Paper OMR -->
+      <div id="esub-omr" class="hidden">
+        <div id="omrSetupCard" class="card">
+          <div class="card-title">종이 모의고사 마라톤 OMR &amp; 자동채점</div>
+          <p class="subtext" style="margin-top:0;">
+            시중 봉투모의고사 풀 때 옆에 켜두세요. <strong>5영역 목표 랩타임(대인7·의사9·자원8·수리11·문해10·마킹5)</strong> 대비 여유/지연을 실시간 표시하고, 종료 후 정답지 1줄을 붙여넣으면 <strong>영역별 자동 채점</strong>되어 내 기록 80점 막대에 바로 합산됩니다.
+          </p>
+          <div style="margin:11px 0 6px;font-weight:800;font-size:13px;">시험 규격 선택</div>
+          <div class="chip-row" id="omrPresetChips">
+            <button class="chip active" data-q="50" data-m="50">서울시 실전 50문항 / 50분</button>
+            <button class="chip" data-q="30" data-m="35">주말 미니 30문항 / 35분</button>
+            <button class="chip" data-q="15" data-m="15">평일 밤 15문항 / 15분</button>
+          </div>
+          <div style="margin:10px 0 6px;font-weight:800;font-size:13px;">50문항 시험지 영역 순서 (자동채점 매핑용)</div>
+          <select id="omrOrderSelect" class="select-field" style="margin-bottom:12px;font-weight:700;">
+            <option value="std">표준 시험지 순서: 의사(1~10)·수리(11~20)·문해(21~30)·자원(31~40)·대인(41~50)</option>
+            <option value="fast">전략 풀이 순서: 대인(1~10)·의사(11~20)·자원(21~30)·수리(31~40)·문해(41~50)</option>
+          </select>
+          <button class="btn btn-primary btn-block" id="startOmrBtn">종이 마라톤 OMR 시작</button>
+        </div>
+
+        <div id="omrActiveCard" class="hidden">
+          <div class="exam-topbar">
+            <div>
+              <div style="font-size:11px;color:var(--text-muted);font-weight:700;" id="omrLapPaceText">페이스 정상</div>
+              <div style="font-size:18px;font-weight:900;font-variant-numeric:tabular-nums;" id="omrClock">50:00</div>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:11px;color:var(--text-muted);font-weight:700;">Q<span id="omrCurQLabel">1</span> 경과</div>
+              <div class="q-timer" id="omrQTimer">00초</div>
+            </div>
+            <button class="btn btn-success btn-sm" id="finishOmrBtn">종료·채점</button>
+          </div>
+
+          <div id="omrLapStrip" class="lap-strip"></div>
+
+          <div id="omrCutoffAlert" class="card hidden" style="background:var(--danger-soft);border-color:var(--danger);padding:10px 12px;">
+            <div style="font-weight:900;font-size:12.5px;color:var(--danger);">🚨 종료 5분 전 (45분 라인)! 즉시 풀이 중단 → 빈칸 최소번호 일괄 밀기!</div>
+          </div>
+
+          <div class="card" style="padding:11px;">
+            <div class="flex-between" style="margin-bottom:8px;">
+              <span style="font-size:12px;font-weight:800;" id="omrDistText">①0 ②0 ③0 ④0 · 빈칸 50</span>
+              <button class="btn btn-warn btn-xs" id="omrFillMinBtn">최소번호 밀기</button>
+            </div>
+            <div id="omrRowsWrap" style="max-height:400px;overflow-y:auto;padding-right:2px;"></div>
+          </div>
+        </div>
+
+        <div id="omrResultCard" class="hidden card"></div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 4: DASHBOARD, 120-DAY HEATMAP & AI DIAGNOSIS ================= -->
+    <section id="tab-stats" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>오늘의 2시간 루틴 체크</span>
+          <span class="badge badge-blue" id="streakBadge">연속 0일</span>
+        </div>
+        <div id="routineList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>5개 영역별 합격선(80점) 진단</span>
+          <div class="gap-6">
+            <button class="chip active" style="padding:4px 9px;font-size:11px;" id="trendRecentBtn">최근 30문항</button>
+            <button class="chip" style="padding:4px 9px;font-size:11px;" id="trendAllBtn">전체 누적</button>
+          </div>
+        </div>
+        <div id="domainBarsWrap"></div>
+        <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+          <div class="flex-between" style="margin-bottom:6px;">
+            <span style="font-size:12.5px;font-weight:800;">오답 원인 4종 분석</span>
+            <button class="btn btn-purple btn-xs" id="copyAiPromptBtn">🤖 주간 AI 진단 복사</button>
+          </div>
+          <div id="causeSummaryWrap" class="stat-grid" style="margin-bottom:0;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>120일 합격 잔디 (2027.1.1 ~ 4.30)</span>
+          <span class="muted" id="grassSummaryText">0일 출석</span>
+        </div>
+        <div class="heatmap-grid" id="heatmapGrid"></div>
+        <div class="flex-between mt-8" style="font-size:11px;color:var(--text-muted);">
+          <span>1/1 시작 → 4/30 (노란 테두리=오늘)</span>
+          <span>연함:눈풀 · 진함:실전 · 초록:2시간완주</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">누적 성과 &amp; 모의고사 점수 추이</div>
+        <div class="stat-grid" id="statsGrid"></div>
+        <div id="scoreChartWrap" style="background:var(--surface-2);border-radius:12px;padding:12px;border:1px solid var(--border);"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">설정 · 목표일 · 파일 백업/복원</div>
+        <div class="flex-between" style="margin-bottom:10px;">
+          <span class="subtext" style="font-weight:700;">목표 필기시험일</span>
+          <input type="date" id="targetDateInput" style="border:1px solid var(--border);background:var(--surface-2);padding:7px 10px;border-radius:9px;font-weight:700;" />
+        </div>
+        <div class="muted" id="lastBackupText" style="margin-bottom:8px;">마지막 백업: 없음</div>
+        <div class="gap-6" style="margin-bottom:8px;">
+          <button class="btn btn-primary btn-sm" style="flex:1;" id="downloadJsonBtn">💾 JSON 파일 저장</button>
+          <button class="btn btn-outline btn-sm" style="flex:1;" id="uploadJsonTriggerBtn">📂 JSON 불러오기</button>
+          <input type="file" id="uploadJsonInput" accept=".json,application/json" class="hidden" />
+        </div>
+        <div class="gap-6" style="margin-bottom:10px;">
+          <button class="btn btn-outline btn-sm" style="flex:1;" id="exportBackupBtn">📋 코드 복사</button>
+          <button class="btn btn-outline btn-sm" style="flex:1;" id="toggleRestoreBtn">📥 코드 복원</button>
+        </div>
+        <div id="restoreBoxWrap" class="hidden" style="margin-bottom:10px;">
+          <textarea id="restoreCodeInput" class="memo-area" placeholder="복사해둔 백업 코드를 붙여넣으세요."></textarea>
+          <button class="btn btn-primary btn-sm btn-block mt-8" id="applyRestoreBtn">복원 적용</button>
+        </div>
+        <button class="btn btn-danger btn-sm" id="resetDataBtn">전체 기록 초기화</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL CONTAINER (5-Min Course / Add Tip / Add Card / JSON Pack Injector) -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal-sheet" id="modalSheet"></div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="tips"><span class="nav-icon">💡</span><span>팁·5분코스</span></button>
+    <button class="nav-btn" data-tab="drill"><span class="nav-icon">⚡</span><span>눈풀·암기</span></button>
+    <button class="nav-btn" data-tab="exam">
+      <span class="nav-icon">⏱️</span><span>실전·OMR</span>
+      <span class="nav-dot-badge hidden" id="navVaultDot">0</span>
+    </button>
+    <button class="nav-btn" data-tab="stats"><span class="nav-icon">📊</span><span>내 기록</span></button>
+  </nav>
+<script>
+(() => {
+  'use strict';
+
+  // ==================== CORE CONSTANTS & STATE ====================
+  const STORAGE_KEY = 'seoul_ncs_trainer_v3';
+  const LEGACY_KEYS = ['seoul_ncs_trainer_v2', 'seoul_ncs_trainer_v1'];
+  const DOMAINS = ['의사소통', '수리', '문제해결', '자원관리', '대인관계'];
+  const CAUSES = ['계산실수', '각주/발문함정', '개념부족', '시간초과'];
+  const SRS_INTERVALS = [1, 3, 7, 14, 30]; // days
+
+  const todayStr = (offsetDays = 0) => {
+    const d = new Date();
+    d.setDate(d.getDate() + offsetDays);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+
+  function daysBetween(strA, strB) {
+    if (!strA || !strB) return 999;
+    const a = new Date(strA + 'T00:00:00');
+    const b = new Date(strB + 'T00:00:00');
+    return Math.round((b - a) / 86400000);
+  }
+
+  function defaultState() {
+    return {
+      theme: 'light',
+      soundOn: false,
+      targetDate: '2027-04-10',
+      lastBackupDate: '',
+      readTips: [],
+      bookmarks: [],
+      customTips: [],
+      customCards: [],
+      customQuestions: [],
+      srsMap: {}, // cardId -> { level: 0..4, nextDue: 'YYYY-MM-DD' }
+      drillStats: { total: 0, correct: 0, bestCombo: 0 },
+      domainStats: {
+        '의사소통': { c: 0, t: 0 },
+        '수리': { c: 0, t: 0 },
+        '문제해결': { c: 0, t: 0 },
+        '자원관리': { c: 0, t: 0 },
+        '대인관계': { c: 0, t: 0 }
+      },
+      domainLog: { '의사소통': [], '수리': [], '문제해결': [], '자원관리': [], '대인관계': [] }, // last 30 results (1 or 0)
+      causeStats: { '계산실수': 0, '각주/발문함정': 0, '개념부족': 0, '시간초과': 0 },
+      examHistory: [],
+      wrongVault: [],
+      routineByDate: {},
+      activityPoints: {}, // 'YYYY-MM-DD' -> points (1..4+)
+      activeDates: []
+    };
+  }
+
+  function loadState() {
+    try {
+      let raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        for (const k of LEGACY_KEYS) {
+          raw = localStorage.getItem(k);
+          if (raw) break;
+        }
+      }
+      if (raw) {
+        const p = JSON.parse(raw);
+        const def = defaultState();
+        const merged = {
+          ...def,
+          ...p,
+          drillStats: { ...def.drillStats, ...(p.drillStats || {}) },
+          domainStats: { ...def.domainStats, ...(p.domainStats || {}) },
+          domainLog: { ...def.domainLog, ...(p.domainLog || {}) },
+          causeStats: { ...def.causeStats, ...(p.causeStats || {}) },
+          srsMap: p.srsMap || {},
+          customTips: Array.isArray(p.customTips) ? p.customTips : [],
+          customCards: Array.isArray(p.customCards) ? p.customCards : [],
+          customQuestions: Array.isArray(p.customQuestions) ? p.customQuestions : [],
+          wrongVault: Array.isArray(p.wrongVault) ? p.wrongVault : [],
+          activityPoints: p.activityPoints || {}
+        };
+        // Migrate legacy masteredCards to srsMap if present
+        if (Array.isArray(p.masteredCards)) {
+          p.masteredCards.forEach(cid => {
+            if (!merged.srsMap[cid]) merged.srsMap[cid] = { level: 1, nextDue: todayStr(3) };
+          });
+        }
+        return merged;
+      }
+    } catch (e) {}
+    return defaultState();
+  }
+
+  let state = loadState();
+
+  function addActivity(pts = 1) {
+    const t = todayStr();
+    state.activityPoints[t] = (state.activityPoints[t] || 0) + pts;
+    if (!state.activeDates.includes(t)) state.activeDates.push(t);
+  }
+
+  function recordDomainResult(domain, ok) {
+    if (!domain || !state.domainStats[domain]) return;
+    state.domainStats[domain].t++;
+    if (ok) state.domainStats[domain].c++;
+    if (!Array.isArray(state.domainLog[domain])) state.domainLog[domain] = [];
+    state.domainLog[domain].push(ok ? 1 : 0);
+    if (state.domainLog[domain].length > 30) state.domainLog[domain].shift();
+  }
+
+  function saveState() {
+    const t = todayStr();
+    if (!state.activeDates.includes(t)) state.activeDates.push(t);
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    updateBadges();
+  }
+
+  // ==================== OPTIONAL WEB AUDIO BEEP ====================
+  function playBeep(freq = 880, durMs = 140) {
+    if (!state.soundOn) return;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.12, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + durMs / 1000);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + durMs / 1000);
+    } catch (e) {}
+  }
+
+  // ==================== 40 CORE TIPS ====================
+  const BASE_TIPS = [
+    { id: 1, cat: '의사소통', title: '지문 정독 금지: 발문 → 선지 키워드 → 역접 스캔', core: '질문이 "적절하지 않은 것"인지부터 동그라미 치고, 지문의 "그러나·하지만·반면·다만" 뒤 문장을 먼저 훑으면 40초 안에 끝난다.', before: '지문을 소설처럼 두 번 정독한 뒤 선지 확인(85초 소모).', after: '발문 체크 → 선지 고유명사·수치·부정어 표시 → 지문 대조 40초 컷.' },
+    { id: 2, cat: '의사소통', title: '공문서 항목 기호 순서 암기 (무조건 출제)', core: '공공기관 공문 항목 계층은 [1. → 가. → 1) → 가) → (1) → (가)] 순서다. 숫자-한글 교차 + 점(.) → 반괄호()) → 양괄호(()).', before: '1) 다음에 (1)인지 가)인지 헷갈려 10초짜리 문제 오답.', after: '점·반괄호·양괄호 순으로 숫자-한글 교차 패턴 기계적 암기.' },
+    { id: 3, cat: '의사소통', title: '공문서 시간·날짜·금액 표기 원칙', core: '날짜는 "2027. 4. 10."(마침표 3개), 시간은 24시각제("14:30"), 금액은 "금1,000,000원(금일백만원)" 병기가 원칙.', before: '오후 2시 30분이나 마침표 빠진 날짜를 맞는 표기로 착각.', after: '24시각제(09:00~18:00), 연·월·일 마침표(.) 3개 찍힘 여부 즉시 확인.' },
+    { id: 4, cat: '의사소통', title: '선지의 극단적 부사("반드시·모두·유일하게·항상") 의심', core: '지문에 "대체로·일부·경향이 있다"고 적힌 내용을 선지에서 "모든·반드시·전적으로"로 바꿔치기하는 것이 최고 빈출 함정이다.', before: '지문 내용과 비슷해 보여서 무심코 맞는 선지로 통과.', after: '선지에 "항상·모두·유일·불가능"이 보이면 지문 원문과 1:1 재확인.' },
+    { id: 5, cat: '의사소통', title: '보고서·기안문은 두괄식 + 개조식 + 객관적 수치', core: '공공기관 의사소통 정답은 항상 "결론·목적을 맨 앞에(두괄식), 짧게 끊어(개조식), 감정 배제·근거 제시"다.', before: '배경 설명을 장황하게 늘어놓은 미괄식 문서를 정중한 보고서로 선택.', after: '핵심 결론 선제시 + 추진 배경/일정/예산 구조화된 항목형 선택.' },
+    { id: 6, cat: '의사소통', title: '자주 나오는 어휘·맞춤법 킬러 5쌍', core: '결재(승인)/결제(대금), 재고(다시 생각)/제고(끌어올림), 지양(피함)/지향(추구), 계발(능력)/개발(토지·SW), 로서(자격)/로써(수단).', before: '"역량 제고"와 "역량 재고"를 문맥에서 헷갈려 오답.', after: '제고=높일 제(↑), 재고=다시 재(Re), 결재=마름질 재(도장).' },
+    { id: 7, cat: '수리', title: '선지 ④ → ③ → ② → ① 역순 스캔', core: '출제자는 1번부터 계산하게 만들어 시간을 뺏으려 한다. 쉬운 단답·추세 선지를 먼저 쳐내는 습관이 20초를 번다.', before: '1번부터 정직하게 4개 다 계산하다가 1분 40초 소모.', after: '4번과 3번 중 글자 짧고 "가장 크다/매년 증가" 선지부터 15초 확인.' },
+    { id: 8, cat: '수리', title: '증가폭(절대값) vs 증가율(%) 함정 1초 구별', core: 'NCS 최빈출 오답 장치다. "가장 많이 늘었다"는 뺄셈(폭)이고, "증가율이 가장 높다"는 나눗셈(비율)이다.', before: '예산 30→39(+30%)를 보고 증가폭도 최대라고 착각.', after: '40→50은 +10억(폭 최대), 30→39는 +30%(율 최대)로 즉시 분리.' },
+    { id: 9, cat: '수리', title: '분수 대소비교 ①: 10%·20%·50% 기준선 긋기', core: '정확히 나눌 필요가 없다. 두 분수가 기준선(10%, 20%, 25%, 50%) 위인지 아래인지만 갈라도 70%는 끝난다.', before: '248 ÷ 1120 = 0.2214… 직접 세로 나눗셈.', after: '분모의 20% = 224 → 248은 20% 초과. 다른 분수가 20% 미만이면 3초 컷.' },
+    { id: 10, cat: '수리', title: '분수 대소비교 ②: 분자·분모 증가율 비교법', core: 'A/B와 C/D를 비교할 때, 분자(A→C)의 증가율이 분모(B→D)의 증가율보다 크면 오른쪽 분수가 무조건 크다.', before: '120/480 vs 150/550을 둘 다 소수점 셋째 자리까지 계산.', after: '분자 +25%(+30), 분모 +14.6%(+70) → 분자가 더 많이 컸으니 오른쪽 승!' },
+    { id: 11, cat: '수리', title: '1인당 수치 증감은 나눗셈 금지', core: '방문객 1명당 예산(=예산÷방문객)이 전년보다 늘었는지 볼 때는 예산 증가율 > 방문객 증가율인 곳만 찾으면 된다.', before: '4개 기관 × 2개 연도 = 총 8번 나눗셈 수행.', after: '예산 +30% vs 방문객 +25%처럼 증가율만 눈대중 비교해 15초 컷.' },
+    { id: 12, cat: '수리', title: '곱셈 대소비교(A×B vs C×D)도 증가율로 5초 컷', core: 'A×B와 C×D를 직접 곱하지 마라. 한쪽이 +20% 늘고 다른 쪽이 -10% 줄면 전체 곱은 약 +8%(증가)다.', before: '342 × 68과 410 × 59를 세로 곱셈 두 번 수행.', after: '342→410(+20%) vs 68→59(-13%) → 증가폭이 감소폭보다 크니 오른쪽 승!' },
+    { id: 13, cat: '수리', title: '각주(※)와 단위(천원·백만원) 3초 선제 스캔', core: '표 제목 옆 단위와 아래 각주(※)를 안 읽으면 "기타 항목 포함"이나 "누적 기준" 함정에 무조건 걸린다.', before: '합계 행이 없는데 제시된 4개 항목만 더해 전체 100%로 착각.', after: '표 읽기 전 [단위]와 [※ 각주]에 동그라미 2개 치고 진입.' },
+    { id: 14, cat: '수리', title: '가중평균은 시소(내분점) 공식으로 15초 컷', core: 'A 평균 70점, B 평균 85점, 전체 평균 80점이면 인원비는 거리비의 역수(5:10 = 1:2)다. 농도(소금물)도 100% 동일!', before: '70x + 85y = 80(x+y) 방정식 전개.', after: '70 —(10)— 80 —(5)— 85 → 거리가 2:1이므로 인원·소금물 양은 반대로 1:2.' },
+    { id: 15, cat: '수리', title: '비중(%)만 있는 표에서는 실제 값 비교 불가', core: 'A시 2025년 30%, 2026년 40%라고 해서 실제 수치가 늘었다고 단정할 수 없다. 전체 모수(분모)가 줄었을 수 있다.', before: '비중 그래프가 올라갔으니 인원도 늘었다고 O 체크.', after: '"실제 수/금액/인원" 선지가 나오면 표에 전체 총액(모수)이 있는지부터 확인.' },
+    { id: 16, cat: '수리', title: '표 2개 + 각주 공식 3줄 + 소수점 선지 = 즉시 손절', core: '선지 4개가 모두 소수점 1자리 정밀 검산을 요구하고 표 2개를 교차해야 하면 2분짜리 함정이다.', before: '오기로 끝까지 풀다 2분 30초 날리고 뒤 3문제 못 봄.', after: '5초 스캔 후 ★ 별표 치고 바로 다음 문제로 점프.' },
+    { id: 17, cat: '문제해결', title: '명제 문제는 화살표 한 줄 기차로 이어라', core: '"A이면 B"는 A→B, 대우는 ~B→~A다. 조건 4개를 대우로 뒤집어 한 줄로 연결하면 30초 만에 끝난다.', before: '머릿속으로 한국어 문장 4개를 반복해서 읽다 논리 꼬임.', after: '~E → A → B → ~C → D 한 줄 적고, 뒤집은 대우로 선지 5초 대조.' },
+    { id: 18, cat: '문제해결', title: '명제 역방향(B→A)과 부정(~A→~B)은 99% 오답', core: 'A→B가 참이라고 해서 B→A나 ~A→~B는 절대 반드시 참이 아니다. 화살표 거꾸로 가는 선지부터 지워라.', before: '"예산 담당이면 홍보 맡는다"를 그럴듯해서 선택.', after: '화살표 방향 반대인 선지 2개를 5초 만에 취소선 소거.' },
+    { id: 19, cat: '문제해결', title: '규정·여비 정산형은 사례 조건부터 보고 표로 역추적', core: '현직 행정 감각이 가장 잘 먹히는 점수 밭이다. 규정을 정독하지 말고 사례 조건(직급·박수·상한)만 표에서 찾는다.', before: '규정 1조~10조를 처음부터 정독하느라 40초 허비.', after: '사례 "비수도권·1박·숙박상한" 확인 → 해당 행만 30초 정산.' },
+    { id: 20, cat: '문제해결', title: '변수 3개 조건추리(사람×층×부서)는 10초 손절 1순위', core: '경우의 수가 2갈래 이상 갈라지는 순간 2분 30초가 증발한다. 3변수 이상 + 조건 5개 이상이면 보자마자 별표.', before: '"조금만 더 맞춰보면 나올 것 같은데…" 하며 3분 매몰.', after: '변수 3개 확인 즉시 ★ 패스, 남는 시간 있으면 마지막에 복귀.' },
+    { id: 21, cat: '문제해결', title: '30초 강제 탈출 룰: Case가 갈라지면 손 떼라', core: '쉬워 보여서 들어갔는데 Case 1, Case 2로 분기되거나 30초 동안 첫 단서를 못 잡으면 그건 킬러다.', before: '이미 쓴 30초가 아까워서 2분까지 끌려감(매몰비용 오류).', after: '가정("만약 A가 1층이면…")이 2개 나오는 순간 바로 별표 손절.' },
+    { id: 22, cat: '문제해결', title: '참/거짓 추리는 "모순되는 두 사람"부터 묶어라', core: '1명만 거짓말이라면, 정반대 주장을 하는 두 사람 중 반드시 1명이 거짓이고 나머지 사람은 전부 참이다.', before: 'A가 거짓일 때, B가 거짓일 때 4번 다 대입.', after: '모순 쌍 외 나머지 진술을 전부 참으로 즉시 확정해 25초 컷.' },
+    { id: 23, cat: '문제해결', title: '가중치 평가표는 꼴찌 소거 + 상위 2개 차이값만 계산', core: '모든 항목에서 뒤처진 후보는 지우고, 유력 2개 후보의 항목별 점수 차(±)에 가중치만 곱한다.', before: '4개 후보 × 5개 항목 = 20번 곱셈·덧셈 수행.', after: '유력 2개 차이(+6×0.5, -10×0.2 등)만 더해 20초 컷.' },
+    { id: 24, cat: '자원관리', title: '예산 배분은 "단위 비용당 효과(가성비)"부터 나눠라', core: '정해진 예산으로 만족도를 최대화할 때, 총점이 큰 사업이 아니라 [효과 ÷ 비용]이 높은 사업부터 담아야 한다.', before: '가장 효과 큰 사업 먼저 담았다가 남은 예산이 애매해져 손해.', after: '1천만 원당 효과(가성비) 순위 매기고 예산 꽉 채우기.' },
+    { id: 25, cat: '자원관리', title: '공정표(PERT) 최소 소요일 = 가장 긴 경로(주공정)', core: '병렬로 진행되는 작업은 둘 다 끝나야 다음 단계로 넘어간다. 최단 완료일은 "가장 긴 경로(Critical Path)" 합이다.', before: '가장 짧은 경로를 최소 소요일로 착각해 오답.', after: '시작→끝 모든 경로 합을 구해 가장 큰 숫자가 최소 완료 기간.' },
+    { id: 26, cat: '자원관리', title: '일정·회의실 배정은 "제약이 가장 까다로운 조건"부터', core: '가능한 시간대가 1~2개뿐인 팀이나 필수 인원 일정을 먼저 고정하면 나머지는 도미노처럼 풀린다.', before: '가나다 순으로 A팀부터 대입하다가 경우의 수 폭발.', after: '"화요일만 가능", "오전 불가" 등 가장 좁은 조건부터 표에 확정.' },
+    { id: 27, cat: '자원관리', title: '최적 구매·할인은 "구매액 - 할인 + 배송/보관비" 총액', core: '단가만 싸다고 유리하지 않다. 대량 구매 할인액과 보관·폐기 비용, 배송비 면제 기준선을 한 줄 합산으로 비교한다.', before: '할인율 10%만 보고 대량 구매 선택했다가 보관비 함정에 빠짐.', after: '총비용 = (구매액 - 할인) + 배송비 + 보관비 3항만 합산 비교.' },
+    { id: 28, cat: '자원관리', title: '인력·시간 배정 문제는 "병목 구간(최대 소요)" 체크', core: '여러 담당자에게 업무를 나눌 때 전체 완료 시각을 최소화하려면, 가장 오래 걸리는 업무부터 빈 담당자에게 배정한다.', before: '순서대로 몰아주다 특정 담당자만 업무가 2배로 쏠림.', after: '큰 작업 먼저 배치하고 작은 작업으로 빈 시간 채우기(밸런싱).' },
+    { id: 29, cat: '자원관리', title: '제약 4개 이상 조합(배낭 문제)은 선지 역산 또는 손절', core: '예산·인력·기간·필수조건 4개가 얽혀 모든 조합을 다 대입해야 하면 시간 도둑이다.', before: '조합 10개를 손으로 다 적어보다 3분 증발.', after: '선지 4개만 직접 대입해 제약 위반 선지부터 소거(역산), 안 풀리면 패스.' },
+    { id: 30, cat: '대인관계', title: '토마스-킬만 갈등관리 5유형 완벽 구분', core: '자기주장(독단성)과 협조성 2축. 협력(높·높/Win-Win), 타협(중·중/반씩 양보), 경쟁(높·낮), 수용(낮·높), 회피(낮·낮).', before: '협력형과 타협형을 헷갈려 "반씩 양보"를 협력형으로 오답.', after: '제3의 대안·시간 소요=협력형 / 빠른 중간 합의·부분 양보=타협형.' },
+    { id: 31, cat: '대인관계', title: '협상 핵심 용어: BATNA · ZOPA · 분배적 vs 통합적', core: 'BATNA는 결렬 시 최선의 대안, ZOPA는 합의 가능 영역. 파이 나누기는 분배적 협상, 파이 키우기는 통합적 협상이다.', before: '용어 뜻을 몰라 20초짜리 모듈 문제를 감으로 찍음.', after: 'BATNA 높을수록 협상력↑, ZOPA 겹쳐야 타결.' },
+    { id: 32, cat: '대인관계', title: '터크만(Tuckman) 팀 발달 5단계 순서 암기', core: '형성기(Forming) → 혼란기(Storming·갈등 폭발) → 규범기(Norming·규칙 합의) → 성과기(Performing) → 해산기(Adjourning).', before: '규범기와 혼란기 순서를 거꾸로 외워 오답.', after: '형-혼-규-성-해 (모여서 싸우고, 규칙 정해 일하고, 헤어진다).' },
+    { id: 33, cat: '대인관계', title: '거래적 vs 변혁적 vs 서번트 리더십', core: '거래적=보상·처벌·예외관리, 변혁적=비전·지적자극·개별배려·카리스마(4I), 서번트=섬김·구성원 성장 지원.', before: '성과급·인센티브 지급을 변혁적 리더십으로 착각.', after: '당근/채찍=거래적, 비전/영감=변혁적, 섬김/봉사=서번트.' },
+    { id: 34, cat: '대인관계', title: '조하리의 창(Johari Window) 4영역 구분', core: '나O·남O=열린 창, 나X·남O=맹점(피드백으로 축소), 나O·남X=숨겨진 창(자기개방으로 축소), 나X·남X=미지의 창.', before: '맹점 영역을 줄이는 방법을 자기개방으로 오답.', after: '남만 아는 영역(맹점) → 타인의 피드백 / 나만 아는 영역(숨김) → 자기개방.' },
+    { id: 35, cat: '대인관계', title: '공공기관 상황판단 정답 공식: 규정 + 소통 + 대안', core: '대인관계 상황형에서는 "독단 처리·감정 대응·무조건 회피·상사 험담"은 무조건 오답. 절차 준수 + 경청 + 건설적 대안이 정답.', before: '현실 직장에서 할 법한 눈치 보기나 회피 선지 선택.', after: '객관적 사실 확인 → 당사자 소통 → 규정 내 공동 대안 제시.' },
+    { id: 36, cat: '시간관리', title: '50분 시험은 실제로 45분 시험 (종료 5분 전 강제 컷)', core: 'OMR 마킹과 빈칸 밀기 시간 5분을 반드시 남겨야 한다. 45분 알람에 풀던 문제가 90% 끝났어도 즉시 손을 뗀다.', before: '49분까지 풀다 마킹 밀려서 6문제 백지 제출.', after: '45분 강제 중단 → 마킹 3분 + 최소 번호 일괄 밀기 2분.' },
+    { id: 37, cat: '시간관리', title: '마라톤 랩타임: 대인7 → 의사9 → 자원8 → 수리11 → 문해10', core: '앞 3영역을 24분 안에 쓸어 담고, 남은 21분으로 수리·문해에 집중해야 킬러에 물려도 84점이 무너지지 않는다.', before: '1번부터 풀다 문제해결에서 멘탈 깨지고 뒤 쉬운 문제 놓침.', after: '구간별 랩타임 체크하며 지연 시 즉시 킬러 1개 버려 페이스 복구.' },
+    { id: 38, cat: '시간관리', title: '6개 버려야 42개(84점)로 합격한다', core: '50문제 다 풀려다 35개 맞히고 떨어지는 게 직장인 탈락 1위 패턴. 킬러 6개를 10초 만에 버려야 남은 44문제 정답률이 93%가 된다.', before: '모든 문제를 공평하게 1분씩 붙잡다 10문제 못 읽음.', after: '킬러 6개 10초 컷 → 44문제 집중(41개) + 밀기(1~2개) = 84~86점.' },
+    { id: 39, cat: '시간관리', title: '빈칸 찍기는 "가장 적게 나온 번호 하나"로 통일', core: '4지선다 50문항은 ①②③④가 각 12~13개 내외로 분포한다. 마킹한 답 중 가장 적게 나온 번호 하나로 일괄 밀어야 기댓값이 높다.', before: '남은 6문제를 감으로 1, 3, 2, 4 뒤죽박죽 찍음.', after: 'OMR에서 가장 적게 나온 번호(예: ③번) 하나로 전부 통일 마킹.' },
+    { id: 40, cat: '시간관리', title: '야근·육아 방전 날 플랜 B (최소 생존선 20분)', core: '2시간 못 채울 것 같다고 아예 쉬면 잔디가 끊긴다. 힘든 날은 출퇴근 5분 코스 + 밤 15문제 1세트만 쳐서 흐름을 지켜라.', before: '"오늘은 피곤하니 내일 몰아서 4시간 해야지" → 3일 공백.', after: '방전 날은 최소 생존선 20분만 지켜 120일 연속 출석 유지.' }
+  ];
+
+  // ==================== 40 SRS FLASHCARDS ====================
+  const BASE_FLASHCARDS = [
+    // 분수암기 12
+    { id: 'f1', cat: '분수암기', front: '1 / 6  =  ?', back: '16.7%  (5/6 = 83.3%)' },
+    { id: 'f2', cat: '분수암기', front: '1 / 7  =  ?', back: '14.3%  (2/7 = 28.6%, 3/7 = 42.9%, 4/7 = 57.1%)' },
+    { id: 'f3', cat: '분수암기', front: '1 / 8  =  ?', back: '12.5%  (3/8 = 37.5%, 5/8 = 62.5%, 7/8 = 87.5%)' },
+    { id: 'f4', cat: '분수암기', front: '1 / 9  =  ?', back: '11.1%  (2/9 = 22.2%, 4/9 = 44.4%, 7/9 = 77.8%)' },
+    { id: 'f5', cat: '분수암기', front: '1 / 11  =  ?', back: '9.1%  (2/11 = 18.2%, 3/11 = 27.3%, 4/11 = 36.4%)' },
+    { id: 'f6', cat: '분수암기', front: '1 / 12  =  ?', back: '8.3%  (5/12 = 41.7%, 7/12 = 58.3%)' },
+    { id: 'f7', cat: '분수암기', front: '1 / 13  &  1 / 14  =  ?', back: '1/13 ≈ 7.7%  |  1/14 ≈ 7.1%' },
+    { id: 'f8', cat: '분수암기', front: '1 / 15  &  1 / 16  =  ?', back: '1/15 ≈ 6.7%  |  1/16 = 6.25%' },
+    { id: 'f9', cat: '분수암기', front: '1 / 17, 1 / 18, 1 / 19  =  ?', back: '1/17 ≈ 5.9%  |  1/18 ≈ 5.6%  |  1/19 ≈ 5.3%' },
+    { id: 'f10', cat: '분수암기', front: '20% 증가 후 원래대로 돌아가려면 몇 % 감소?', back: '16.7% 감소! (1/6 = 16.7%, 20% 감소 아님)' },
+    { id: 'f11', cat: '분수암기', front: '25%↑ 원복 감소율  &  20%↓ 원복 증가율은?', back: '25%↑ 원복 = 20%↓ (1/5)  |  20%↓ 원복 = 25%↑ (1/4)' },
+    { id: 'f12', cat: '분수암기', front: '연평균 10%씩 2년 / 3년 복리 성장 시 누적 증가율은?', back: '2년: +21% (1.21배)  |  3년: +33.1% (1.331배)' },
+    // 대인관계 10
+    { id: 'f13', cat: '대인관계', front: '토마스-킬만: 협력형 vs 타협형 결정적 차이?', back: '협력형(높·높): 시간 들여 제3의 상생 대안(Win-Win)\n타협형(중·중): 신속 합의를 위해 양측이 조금씩 양보' },
+    { id: 'f14', cat: '대인관계', front: '토마스-킬만: 경쟁·수용·회피 축 조합은?', back: '경쟁(주장↑ 협조↓) · 수용(주장↓ 협조↑) · 회피(주장↓ 협조↓)' },
+    { id: 'f15', cat: '대인관계', front: 'BATNA vs ZOPA 뜻은?', back: 'BATNA: 협상 결렬 시 최선의 대안 (높을수록 협상력↑)\nZOPA: 양측이 합의 가능한 교집합 구간' },
+    { id: 'f16', cat: '대인관계', front: '분배적 협상 vs 통합적 협상?', back: '분배적: 한정된 파이 나누기(Win-Lose)\n통합적: 정보 공유로 파이 키우기(Win-Win)' },
+    { id: 'f17', cat: '대인관계', front: '터크만(Tuckman) 팀 발달 5단계 순서?', back: '형성기 → 혼란기(갈등) → 규범기(규칙) → 성과기 → 해산기' },
+    { id: 'f18', cat: '대인관계', front: '조하리의 창: 맹점 vs 숨겨진 창 축소법?', back: '맹점(남만 앎) → 타인의 피드백 경청\n숨겨진 창(나만 앎) → 나의 자기개방' },
+    { id: 'f19', cat: '대인관계', front: '변혁적 리더십 4I 요소는?', back: '이상적 영향력(카리스마) · 영감적 동기부여 · 지적 자극 · 개별적 배려' },
+    { id: 'f20', cat: '대인관계', front: '매슬로우 욕구 5단계 (하위→상위)?', back: '생리적 → 안전 → 사회적(소속) → 존경(자존) → 자아실현' },
+    { id: 'f21', cat: '대인관계', front: '허즈버그 2요인 이론: 위생요인 vs 동기요인?', back: '위생요인(급여·근무환경): 없으면 불만, 있어도 만족X\n동기요인(성취·인정·책임): 충족 시 직무 만족↑' },
+    { id: 'f22', cat: '대인관계', front: '나-전달법(I-Message) 3요소 구성?', back: '객관적 행동(사실) + 나의 감정 + 구체적 영향/바람\n(비난하는 너-전달법 대신 사용)' },
+    // 의사소통 10
+    { id: 'f23', cat: '의사소통', front: '공문서 항목 기호 6단계 순서는?', back: '1. → 가. → 1) → 가) → (1) → (가)\n(숫자-한글 교차, 점 → 반괄호 → 양괄호)' },
+    { id: 'f24', cat: '의사소통', front: '공문서 날짜·시간 표기 원칙은?', back: '날짜: 2027. 4. 10. (마침표 3개 필수)\n시간: 24시각제 (예: 14:30)' },
+    { id: 'f25', cat: '의사소통', front: '재고 vs 제고 / 결재 vs 결제 / 지양 vs 지향', back: '재고(다시 생각) vs 제고(끌어올림↑)\n결재(승인) vs 결제(돈 지불)\n지양(피함) vs 지향(추구)' },
+    { id: 'f26', cat: '의사소통', front: '로서 vs 로써 / 계발 vs 개발 / 율 vs 률', back: '로서(자격) vs 로써(수단)\n계발(역량·능력) vs 개발(토지·SW)\n모음·ㄴ받침 뒤 "율"(비율·백분율), 그 외 "률"(합격률)' },
+    { id: 'f27', cat: '의사소통', front: '문서 기안 시 "끝." 표시 위치 원칙은?', back: '본문 마지막 글자에서 1글자(2타) 띄우고 "끝." 표시.\n붙임이 있으면 붙임 마지막 줄에 "끝." 표시(1회만).' },
+    { id: 'f28', cat: '의사소통', front: '반드시 vs 반듯이 / 부치다 vs 붙이다 / 다르다 vs 틀리다', back: '반드시(꼭) vs 반듯이(바르게)\n안건을 부치다(넘기다) vs 조건을 붙이다\n다르다(차이) vs 틀리다(오류)' },
+    { id: 'f29', cat: '의사소통', front: '품의서 vs 기안서 vs 결의서 차이?', back: '기안서: 일반 업무 계획/시행 승인\n품의서: 예산·인사 등 의사결정 사전 승인\n지출결의서: 실제 비용 지출 확정 결재' },
+    { id: 'f30', cat: '의사소통', front: '수평적 vs 수직적 vs 대각선 의사소통?', back: '수직(상하 지시·보고), 수평(동급 부서 협조), 대각선(타 부서 상급자·실무자 간 신속 조정)' },
+    { id: 'f31', cat: '의사소통', front: '경청의 3원칙(적극적 경청)?', back: '판단 유보 · 비언어적 공감(고개 끄덕임) · 핵심 내용 요약 재진술(패러프레이징)' },
+    { id: 'f32', cat: '의사소통', front: '공문서 금액 표기 원칙은?', back: '아라비아 숫자 쓰되 괄호 안에 한글 병기\n예: 금1,500,000원(금일백오십만원)' },
+    // 자원·문해 8
+    { id: 'f33', cat: '자원·문해', front: '명제 P → Q의 대우 · 역 · 이 중 항상 참인 것은?', back: '오직 대우(~Q → ~P)만 항상 참!\n역(Q→P)과 이(~P→~Q)는 보장 불가.' },
+    { id: 'f34', cat: '자원·문해', front: '드모르간 법칙: ~(A ∧ B) / ~(A ∨ B)', back: '~(A 그리고 B) = ~A 또는 ~B\n~(A 또는 B) = ~A 그리고 ~B' },
+    { id: 'f35', cat: '자원·문해', front: '공정표(PERT) 최소 완료 기간(주공정) 구하는 법?', back: '시작→끝 모든 경로 합 중 [가장 긴 경로(최장 경로)]가 최소 완료 기간!' },
+    { id: 'f36', cat: '자원·문해', front: '예산 한도 내 효용 최대화(자원 배분) 1원칙?', back: '총효과 순 X → [단위 비용당 효과(가성비 = 효과÷비용)] 높은 순부터 담기!' },
+    { id: 'f37', cat: '자원·문해', front: '공동 작업(일률) A 혼자 a일, B 혼자 b일 → 함께 하면?', back: '(a × b) ÷ (a + b) 일!  예: 6일·12일 → 72÷18 = 4일.' },
+    { id: 'f38', cat: '자원·문해', front: '정가·이익률 공식: 원가 C에 이익률 p% 붙이고 d% 할인?', back: '최종가 = C × (1 + p/100) × (1 - d/100)\n예: +25% 후 -20% 할인 = 1.25 × 0.8 = 1.00 (원가 그대로!)' },
+    { id: 'f39', cat: '자원·문해', front: '왕복 평균속력(갈 때 v1, 올 때 v2) 공식?', back: '조화평균 = (2 × v1 × v2) ÷ (v1 + v2)\n(산술평균 (v1+v2)/2 보다 항상 작다!)' },
+    { id: 'f40', cat: '자원·문해', front: '킬러 5초 스캔 레드플래그 3종 세트?', back: '① 표 2개+각주 공식+소수점 선지\n② 변수 3개+조건 5개 추리 / 2명 거짓말\n③ 제약 4개 이상 조합·다단계 거속시' }
+  ];
+
+  // ==================== EXPANDED DRILL BANKS ====================
+  const KILLER_CARDS = [
+    { cat: '문제해결·조건추리', isKiller: true, title: 'A~F 6명이 월~토요일에 각기 다른 부서 6곳에서 발표한다. 조건 7개가 주어지고 이 중 정확히 2명만 거짓말을 하고 있다.', meta: '변수 3개 · 조건 7개 · 2명 거짓말', reason: '변수 3개 + 2명 거짓말은 경우의 수가 폭발하는 최악의 3분짜리 시간 도둑. 5초 만에 ★ 손절!' },
+    { cat: '수리·자료해석', isKiller: false, title: '표 1개(4개 센터 2025·2026년 예산). 선지: "① 전체 예산 증가액은 ~이다 … ④ 증가폭이 가장 큰 곳은 C센터이다."', meta: '표 1개 · 단순 비교 선지', reason: '표 1개짜리 + 증가폭/증가율 단순 비교. ④번 역순 스캔으로 25초 컷 점수 밭!' },
+    { cat: '수리·자료해석', isKiller: true, title: '<표 1> 연도별 매출액 + <표 2> 부서별 비중(%) + <각주 3줄> 환율·물가 보정 공식. 선지 ①~④ 모두 소수점 첫째 자리 검산 요구.', meta: '표 2개 교차 · 각주 공식 · 소수점 4선지', reason: '표 2개 교차 + 각주 공식 + 소수점 선지 도배는 선지당 35초 이상 걸리는 대표 자료해석 킬러. 즉시 패스!' },
+    { cat: '문제해결·명제', isKiller: false, title: '조건 4개: "(가) A→B (나) B→~C (다) ~D→C (라) ~E→A." 반드시 참인 것을 고르시오.', meta: '단순 명제 4줄 · 화살표 체인', reason: '화살표 한 줄과 대우만 쓰면 30초 만에 100% 맞히는 고정 득점원!' },
+    { cat: '수리·응용수리', isKiller: true, title: '둘레 1.8km 트랙을 A, B가 반대 방향으로 출발해 2번째 만난 뒤 A는 속력을 25% 줄이고 B는 2분 휴식했다. 3번째 만나는 시각은?', meta: '지문 5줄 · 다단계 속력 변경 거속시', reason: '중간 속력 변경/휴식이 낀 다단계 거속시는 식 세우다 2분 30초 순삭되는 지뢰. 즉시 패스!' },
+    { cat: '문제해결·규정적용', isKiller: false, title: '[출장 여비 지급 기준표] 일비·식비·숙박비 상한 제시. 직원의 1박 2일 비수도권 출장 정산 총액은?', meta: '기준표 1개 · 단순 덧셈 정산', reason: '행정 실무 감각으로 35초 안에 정확히 맞힐 수 있는 보너스 문제!' },
+    { cat: '자원관리·조합', isKiller: true, title: '예산 5,000만 원, 인력 12명, 기간 30일, 필수 연계 조건을 모두 만족하면서 만족도 합이 최대인 6개 사업 조합을 구하시오.', meta: '제약 조건 4개 · 배낭 문제 노가다', reason: '제약 4개 이상 조합은 모든 경우를 대입해야 해 시간 순삭. 10초 손절 대상!' },
+    { cat: '대인관계·모듈', isKiller: false, title: '양 팀의 장기적 신뢰가 중요해 시간이 걸리더라도 제3의 상생 대안을 도출했다. 토마스-킬만 갈등관리 유형은?', meta: '모듈 암기형 · 단답 4지선다', reason: '암기만 돼 있으면 15초 만에 점수 먹고 수리·문해에 45초를 벌어주는 효자 문항!' },
+    { cat: '의사소통·공문', isKiller: false, title: '다음 공문서 기안문 초안 중 항목 기호 순서, 날짜 표기, 끝 표시가 행정업무운영규정에 맞게 작성된 것은?', meta: '공문서 규정 · 20초 컷', reason: '기호(1.→가.→1)→가))와 날짜 마침표만 확인하면 20초 안에 끝나는 확실한 득점원!' },
+    { cat: '자원관리·PERT', isKiller: false, title: '작업 A~E의 선행 작업과 소요일 표가 주어졌다. 모든 작업을 완료하는 데 걸리는 최소 소요일은?', meta: '간단 공정표 · 경로 2~3개', reason: '경로 2~3개 덧셈 비교만으로 30초 안에 100% 맞히는 보너스 문제!' },
+    { cat: '수리·확률', isKiller: true, title: '남자 4명, 여자 3명이 원탁에 앉을 때 특정 2명은 이웃하고 다른 특정 2명은 마주 보지 않을 확률을 기약분수로 구하시오.', meta: '조건 2개 중복 · 원순열 확률', reason: '복합 조건 원순열은 실수 확률이 높고 시간이 오래 걸리는 킬러. 5초 만에 넘기세요.' },
+    { cat: '수리·자료해석', isKiller: false, title: '5개 자치구의 연도별(2022~2026) 복지 예산 표. 선지: "매년 증가한 자치구는 2곳이다", "A구는 전체의 50%를 넘는다."', meta: '표 1개 · 추세 및 과반(×2) 확인', reason: '나눗셈 없이 눈대중 추세와 ×2 비교만으로 30초 컷!' },
+    { cat: '수리·자료해석', isKiller: true, title: '<보기> ㄱ~ㄹ 중 옳은 것을 모두 고른 것은? 선지: ① ㄱ,ㄴ,ㄷ ② ㄱ,ㄴ,ㄹ ③ ㄱ,ㄷ,ㄹ ④ ㄴ,ㄷ,ㄹ (각 보기가 모두 가중평균 계산 요구)', meta: '3개 조합형 <보기> · 4개 전부 계산', reason: '선지가 3개씩 묶여 있고 4개 보기 모두 계산을 요구하면 소거법이 안 먹히는 전형적 킬러. 즉시 패스!' },
+    { cat: '문제해결·참거짓', isKiller: false, title: '4명 중 단 1명만 거짓말을 한다. 갑: "난 안 했어", 을: "갑이 했어", 병: "정은 안 했어", 정: "을 말이 맞아." 범인은?', meta: '1명 거짓말 · 모순 쌍 존재', reason: '모순 쌍(갑·을)만 묶으면 나머지 2명이 무조건 참이라 25초 컷!' },
+    { cat: '자원관리·예산', isKiller: false, title: '총 예산 1억 원 한도에서 5개 사업의 비용과 만족도 표 제시. 선지 4개 중 예산 내에서 만족도 합이 최대인 조합은?', meta: '표 1개 · 선지 4개 조합 제시', reason: '선지 4개만 덧셈 비교하면 35초 만에 끝나는 득점원!' },
+    { cat: '문제해결·리그전', isKiller: true, title: '6개 팀이 풀리그(총 15경기)를 치렀다. 승점·득실차 조건 6개를 바탕으로 4위 팀과 5위 팀의 경기 스코어를 추론하시오.', meta: '6팀 풀리그 · 승점/득실차 역추적', reason: '승점표 + 득실차 역추적은 표 그리다 3분 날리는 대표 추리 킬러. 무조건 별표 손절!' },
+    { cat: '수리·소금물', isKiller: false, title: '6% 소금물 200g과 12% 소금물 400g을 섞었을 때 혼합 소금물의 농도는 몇 %인가?', meta: '단순 2액 혼합 · 시소 공식', reason: '질량비 1:2 → 거리비 2:1 (6%에서 4% 이동 = 10%). 시소 공식으로 12초 컷!' },
+    { cat: '의사소통·독해', isKiller: true, title: 'A4 한 페이지 분량의 법률 개정안 신·구조문대비표 + 부칙 5개 조항을 교차 대조해 경과조치 적용 대상자 4명의 유불리를 모두 판별하시오.', meta: '초장문 법조문 + 부칙 교차 적용', reason: '부칙·경과조치 5개 교차 대조는 독해 중 유일한 2분 30초짜리 시간 도둑. 별표 치고 마지막에 복귀!' }
+  ];
+
+  const PROP_OX_BANK = [
+    { q: '명제 "A → B"가 참이면, "B → A"도 반드시 참이다.', ans: 1, exp: 'X! B→A는 역(Converse)으로 반드시 참이 아닙니다.' },
+    { q: '명제 "A → B"가 참이면, "~B → ~A"도 반드시 참이다.', ans: 0, exp: 'O! ~B→~A는 대우(Contrapositive)로 항상 참입니다.' },
+    { q: '명제 "A → B"가 참이면, "~A → ~B"도 반드시 참이다.', ans: 1, exp: 'X! ~A→~B는 이(Inverse)로 반드시 참이 아닙니다.' },
+    { q: '명제 "~A → B"의 대우는 "~B → A"이다.', ans: 0, exp: 'O! 자리 바꾸고 각각 부정하면 ~B → ~(~A) = ~B → A.' },
+    { q: '명제 "A → ~B"의 대우는 "B → ~A"이다.', ans: 0, exp: 'O! ~(~B) → ~A 이므로 B → ~A가 맞습니다.' },
+    { q: '"~(A 그리고 B)"는 "~A 그리고 ~B"와 논리적으로 같다.', ans: 1, exp: 'X! 드모르간 법칙에 따라 "~A 또는 ~B"로 바뀝니다.' },
+    { q: '"~(A 또는 B)"는 "~A 그리고 ~B"와 논리적으로 같다.', ans: 0, exp: 'O! A도 아니고 B도 아니다(~A ∧ ~B)가 맞습니다.' },
+    { q: '"모든 A는 B이다"의 부정은 "모든 A는 B가 아니다"이다.', ans: 1, exp: 'X! "어떤 A는 B가 아니다"가 정확한 부정입니다.' },
+    { q: '"어떤 A는 B이다"의 부정은 "모든 A는 B가 아니다"이다.', ans: 0, exp: 'O! 존재 명제(어떤)의 부정은 전칭 부정(모든~아니다)입니다.' },
+    { q: 'A→B와 B→C가 모두 참이면, ~C→~A도 반드시 참이다.', ans: 0, exp: 'O! 삼단논법으로 A→C가 성립하므로 대우 ~C→~A도 참입니다.' },
+    { q: 'A→B와 C→B가 모두 참이면, A→C가 반드시 참이다.', ans: 1, exp: 'X! 둘 다 B로 갈 뿐 A와 C 사이의 직접 연결은 알 수 없습니다.' },
+    { q: '"예산이 통과되면(P) 착수한다(Q)"에서 착수하지 않았다(~Q)면 예산이 통과되지 않았다(~P).', ans: 0, exp: 'O! 대우(~Q→~P)에 의해 반드시 참입니다.' },
+    { q: '"예산이 통과되면(P) 착수한다(Q)"에서 착수했다(Q)면 예산이 통과된 것이다(P).', ans: 1, exp: 'X! 후건 긍정의 오류(역 Q→P)이므로 단정할 수 없습니다.' },
+    { q: '"A 또는 B가 참석한다"가 참이고 A가 불참(~A)이면, B는 반드시 참석한다.', ans: 0, exp: 'O! 선언 삼단논법(A∨B, ~A ⊢ B)으로 반드시 참입니다.' }
+  ];
+
+  const DOC_OX_BANK = [
+    { q: '공문서 항목 기호 계층 순서는 [1. → 가. → 1) → 가) → (1) → (가)]이다.', ans: 0, exp: 'O! 숫자-한글 교차, 점→반괄호→양괄호 순서가 정확합니다.' },
+    { q: '공문서에서 날짜를 "2027. 4. 10"처럼 일(日) 뒤 마침표를 생략해 쓰는 것이 원칙이다.', ans: 1, exp: 'X! "2027. 4. 10."처럼 연·월·일 뒤에 마침표 3개를 모두 찍어야 합니다.' },
+    { q: '공문서 시간 표기는 "오후 2시 30분"보다 24시각제 "14:30"이 원칙이다.', ans: 0, exp: 'O! 24시각제 표기가 행정업무운영규정 원칙입니다.' },
+    { q: '"직원 역량 재고를 위해 교육을 확대했다"에서 "재고"는 문맥상 올바른 표현이다.', ans: 1, exp: 'X! 끌어올린다는 뜻은 "제고(提高)"입니다. 재고는 다시 생각함.' },
+    { q: '"팀장님께 예산 품의서 결재를 받았다"에서 "결재"는 올바른 표현이다.', ans: 0, exp: 'O! 안건 승인은 결재(決裁), 대금 지불은 결제(決濟)입니다.' },
+    { q: '"불필요한 관행을 지양하고 효율을 지향한다"는 문맥상 올바른 표현이다.', ans: 0, exp: 'O! 지양=피함, 지향=추구함으로 정확합니다.' },
+    { q: '공문서에 붙임 자료가 있을 때는 본문 끝과 붙임 끝에 "끝."을 각각 한 번씩 총 두 번 쓴다.', ans: 1, exp: 'X! 붙임이 있으면 본문 끝에는 쓰지 않고 붙임 마지막 줄에만 1회 씁니다.' },
+    { q: '"공공기관 실무자로써 책임을 다하겠다"에서 "로써"는 자격 표기로 올바르다.', ans: 1, exp: 'X! 지위·자격은 "로서", 수단·도구는 "로써"입니다.' },
+    { q: '"합격율"과 "비률"은 모두 맞춤법에 맞는 표기이다.', ans: 1, exp: 'X! 모음·ㄴ받침 뒤는 "율"(비율·백분율), 그 외 받침 뒤는 "률"(합격률·청렴률)입니다.' },
+    { q: '"안건을 이사회에 부치다"에서 "부치다"는 올바른 표현이다.', ans: 0, exp: 'O! 회의·안건에 넘기는 것은 "부치다"가 맞습니다.' },
+    { q: '업무 기안문은 결론과 핵심 요청 사항을 앞에 두는 두괄식·개조식이 원칙이다.', ans: 0, exp: 'O! 공문서 가독성의 핵심은 두괄식 + 개조식입니다.' },
+    { q: '"직원의 잠재 능력을 개발(開發)하다"보다 "계발(啓發)하다"가 더 정확한 표기이다.', ans: 0, exp: 'O! 능력·슬기는 계발, 토지·소프트웨어·신제품은 개발이 정확합니다.' }
+  ];
+
+  const MODULE_QUIZZES = [
+    { domain: '문제해결', q: '명제 "A → B"가 참일 때, 반드시 참인 것은?', choices: ['B → A', '~A → ~B', '~B → ~A', 'A → ~B'], ans: 2, exp: '원명제(A→B)와 항상 진리값이 같은 것은 대우(~B→~A)뿐입니다.' },
+    { domain: '문제해결', q: '연쇄 명제 "~E → A → B → ~C → D"가 참일 때, 반드시 참인 것은?', choices: ['~D → E', 'D → ~E', 'C → A', 'B → ~E'], ans: 0, exp: '전체 대우는 "~D → C → ~B → ~A → E"이므로 ~D → E가 반드시 참입니다.' },
+    { domain: '대인관계', q: '토마스-킬만 갈등관리 중 자기주장(높음)·협조성(높음)으로 제3의 상생 대안을 찾는 방식은?', choices: ['타협형', '협력형', '수용형', '경쟁형'], ans: 1, exp: '시간을 들여 양측 요구를 모두 충족하는 상생(Win-Win) 대안 도출은 협력형입니다.' },
+    { domain: '대인관계', q: '토마스-킬만 중 자기주장과 협조성이 모두 중간이며, 신속 합의를 위해 반씩 양보하는 방식은?', choices: ['협력형', '회피형', '타협형', '수용형'], ans: 2, exp: '중간 지점에서 서로 조금씩 양보하며 빠르게 합의하는 것은 타협형입니다.' },
+    { domain: '대인관계', q: '협상 결렬 시 내가 선택할 수 있는 최선의 대안을 뜻하며, 높을수록 협상력이 강해지는 개념은?', choices: ['ZOPA', 'BATNA', 'KPI', 'PDCA'], ans: 1, exp: 'BATNA(Best Alternative to a Negotiated Agreement)가 높을수록 협상에서 유리합니다.' },
+    { domain: '대인관계', q: '터크만(Tuckman)의 팀 발달 5단계 순서로 올바른 것은?', choices: ['형성-규범-혼란-성과-해산', '형성-혼란-규범-성과-해산', '혼란-형성-규범-성과-해산', '형성-혼란-성과-규범-해산'], ans: 1, exp: '형-혼-규-성-해 (Forming → Storming → Norming → Performing → Adjourning) 순서입니다.' },
+    { domain: '대인관계', q: '조하리의 창에서 "나는 모르지만 타인은 아는 영역(맹점)"을 줄이는 가장 효과적인 방법은?', choices: ['자기개방 확대', '타인의 피드백 적극 수용', '업무 매뉴얼 암기', '공식 결재선 축소'], ans: 1, exp: '맹점(Blind Spot)은 타인의 피드백을 경청하고 수용할 때 줄어듭니다.' },
+    { domain: '대인관계', q: '성과에 따른 명확한 보상·처벌과 예외 관리를 강조하는 리더십 유형은?', choices: ['변혁적 리더십', '서번트 리더십', '거래적 리더십', '카리스마 리더십'], ans: 2, exp: '목표와 보상·처벌의 교환 관계를 기반으로 하는 것은 거래적 리더십입니다.' },
+    { domain: '대인관계', q: '허즈버그 2요인 이론에서 불만을 예방할 뿐, 충족되어도 적극적 직무 만족을 주지 못하는 "위생요인"은?', choices: ['성취감', '업무의 책임감', '급여·작업환경·복리후생', '성장 가능성과 인정'], ans: 2, exp: '급여·작업환경·인간관계는 위생요인, 성취·인정·책임·성장은 동기요인입니다.' },
+    { domain: '의사소통', q: '공공기관 공문서 항목 기호의 올바른 순서(상위→하위)는?', choices: ['1. → 1) → 가. → 가)', '1. → 가. → 1) → 가)', '가. → 1. → (1) → 1)', '1. → (1) → 가. → (가)'], ans: 1, exp: '공문서 항목 순서는 [1. → 가. → 1) → 가) → (1) → (가)]입니다.' },
+    { domain: '의사소통', q: '다음 중 공공기관 공문서 표기 원칙에 가장 부합하는 것은?', choices: ['일시: 2027. 4. 10 오후 2시', '일시: 2027. 4. 10. 14:00', '일시: 2027-04-10. PM 2:00', '일시: 27년 4월 10일 14시'], ans: 1, exp: '날짜는 연·월·일 뒤 마침표(.) 3개 필수, 시간은 24시각제(14:00)가 원칙입니다.' },
+    { domain: '의사소통', q: '문맥상 어휘 사용이 올바른 문장은?', choices: ['직원 역량을 재고하기 위해 교육을 확대했다.', '팀장님께 예산 집행 품의서 결제를 받았다.', '불필요한 행정 낭비를 지양하고 효율을 높여야 한다.', '공공기관 직원로써 책임을 다하겠다.'], ans: 2, exp: '지양(피함)이 정답! 역량은 "제고", 승인은 "결재", 자격은 "직원으로서"가 맞습니다.' },
+    { domain: '자원관리', q: '공정표(PERT)에서 병렬 작업 포함 전체 프로젝트의 최단 완료 기간을 결정하는 것은?', choices: ['가장 짧은 경로의 합', '모든 작업 시간의 평균', '가장 긴 경로(주공정)의 합', '작업 개수가 가장 적은 경로'], ans: 2, exp: '병렬 작업은 가장 오래 걸리는 주공정(Critical Path)이 끝나야 전체가 완료됩니다.' },
+    { domain: '자원관리', q: '한정된 예산으로 만족도 합계를 최대화할 때 가장 먼저 고려해야 할 기준은?', choices: ['사업비가 가장 적은 사업', '총 만족도가 가장 큰 사업', '단위 예산당 만족도(가성비)가 높은 사업', '사업 기간이 가장 짧은 사업'], ans: 2, exp: '자원 배분의 핵심은 [효과 ÷ 비용] 즉 가성비가 높은 사업부터 채우는 것입니다.' },
+    { domain: '자원관리', q: '여러 담당자에게 소요시간이 다른 업무를 배분해 전체 종료 시각을 최소화하는 전략은?', choices: ['가장 짧은 업무부터 순서대로 배정', '가장 오래 걸리는 업무부터 빈 담당자에게 배정', '특정 1명에게 모든 핵심 업무 집중', '마감일이 가장 늦은 업무부터 배정'], ans: 1, exp: '병목을 줄이려면 소요시간이 긴 작업부터 분산 배치하고 짧은 작업으로 틈을 채웁니다(밸런싱).' }
+  ];
+
+  // ==================== EXPANDED PASSAGE / DOC / INTERPERSONAL BANKS ====================
+  const COMM_PASSAGES = [
+    {
+      passage: '서울시 공공기관들은 중대재해 예방을 위해 정기 위험성평가를 연 1회 이상 의무적으로 실시하고 있다. 다만 대규모 시설을 운영하는 공단과 달리, 소규모 출연기관은 전담 안전인력이 부족해 외부 전문기관에 용역을 위탁하는 사례가 많다. 그러나 전문가들은 외부 위탁에만 의존할 경우 현장 근로자의 위험요인 발굴 참여가 형식화될 우려가 있으므로, 내부 실무자가 직접 점검과 개선조치 이행 확인을 병행해야 실질적 예방 효과를 거둘 수 있다고 지적한다.',
+      stem: '위 글의 내용과 <strong>일치하지 않는</strong> 것은?',
+      choices: [
+        ['서울시 공공기관은 정기 위험성평가를 연 1회 이상 실시하고 있다.', false],
+        ['소규모 출연기관은 전담 인력 부족으로 외부 위탁을 활용하는 경우가 많다.', false],
+        ['외부 전문기관에 위탁하면 현장 근로자의 참여가 자동으로 활성화된다.', true],
+        ['내부 실무자가 점검과 개선조치 확인을 병행해야 예방 효과가 높아진다.', false]
+      ],
+      tip: '역접("그러나") 뒤 문장이 핵심! 외부 위탁 의존 시 현장 참여가 형식화된다고 명시되어 있습니다.'
+    },
+    {
+      passage: '공공부문 예산 집행에서 소액수의계약은 신속한 사업 추진이라는 장점이 있으나, 특정 업체에 계약이 편중될 경우 공정성 시비를 낳을 수 있다. 이에 따라 최근 여러 기관에서는 추정가격 2천만 원 이하의 계약이라도 2개 이상의 비교견적을 의무화하고, 동일 업체와의 연간 누적 수의계약 횟수에 상한을 두는 내부 기준을 도입하고 있다. 반면 긴급 재난 복구나 특허 보유 등 대체 불가능한 사유가 입증된 경우에는 예외적으로 1인 견적 수의계약을 허용한다.',
+      stem: '위 글의 내용과 <strong>일치하는</strong> 것은?',
+      choices: [
+        ['추정가격 2천만 원 이하 계약은 어떠한 경우에도 1인 견적이 금지된다.', false],
+        ['특허 보유 등 대체 불가 사유가 입증되면 예외적으로 1인 견적이 허용된다.', true],
+        ['소액수의계약은 절차가 복잡해 신속한 사업 추진에는 적합하지 않다.', false],
+        ['동일 업체와 연간 누적 계약 횟수에는 별도의 상한을 두지 않는다.', false]
+      ],
+      tip: '"어떠한 경우에도"는 극단적 함정! 마지막 문장 "반면" 뒤에 예외적 1인 견적 허용이 나옵니다.'
+    },
+    {
+      passage: '공공기관의 경영평가 지표(KPI)를 설계할 때는 결과 중심의 후행지표와 과정 중심의 선행지표를 균형 있게 배치해야 한다. 예컨대 예산 집행률이나 사고 건수 같은 후행지표만 강조하면 연말에 예산을 무리하게 소진하거나 경미한 사고를 은폐하는 부작용이 생길 수 있다. 따라서 분기별 조기경보 점검률이나 위험요인 사전 개선율 같은 선행지표를 함께 관리할 때 조직의 지속 가능한 리스크 통제가 가능하다.',
+      stem: '위 글의 중심 주장으로 <strong>가장 적절한</strong> 것은?',
+      choices: [
+        ['경영평가에서는 후행지표를 전면 폐지하고 선행지표만 운영해야 한다.', false],
+        ['후행지표와 선행지표를 균형 있게 병행 관리해야 부작용을 줄이고 리스크를 통제할 수 있다.', true],
+        ['연말 예산 집행률을 높이기 위해 분기별 점검 절차를 생략해야 한다.', false],
+        ['경미한 사고는 결과 지표에 영향을 주지 않으므로 별도 관리가 불필요하다.', false]
+      ],
+      tip: '극단 표현("전면 폐지", "생략", "불필요") 3개를 소거하면 핵심 결론("균형 병행")이 바로 남습니다.'
+    },
+    {
+      passage: '도심 내 노후 문화시설의 리모델링 사업은 초기 공사비 절감에만 초점을 맞출 경우, 준공 이후 냉난방 효율 저하와 잦은 설비 고장으로 오히려 유지관리비가 급증하는 문제가 발생한다. 이에 생애주기비용(LCC) 관점을 적용해 초기 투자비가 다소 높더라도 고효율 설비를 도입하면 10년 이상 장기 운영 시 총비용을 15~20% 절감할 수 있다. 다만 사업 초기 예산 확보의 어려움 때문에 단년도 예산 체계에서는 LCC 적용이 지연되는 한계가 존재한다.',
+      stem: '위 글의 내용과 <strong>일치하는</strong> 것은?',
+      choices: [
+        ['초기 공사비를 최소화하면 준공 이후 유지관리비도 함께 줄어든다.', false],
+        ['생애주기비용(LCC) 관점은 단년도 예산 체계에서 가장 신속하게 도입되고 있다.', false],
+        ['초기 투자비가 다소 높아도 고효율 설비를 도입하면 장기 총비용을 절감할 수 있다.', true],
+        ['고효율 설비 도입 시 1년 이내에 초기 투자비 전액을 회수할 수 있다.', false]
+      ],
+      tip: '"다만" 뒤의 한계(단년도 예산 체계에서 적용 지연)와 "10년 이상 장기 운영"을 대조하세요.'
+    },
+    {
+      passage: '공공 예술지원 사업의 심사 과정에서 정량 지표(관객 수·수익률) 비중을 과도하게 높이면, 실험적이거나 지역 밀착형인 소규모 창작 단체가 지속적으로 탈락하는 쏠림 현상이 발생한다. 반대로 정성 평가 비중만 지나치게 확대할 경우 심사위원의 주관이 개입되어 공정성 논란이 제기되기 쉽다. 이에 최근 문화재단은 지원 트랙을 대중형과 창작·실험형으로 이원화하고, 트랙별로 정량·정성 가중치를 차등 적용하는 개선안을 시범 도입했다.',
+      stem: '위 글의 내용과 <strong>일치하지 않는</strong> 것은?',
+      choices: [
+        ['정량 지표 비중이 과도하면 소규모 실험 창작 단체가 불리해질 수 있다.', false],
+        ['정성 평가 비중이 지나치게 크면 심사 공정성 논란이 생길 수 있다.', false],
+        ['문화재단은 모든 지원 트랙에 동일한 정량·정성 가중치를 적용하기로 했다.', true],
+        ['지원 트랙을 대중형과 창작·실험형으로 이원화하는 방안이 시범 도입되었다.', false]
+      ],
+      tip: '마지막 문장의 "차등 적용"을 "동일한 가중치"로 바꾼 전형적 일치 불일치 함정!'
+    },
+    {
+      passage: '디지털 행정 전환으로 민원 처리의 80% 이상이 온라인 비대면으로 이동하면서 전반적인 행정 처리 속도는 크게 향상되었다. 그러나 고령층과 저시력자 등 디지털 취약계층은 복잡한 본인인증 절차와 작은 모바일 화면 때문에 오히려 행정 서비스 접근성이 떨어지는 역설을 겪고 있다. 따라서 온라인 시스템을 고도화할수록 오프라인 전담 창구와 전화 대리 접수 같은 아날로그 보완 채널을 일정 비율 이상 의무적으로 유지해야 한다.',
+      stem: '위 글의 필자가 강조하는 핵심 대안은?',
+      choices: [
+        ['예산 절감을 위해 오프라인 민원 창구를 단계적으로 전면 폐지해야 한다.', false],
+        ['디지털 전환을 중단하고 모든 민원을 종이 서류 접수로 되돌려야 한다.', false],
+        ['비대면 행정 고도화와 함께 디지털 취약계층을 위한 오프라인·전화 보완 채널을 유지해야 한다.', true],
+        ['고령층의 디지털 역량 강화를 위해 본인인증 절차를 완전히 없애야 한다.', false]
+      ],
+      tip: '마지막 문장 "따라서" 뒤에 필자의 결론이 그대로 배치되어 있습니다.'
+    },
+    {
+      passage: '공공기관의 ESG 경영이 확산되면서 친환경 물품 우선구매 의무 비율이 매년 상향되고 있다. 실무 현장에서는 친환경 인증 제품이 일반 제품보다 단가가 10~15% 높아 단기 예산 집행 부담이 크다는 불만이 제기된다. 하지만 조달청 다수공급자계약(MAS) 공동구매를 활용하거나 에너지 효율이 높은 사무기기를 장기 임차하면 단가 차이를 상당 부분 상쇄할 수 있으며, 경영평가 가점 확보에도 유리하다.',
+      stem: '위 글의 내용으로 추론할 수 없는 것은?',
+      choices: [
+        ['친환경 물품 의무구매 비율은 점차 높아지는 추세다.', false],
+        ['현장 실무자는 일반 제품 대비 높은 단가로 인해 단기 예산 부담을 느끼고 있다.', false],
+        ['공동구매나 고효율 기기 장기 임차는 단가 부담을 완화하는 수단이 될 수 있다.', false],
+        ['친환경 물품을 구매하면 경영평가에서 모든 항목의 만점이 보장된다.', true]
+      ],
+      tip: '"모든 항목의 만점이 보장" 같은 극단 과장은 무조건 오답! 본문은 "가점 확보에 유리"라고만 했습니다.'
+    },
+    {
+      passage: '공공부문 데이터 개방 정책은 초기에는 원시 파일(PDF·HWP)을 게시판에 올리는 양적 확대에 치중했으나, 민간 개발자가 이를 재가공하기 어렵다는 한계가 드러났다. 최근에는 기계가 바로 읽을 수 있는 오픈 API와 JSON·CSV 표준 형식으로 개방 방식을 전환하고 있으며, 개인정보 비식별화 검증을 자동화해 개방 속도와 보안성을 동시에 확보하려는 시도가 늘고 있다.',
+      stem: '위 글의 내용과 <strong>일치하는</strong> 것은?',
+      choices: [
+        ['초기 데이터 개방은 민간 개발자가 즉시 활용하기 쉬운 오픈 API 중심이었다.', false],
+        ['PDF·HWP 같은 파일 형태는 민간에서 데이터를 재가공하는 데 한계가 있었다.', true],
+        ['개인정보 보호를 위해 모든 공공 데이터 개방이 전면 중단되었다.', false],
+        ['비식별화 검증은 자동화가 불가능해 수작업으로만 처리해야 한다.', false]
+      ],
+      tip: '초기(PDF/HWP 한계) vs 최근(API·JSON/CSV + 자동 비식별화) 대비 구조만 잡으면 25초 컷!'
+    },
+    {
+      passage: '기관 내 순환보직 제도는 특정 부서의 유착과 비리를 예방하고 직원이 조직 전반을 폭넓게 이해하도록 돕는 순기능이 있다. 반면에 예산·계약·안전관리처럼 고도의 법령 숙지와 실무 노하우가 필요한 직무마저 1~2년 주기로 잦게 교체할 경우, 업무 연속성이 끊기고 인수인계 공백기에 감사 지적이나 안전사고가 집중되는 역효과가 나타난다. 이에 일부 지자체 공기업은 전문직위제를 도입해 핵심 기술·재무 보직의 최소 근무 연한을 3~4년으로 보장하고 있다.',
+      stem: '위 글의 내용과 <strong>일치하지 않는</strong> 것은?',
+      choices: [
+        ['순환보직 제도는 내부 비리 예방과 조직 이해도 제고에 기여한다.', false],
+        ['전문성이 요구되는 보직을 잦게 교체하면 인수인계 공백기에 사고 위험이 커질 수 있다.', false],
+        ['전문직위제는 모든 일반 행정직의 보직 이동을 영구히 금지하는 제도다.', true],
+        ['일부 공기업은 핵심 보직의 최소 근무 연한을 3~4년으로 보장하고 있다.', false]
+      ],
+      tip: '"모든 일반 행정직", "영구히 금지"처럼 범위를 과장한 선지가 명백한 오답입니다.'
+    },
+    {
+      passage: '지자체 출연기관의 대관 시설 운영에서는 지역 주민 할인과 사회적 약자 무료 개방 등 공공성 확보가 최우선 가치다. 그러나 지나치게 낮은 대관료와 느슨한 취소 위약금 규정은 일부 단체가 인기 날짜를 미리 선점했다가 행사 직전 취소하는 "노쇼(No-Show)" 문제를 부추겼다. 이에 최근에는 사용일 14일 이내 취소 시 위약금을 단계적으로 부과하고, 상습 취소 단체에는 향후 6개월간 우선 예약 자격을 제한하는 페널티 제도가 정착되고 있다.',
+      stem: '위 글에서 도입된 노쇼 방지 대책에 해당하는 것은?',
+      choices: [
+        ['지역 주민 할인과 사회적 약자 무료 개방 제도를 전면 폐지한다.', false],
+        ['모든 대관 단체의 이용료를 민간 시설 수준으로 3배 인상한다.', false],
+        ['사용일 임박 취소 시 단계적 위약금 부과 및 상습 취소 단체의 예약 자격을 한시 제한한다.', true],
+        ['예약 취소 여부와 무관하게 선착순으로 동일 단체에 연중 대관을 허용한다.', false]
+      ],
+      tip: '마지막 문장의 구체적 수치(14일 이내, 6개월간 제한)와 일치하는 선지를 20초 만에 잡으세요.'
+    }
+  ];
+
+  const COMM_DOC_RULES = [
+    {
+      stem: '공공기관 공문서 작성 원칙에 따라 다음 중 <strong>옳게 작성된 것</strong>은?',
+      choices: [
+        ['항목 계층을 [1. → 가. → 1) → 가)] 순으로 구분하고, 날짜는 "2027. 4. 10."으로 표기했다.', true],
+        ['항목 계층을 [1. → 1) → 가. → 가)] 순으로 구분하고, 시간은 "오후 2시 30분"으로 표기했다.', false],
+        ['본문 마지막 줄에 붙임 자료가 있음에도 본문 끝과 붙임 끝에 모두 "끝."을 두 번 표기했다.', false],
+        ['결론을 맨 마지막에 배치하는 미괄식 서술형 문장으로 3쪽 분량의 기안문을 작성했다.', false]
+      ],
+      tip: '공문서 3대 원칙: 항목 [1.→가.→1)→가)], 날짜 마침표 3개("2027. 4. 10."), "끝."은 최종 1회만!'
+    },
+    {
+      stem: '다음 공문서 초안 문장 중 <strong>어휘 및 맞춤법이 모두 올바른 것</strong>은?',
+      choices: [
+        ['시민 만족도 제고를 위해 불필요한 절차를 지양하고 담당자의 역량을 계발한다.', true],
+        ['시민 만족도 재고를 위해 불필요한 절차를 지향하고 담당자의 역량을 개발한다.', false],
+        ['본부장님께 출장비 결제 승인을 받은 뒤 법인카드로 숙박비를 결재하였다.', false],
+        ['공공기관 담당자로써 성실히 업무를 수행하여 높은 청렴율(98%)을 달성했다.', false]
+      ],
+      tip: '제고(높임↑)·지양(피함)·계발(역량)이 정답! 승인은 결재, 지불은 결제, 자격은 로서, 청렴률!'
+    },
+    {
+      stem: '다음 업무 보고 기안문 작성 방식 중 <strong>가장 적절하지 않은</strong> 것은?',
+      choices: [
+        ['제목만 보고도 핵심 안건과 요청 사항을 알 수 있도록 구체적으로 기재한다.', false],
+        ['결론과 핵심 요청 사항을 문서 첫머리에 두괄식으로 먼저 제시한다.', false],
+        ['첨부 파일이 있을 때는 본문에 파일명만 적고 문서 전체에서 "끝." 표시를 생략한다.', true],
+        ['일정·예산·담당자처럼 중요 정보는 표나 개조식으로 구조화해 가독성을 높인다.', false]
+      ],
+      tip: '공문서는 본문 또는 붙임의 맨 마지막에 반드시 "끝." 표시를 남겨야 합니다.'
+    },
+    {
+      stem: '다음 중 공문서 금액 및 날짜·시간 표기가 <strong>모두 규정에 맞는 것</strong>은?',
+      choices: [
+        ['일시: 2027. 5. 12. 14:00 / 소요예산: 금2,500,000원(금이백오십만원)', true],
+        ['일시: 2027. 5. 12 오후 2시 / 소요예산: 250만원', false],
+        ['일시: 2027-5-12 14시 / 소요예산: 금2,500,000원', false],
+        ['일시: 27. 5. 12. PM 2:00 / 소요예산: 일금이백오십만원정', false]
+      ],
+      tip: '날짜 마침표 3개 + 24시각제(14:00) + 아라비아 숫자·한글 병기("금2,500,000원(금이백오십만원)")!'
+    },
+    {
+      stem: '다음 문장 중 밑줄 친 어휘 사용이 <strong>잘못된 것</strong>은?',
+      choices: [
+        ['신규 안전관리 규정을 이번 이사회 안건으로 <u>부치기로</u> 했다.', false],
+        ['예산 절감 대책은 반드시 올해 2분기 안에 시행해야 한다.', false],
+        ['전년 대비 시민 참여<u>률</u>이 12%p 상승하여 목표를 초과 달성했다.', true],
+        ['두 부서의 업무 성격이 <u>다르므로</u> 평가 지표를 분리해야 한다.', false]
+      ],
+      tip: '모음(여) 뒤에는 "률"이 아니라 "율"(참여율·비율·백분율)을 씁니다!'
+    },
+    {
+      stem: '상급자에게 긴급 현안을 구두·문서로 보고할 때의 원칙으로 <strong>가장 거리가 먼 것</strong>은?',
+      choices: [
+        ['나쁜 소식이나 리스크가 발생했을 때는 원인과 대안을 함께 정리해 신속히 보고한다.', false],
+        ['결론과 의사결정 필요 사항을 먼저 말하고 세부 근거를 뒤에 붙인다.', false],
+        ['책임 추궁을 피하기 위해 불리한 수치는 추후 해결될 때까지 보고서에서 누락한다.', true],
+        ['중간 진행 상황이 길어질 때는 최종 완료 전이라도 핵심 마일스톤을 중간 보고한다.', false]
+      ],
+      tip: '불리한 사실 은폐·지연 보고는 공공기관 의사소통 최악의 오답 패턴입니다.'
+    }
+  ];
+
+  const INTERPERSONAL_BANK = [
+    {
+      stem: '예산 배분을 두고 사업팀과 재무팀이 첨예하게 대립하고 있다. 두 팀의 장기적 협업이 매우 중요해, 팀장은 충분한 시간을 갖고 양측 이해관계를 공유한 뒤 <strong>제3의 상생 대안(Win-Win)</strong>을 도출했다. 토마스-킬만 갈등관리 유형은?',
+      choices: [['협력형 (Collaborating)', true], ['타협형 (Compromising)', false], ['수용형 (Accommodating)', false], ['경쟁형 (Competing)', false]],
+      tip: '시간 소요 + 정보 공유 + 제3의 Win-Win 대안 = 협력형(독단↑·협조↑)!'
+    },
+    {
+      stem: '행사 일정이 촉박한 상황에서 A부서와 B부서가 홍보비 분담 비율을 놓고 맞서자, 담당자는 신속한 합의가 최우선이라 판단해 <strong>양측이 기존 요구안에서 절반씩 양보하는 중간 비율</strong>로 합의했다. 토마스-킬만 유형은?',
+      choices: [['타협형 (Compromising)', true], ['협력형 (Collaborating)', false], ['회피형 (Avoiding)', false], ['경쟁형 (Competing)', false]],
+      tip: '시간 제약 + 대등한 힘 + 양측 부분 양보 중간 합의 = 타협형(중·중)!'
+    },
+    {
+      stem: '사안 자체는 우리 팀에 크게 중요하지 않지만 향후 유관 부서와의 원만한 관계 유지가 훨씬 중요하다고 판단해, 상대 팀의 요구안을 전적으로 받아들였다. 토마스-킬만 갈등관리 유형은?',
+      choices: [['수용형 (Accommodating)', true], ['회피형 (Avoiding)', false], ['타협형 (Compromising)', false], ['협력형 (Collaborating)', false]],
+      tip: '내 주장↓ + 협조↑ (관계 유지를 위해 상대 요구 수용) = 수용형!'
+    },
+    {
+      stem: '긴급 안전사고 발생으로 즉각적인 통제 조치가 필요할 때, 현장 책임자가 반대 의견을 뒤로하고 단호하게 결단을 내려 안전 규정을 관철시켰다. 토마스-킬만 갈등관리 유형은?',
+      choices: [['경쟁형 (Competing)', true], ['협력형 (Collaborating)', false], ['타협형 (Compromising)', false], ['회피형 (Avoiding)', false]],
+      tip: '비상 상황·긴급 결단·원칙 수호 시 자기주장↑ 협조↓ = 경쟁형(강압형)!'
+    },
+    {
+      stem: '신규 TF팀이 출범한 지 3주 차에 접어들면서 초기 탐색 분위기가 사라지고 <strong>역할 분담과 의사결정 권한을 둘러싼 구성원 간 충돌과 반발</strong>이 본격화되고 있다. 터크만(Tuckman) 팀 발달 단계는?',
+      choices: [['혼란기 (Storming)', true], ['형성기 (Forming)', false], ['규범기 (Norming)', false], ['성과기 (Performing)', false]],
+      tip: '형성(탐색) → 혼란(갈등 폭발) → 규범(규칙 합의) → 성과 → 해산!'
+    },
+    {
+      stem: '초기 갈등을 겪던 프로젝트 팀이 서로의 업무 스타일을 이해하고 <strong>명확한 소통 규칙과 역할 분담 원칙에 합의하며 결속력</strong>이 생기기 시작했다. 터크만 팀 발달 단계는?',
+      choices: [['규범기 (Norming)', true], ['형성기 (Forming)', false], ['혼란기 (Storming)', false], ['성과기 (Performing)', false]],
+      tip: '갈등 해소 후 공동 규칙(Norm)과 신뢰가 형성되는 단계 = 규범기(Norming)!'
+    },
+    {
+      stem: '외주 용역업체와 단가 협상을 앞두고 김 대리는 <strong>"이번 협상이 결렬되더라도 동일 조건으로 계약 가능한 예비 업체 2곳"</strong>을 미리 확보해 협상 우위를 점했다. 김 대리가 확보한 이것은?',
+      choices: [['BATNA (협상 결렬 시 최선의 대안)', true], ['ZOPA (합의 가능 영역)', false], ['유보가격 (Reservation Price)', false], ['앵커링 효과 (Anchoring)', false]],
+      tip: '결렬 시 최선의 대안 = BATNA! BATNA가 강할수록 협상력이 높아집니다.'
+    },
+    {
+      stem: '구매팀은 최대 5,000만 원까지 지불할 의사가 있고, 공급업체는 최소 4,200만 원 이상이면 계약할 의사가 있다. 이때 4,200만~5,000만 원 사이 구간을 협상 이론에서 무엇이라 하는가?',
+      choices: [['ZOPA (합의 가능 영역)', true], ['BATNA (최선의 대안)', false], ['매몰비용 구간', false], ['손익분기점', false]],
+      tip: '양측의 수용 범위가 겹쳐 타결이 가능한 구간 = ZOPA(Zone of Possible Agreement)!'
+    },
+    {
+      stem: '신임 본부장은 취임 후 직원들에게 <strong>명확한 미래 비전을 제시하고, 기존 관행을 점검하도록 지적 자극을 주며, 구성원별 강점에 맞춘 개별적 배려</strong>를 실천했다. 해당하는 리더십은?',
+      choices: [['변혁적 리더십', true], ['거래적 리더십', false], ['지시적 리더십', false], ['자유방임형 리더십', false]],
+      tip: '비전·지적자극·개별배려·카리스마(4I) = 변혁적 리더십!'
+    },
+    {
+      stem: '조하리의 창(Johari Window)에서 동료들은 모두 알고 있지만 본인만 인식하지 못하는 <strong>"맹점(보이지 않는 창)"</strong>을 줄여 대인 소통을 개선하는 가장 효과적인 방법은?',
+      choices: [
+        ['동료와 상사의 객관적 피드백을 방어하지 않고 경청·수용한다.', true],
+        ['자신의 개인적 고민과 업무 의도를 동료에게 먼저 공개한다.', false],
+        ['갈등을 줄이기 위해 업무 외 대화를 전면 차단한다.', false],
+        ['타인의 평가를 신경 쓰지 않고 독자적으로 업무를 완수한다.', false]
+      ],
+      tip: '남만 아는 맹점 축소 = 타인의 피드백 수용! 나만 아는 숨겨진 창 축소 = 자기개방.'
+    },
+    {
+      stem: '허즈버그의 2요인 이론에 따르면, 직원의 불만을 줄이기 위해 사무실 환경과 복리후생을 개선하는 것은 ( A )에 해당하고, 업무 자율성과 성취감을 높이는 것은 ( B )에 해당한다.',
+      choices: [
+        ['A: 위생요인 / B: 동기요인', true],
+        ['A: 동기요인 / B: 위생요인', false],
+        ['A: 안전욕구 / B: 생리욕구', false],
+        ['A: 분배요인 / B: 통합요인', false]
+      ],
+      tip: '환경·급여·복리후생 = 위생요인(불만 제거), 성취·인정·자율·책임 = 동기요인(만족 증진)!'
+    },
+    {
+      stem: '부서 회의 중 동료 A가 발표 자료 수치 오류를 지적받자 감정적으로 격앙되어 분위기가 얼어붙었다. 공직자 대인관계 관점에서 <strong>가장 적절한 대응</strong>은?',
+      choices: [
+        ['잠시 휴식을 제안해 감정을 가라앉힌 뒤, 개인 비난이 아닌 자료 정확성 확보가 목적임을 명확히 하고 공동 수정 방안을 논의한다.', true],
+        ['회의 흐름이 끊기지 않도록 동료 A의 발언을 중단시키고 즉시 다음 안건으로 넘어간다.', false],
+        ['동료 A의 체면을 세워주기 위해 오류 수치를 그대로 둔 채 최종 보고서를 제출한다.', false],
+        ['다른 팀원들 앞에서 평소 A의 업무 실수가 잦았던 점을 언급하며 경각심을 준다.', false]
+      ],
+      tip: '감정 완화 + 사실과 사람 분리 + 규정·정확성 지키는 공동 대안 제시가 정답!'
+    },
+    {
+      stem: '유관 부서 담당자가 "업무량이 과다해 이번 분기 협조가 어렵다"며 난색을 표했다. <strong>통합적 협상(Win-Win) 관점</strong>에서 가장 적절한 대처는?',
+      choices: [
+        ['상대 부서의 병목 업무가 무엇인지 경청하고, 우리 부서가 분담할 수 있는 영역과 일정 조정안을 함께 제시해 접점을 찾는다.', true],
+        ['상급 기관 지침을 근거로 협조 의무를 강조하며 기한 내 무조건 이행을 공문으로 통보한다.', false],
+        ['다투기 싫으므로 협조 요청을 철회하고 우리 부서 단독으로 부실하게 마무리한다.', false],
+        ['상대 부서 팀장에게 직접 연락해 담당자의 비협조적 태도를 항의한다.', false]
+      ],
+      tip: '상대 이해관계 경청 + 자원 분담·일정 조정으로 파이를 키우는 것이 통합적 협상입니다.'
+    },
+    {
+      stem: '자료 제출 기한을 자주 넘기는 후배에게 갈등을 최소화하면서 행동을 교정하기 위해 <strong>나-전달법(I-Message)</strong>을 적용한 가장 적절한 표현은?',
+      choices: [
+        ['"마감 직전에 자료가 들어오면 내가 취합·검토할 시간이 부족해져 실수가 생길까 걱정돼. 하루 전까지 초안을 공유해 줄 수 있을까?"', true],
+        ['"너는 왜 매번 마감 시간을 안 지키니? 기본적인 시간 개념이 없는 것 같아."', false],
+        ['"다음부터 늦으면 그냥 네 이름 빼고 팀장님께 단독 보고할 테니까 알아서 해."', false],
+        ['"요즘 바쁘지? 괜찮아, 그냥 내가 밤새워서 다 처리할게."', false]
+      ],
+      tip: '나-전달법 = 객관적 사실 + 나의 감정/영향 + 구체적 요청! 인신공격·위협·무조건 대납은 오답.'
+    }
+  ];
+
+  // ==================== RANDOM UTILITIES ====================
+  const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  const pick = (arr) => arr[randInt(0, arr.length - 1)];
+  const shuffle = (arr) => {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = randInt(0, i);
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  const makeChoice = (text, isRight) => ({ text, isRight });
+
+  function renderTable(headers, rows) {
+    let html = '<div class="data-table-wrap"><table class="ncs-table"><thead><tr>';
+    headers.forEach(h => html += `<th>${h}</th>`);
+    html += '</tr></thead><tbody>';
+    rows.forEach(r => {
+      html += '<tr>';
+      r.forEach((cell, i) => html += `<td${i === 0 ? ' style="font-weight:800;"' : ''}>${cell}</td>`);
+      html += '</tr>';
+    });
+    html += '</tbody></table></div>';
+    return html;
+  }
+
+  // ==================== FULLY DYNAMIC 5-DOMAIN GENERATORS ====================
+
+  // --- [1] 의사소통 ---
+  function genCommPassage(forcedIdx) {
+    const customPool = state.customQuestions.filter(q => q.domain === '의사소통');
+    if (customPool.length && typeof forcedIdx !== 'number' && Math.random() < 0.25) {
+      return hydrateCustomQ(pick(customPool));
+    }
+    const item = (typeof forcedIdx === 'number') ? COMM_PASSAGES[forcedIdx % COMM_PASSAGES.length] : pick(COMM_PASSAGES);
+    const shuffled = shuffle(item.choices.map(c => makeChoice(c[0], c[1])));
+    return {
+      domain: '의사소통', cat: '의사소통·독해', isKiller: false,
+      stem: item.stem,
+      extraHtml: `<div class="passage-box">${item.passage}</div>`,
+      choices: shuffled.map(c => c.text),
+      ans: shuffled.findIndex(c => c.isRight),
+      tip: item.tip
+    };
+  }
+
+  function genCommDocRule(forcedIdx) {
+    const item = (typeof forcedIdx === 'number') ? COMM_DOC_RULES[forcedIdx % COMM_DOC_RULES.length] : pick(COMM_DOC_RULES);
+    const shuffled = shuffle(item.choices.map(c => makeChoice(c[0], c[1])));
+    return {
+      domain: '의사소통', cat: '의사소통·공문', isKiller: false,
+      stem: item.stem, extraHtml: '',
+      choices: shuffled.map(c => c.text),
+      ans: shuffled.findIndex(c => c.isRight),
+      tip: item.tip
+    };
+  }
+
+  // --- [2] 수리 (DYNAMIC NUMBERS & RATIOS) ---
+  function genDataIncTrap() {
+    const centers = shuffle(['A센터', 'B센터', 'C센터', 'D센터']);
+    const ratePct = pick([30, 35, 40, 45]);
+    const rateBase = pick([20, 24, 30]);
+    const rateInc = Math.round(rateBase * ratePct / 100);
+    const diffBase = pick([55, 60, 70, 80]);
+    const diffInc = rateInc + randInt(3, 6); // strictly larger absolute diff, lower % rate
+    const n1Base = randInt(25, 38), n1Inc = randInt(2, Math.max(3, rateInc - 2));
+    const n2Base = randInt(32, 46), n2Inc = randInt(3, Math.max(4, rateInc - 1));
+
+    const items = [
+      { name: centers[0], y25: n1Base, y26: n1Base + n1Inc },
+      { name: centers[1], y25: n2Base, y26: n2Base + n2Inc },
+      { name: centers[2], y25: rateBase, y26: rateBase + rateInc },
+      { name: centers[3], y25: diffBase, y26: diffBase + diffInc }
+    ].sort((a, b) => a.name.localeCompare(b.name));
+
+    const sum25 = items.reduce((s, x) => s + x.y25, 0);
+    const sum26 = items.reduce((s, x) => s + x.y26, 0);
+    const rows = items.map(x => [x.name, x.y25, x.y26]);
+    rows.push(['합계', sum25, sum26]);
+    const rw = centers[2], dw = centers[3];
+
+    const shuffled = shuffle([
+      makeChoice(`2025년 대비 2026년 전체 예산 증가액은 ${sum26 - sum25}억 원이다.`, false),
+      makeChoice(`2025년 대비 2026년 예산 증가율이 가장 높은 곳은 ${rw}이다.`, false),
+      makeChoice(`2026년 예산 규모가 가장 큰 곳은 ${dw}이다.`, false),
+      makeChoice(`2025년 대비 2026년 예산 증가폭이 가장 큰 곳은 ${rw}이다.`, true)
+    ]);
+    return {
+      domain: '수리', cat: '수리·자료해석', isKiller: false,
+      stem: '다음은 4개 문화시설의 연도별 예산 현황이다. 표에 대한 설명으로 <strong>옳지 않은</strong> 것은?',
+      extraHtml: renderTable(['구분', '2025년(억)', '2026년(억)'], rows),
+      choices: shuffled.map(c => c.text),
+      ans: shuffled.findIndex(c => c.isRight),
+      tip: `[증가폭 vs 증가율] 함정! ${rw}는 증가율(약 +${Math.round(rateInc/rateBase*100)}%)이 최대지만 증가폭(+${rateInc}억)은 ${dw}(+${diffInc}억)보다 작습니다.`
+    };
+  }
+
+  function genDataPerCapita() {
+    const names = shuffle(['가기관', '나기관', '다기관', '라기관']);
+    // Dynamically pick winner growth > visitor growth, others budget growth < visitor growth
+    const winBg = pick([25, 30, 35, 40]);
+    const winVg = winBg - pick([10, 15]);
+    const b0 = pick([20, 40, 60]), v0 = pick([20, 40]);
+    const others = [1, 2, 3].map(idx => {
+      const b = pick([20, 30, 40, 50]);
+      const v = pick([20, 25, 40]);
+      const bg = pick([5, 10, 15]);
+      const vg = bg + pick([10, 15, 20]);
+      return { name: names[idx], b1: b, b2: Math.round(b*(1+bg/100)), v1: v, v2: Math.round(v*(1+vg/100)) };
+    });
+    const raw = [
+      { name: names[0], b1: b0, b2: Math.round(b0*(1+winBg/100)), v1: v0, v2: Math.round(v0*(1+winVg/100)) },
+      ...others
+    ].sort((a, b) => a.name.localeCompare(b.name));
+
+    const winner = names[0];
+    const shuffled = shuffle(raw.map(r => makeChoice(r.name, r.name === winner)));
+    return {
+      domain: '수리', cat: '수리·자료해석', isKiller: false,
+      stem: '다음 표에서 2025년 대비 2026년 <strong>방문객 1명당 예산(=예산÷방문객)이 증가한 기관</strong>은?',
+      extraHtml: renderTable(['기관', '25년 예산(억)', '26년 예산(억)', '25년 방문객(만)', '26년 방문객(만)'], raw.map(r => [r.name, r.b1, r.b2, r.v1, r.v2])),
+      choices: shuffled.map(c => c.text),
+      ans: shuffled.findIndex(c => c.isRight),
+      tip: `나눗셈 금지! [예산 증가율 > 방문객 증가율]만 비교하세요. ${winner}만 예산(+${winBg}%) > 방문객(+${winVg}%)으로 증가했습니다.`
+    };
+  }
+
+  function genDataAchievement() {
+    const depts = shuffle(['기획팀', '총무팀', '홍보팀', '재무팀']);
+    // Dynamic distinct percentages!
+    const topPct = pick([88, 90, 92, 94]);
+    const pcts = [topPct, topPct - pick([4, 5]), topPct - pick([7, 9]), topPct - pick([11, 13])];
+    const goals = shuffle([200, 250, 300, 400, 500]).slice(0, 4);
+    const configs = depts.map((name, i) => ({
+      name, goal: goals[i], act: Math.round(goals[i] * pcts[i] / 100), pct: pcts[i]
+    })).sort((a, b) => a.name.localeCompare(b.name));
+
+    const winner = depts[0];
+    const shuffled = shuffle(configs.map(c => makeChoice(c.name, c.name === winner)));
+    return {
+      domain: '수리', cat: '수리·자료해석', isKiller: false,
+      stem: '다음 표에서 <strong>목표 달성률(달성÷목표)이 가장 높은 부서</strong>는?',
+      extraHtml: renderTable(['부서', '목표 건수', '달성 건수'], configs.map(c => [c.name, c.goal, c.act])),
+      choices: shuffled.map(c => c.text),
+      ans: shuffled.findIndex(c => c.isRight),
+      tip: `미달분(목표-달성)의 비중이 가장 작은 부서를 찾으면 빠릅니다! ${winner}가 약 ${topPct}%로 1위입니다.`
+    };
+  }
+
+  function genDataShareBase() {
+    // Share % + Total base -> actual amount change (NEW!)
+    const total25 = pick([400, 500, 600, 800]);
+    const total26 = total25 + pick([100, 200]);
+    const share25 = pick([20, 25, 30]);
+    const s26 = pick([share25, share25 + 5, share25 - 5].filter(x => Math.round(total26 * x / 100) !== Math.round(total25 * share25 / 100)));
+    const act25 = Math.round(total25 * share25 / 100);
+    const act26 = Math.round(total26 * s26 / 100);
+    const diff = act26 - act25;
+    const signStr = diff >= 0 ? `${diff}억 원 증가` : `${Math.abs(diff)}억 원 감소`;
+    const absD = Math.abs(diff);
+    const w2Val = (absD - 10 > 0 && absD - 10 !== absD) ? absD - 10 : absD + 25;
+    const wrong1 = diff > 0 ? `${absD + 15}억 원 증가` : `${absD + 15}억 원 감소`;
+    const wrong2 = diff > 0 ? `${w2Val}억 원 증가` : `${w2Val}억 원 감소`;
+    const wrong3 = diff > 0 ? `${absD}억 원 감소` : `${absD}억 원 증가`;
+
+    const tableHtml = renderTable(
+      ['구분', '2025년', '2026년'],
+      [['전체 총예산(억 원)', total25, total26], ['A사업 비중(%)', `${share25}%`, `${s26}%`]]
+    );
+    const shuffled = shuffle([
+      makeChoice(signStr, true), makeChoice(wrong1, false), makeChoice(wrong2, false), makeChoice(wrong3, false)
+    ]);
+    return {
+      domain: '수리', cat: '수리·비중역산', isKiller: false,
+      stem: '다음 표에서 2025년 대비 2026년 <strong>A사업 실제 예산의 증감액</strong>은?',
+      extraHtml: tableHtml,
+      choices: shuffled.map(c => c.text),
+      ans: shuffled.findIndex(c => c.isRight),
+      tip: `비중(%)만 보지 말고 모수(총예산)를 곱하세요! 25년=${act25}억, 26년=${act26}억 → ${signStr}.`
+    };
+  }
+
+  function genDataCumulative() {
+    // Cumulative table -> find year with largest single-year performance (NEW!)
+    const years = ['2023년', '2024년', '2025년', '2026년'];
+    const winIdx = randInt(1, 3); // 2024, 2025, or 2026
+    const deltas = [randInt(18, 28), randInt(15, 25), randInt(15, 25), randInt(15, 25)];
+    deltas[winIdx] = Math.max(...deltas) + randInt(6, 12);
+    const cum = [];
+    let run = 0;
+    deltas.forEach(d => { run += d; cum.push(run); });
+
+    const tableHtml = renderTable(['연도', ...years], [['누적 지원 건수(건)', ...cum]]) +
+      '<div class="footnote">※ 표의 수치는 2023년부터 해당 연도까지의 누적 합계임.</div>';
+    const shuffled = shuffle(years.map((y, i) => makeChoice(y, i === winIdx)));
+    return {
+      domain: '수리', cat: '수리·누적표', isKiller: false,
+      stem: '다음은 신규 사업의 연도별 누적 실적표이다. <strong>당해 연도 실적(전년 대비 증가폭)이 가장 컸던 해</strong>는?',
+      extraHtml: tableHtml,
+      choices: shuffled.map(c => c.text),
+      ans: shuffled.findIndex(c => c.isRight),
+      tip: `누적표는 반드시 직전 연도를 빼야 합니다! 각 해 실적: ${years.map((y,i)=>`${y}(${deltas[i]})`).join(', ')} → ${years[winIdx]} 최대!`
+    };
+  }
+
+  function genMathWeightedAvg() {
+    const scoreA = pick([66, 68, 70, 72, 74]);
+    const step = pick([3, 4, 5]);
+    const ratioA = pick([1, 2, 3]);
+    const ratioB = ratioA === 2 ? 1 : (ratioA === 1 ? 2 : 1);
+    // distA : distB = ratioB : ratioA
+    const avg = scoreA + step * ratioB;
+    const scoreB = avg + step * ratioA;
+    const unit = randInt(5, 12);
+    const cntA = unit * ratioA, cntB = unit * ratioB;
+    const total = cntA + cntB;
+    const askA = pick([true, false]);
+    const ansVal = askA ? cntA : cntB;
+    const otherVal = askA ? cntB : cntA;
+    const extraW = [ansVal + unit, Math.max(2, ansVal - unit), ansVal + 4, Math.max(3, ansVal - 4)].filter(v => v !== ansVal && v !== otherVal);
+    const shuffled = shuffle([
+      makeChoice(`${ansVal}명`, true),
+      makeChoice(`${otherVal}명`, false),
+      makeChoice(`${extraW[0]}명`, false),
+      makeChoice(`${extraW[1]}명`, false)
+    ]);
+    return {
+      domain: '수리', cat: '수리·가중평균', isKiller: false,
+      stem: `총 <strong>${total}명</strong>이 응시한 평가에서 A부서 평균은 <strong>${scoreA}점</strong>, B부서 평균은 <strong>${scoreB}점</strong>, 전체 평균은 <strong>${avg}점</strong>이었다. <strong>${askA ? 'A부서' : 'B부서'} 인원</strong>은?`,
+      extraHtml: '',
+      choices: shuffled.map(c => c.text),
+      ans: shuffled.findIndex(c => c.isRight),
+      tip: `시소 공식! 평균(${avg})까지 거리비가 A(${avg-scoreA}):B(${scoreB-avg}) = ${ratioB}:${ratioA} → 인원비는 반대로 ${ratioA}:${ratioB} (A=${cntA}명, B=${cntB}명).`
+    };
+  }
+
+  function genMathSaltwater() {
+    // Seesaw concentration problem (NEW!)
+    const c1 = pick([4, 5, 6]);
+    const step = pick([2, 3]);
+    const w1 = pick([100, 200, 300]);
+    const mult = pick([2, 3]); // w2 = w1 * mult -> ratio 1 : mult -> dist mult : 1
+    const w2 = w1 * mult;
+    const mix = c1 + step * mult;
+    const c2 = mix + step;
+    const wrongs = shuffle([mix - 1, mix + 1, mix + 2, Math.round((c1+c2)/2)].filter(v => v !== mix && v > c1 && v < c2));
+    while (wrongs.length < 3) wrongs.push(mix + wrongs.length + 2);
+    const shuffled = shuffle([makeChoice(`${mix}%`, true), ...wrongs.slice(0, 3).map(v => makeChoice(`${v}%`, false))]);
+    return {
+      domain: '수리', cat: '수리·농도', isKiller: false,
+      stem: `<strong>${c1}% 소금물 ${w1}g</strong>과 <strong>${c2}% 소금물 ${w2}g</strong>을 모두 섞었을 때, 혼합 소금물의 농도는?`,
+      extraHtml: '',
+      choices: shuffled.map(c => c.text),
+      ans: shuffled.findIndex(c => c.isRight),
+      tip: `시소 공식 12초 컷! 양의 비가 1:${mult}이므로 농도 거리비는 반대로 ${mult}:1. ${c1}%에서 ${c2}% 사이를 ${mult}:1 내분하면 ${mix}%입니다.`
+    };
+  }
+
+  function genMathSpeedDist() {
+    // Harmonic mean round-trip OR basic catch-up (NEW!)
+    const pairs = [
+      { v1: 60, v2: 40, ans: 48 },
+      { v1: 60, v2: 30, ans: 40 },
+      { v1: 30, v2: 20, ans: 24 },
+      { v1: 90, v2: 60, ans: 72 },
+      { v1: 12, v2: 6, ans: 8 }
+    ];
+    const p = pick(pairs);
+    const arith = Math.round((p.v1 + p.v2) / 2);
+    const shuffled = shuffle([
+      makeChoice(`시속 ${p.ans}km`, true),
+      makeChoice(`시속 ${arith}km`, false),
+      makeChoice(`시속 ${p.ans - 2}km`, false),
+      makeChoice(`시속 ${p.ans + 4}km`, false)
+    ]);
+    return {
+      domain: '수리', cat: '수리·거속시', isKiller: false,
+      stem: `출장 차량이 같은 구간을 갈 때는 <strong>시속 ${p.v1}km</strong>로, 돌아올 때는 <strong>시속 ${p.v2}km</strong>로 달렸다. 왕복 전체 구간의 <strong>평균 속력</strong>은?`,
+      extraHtml: '',
+      choices: shuffled.map(c => c.text),
+      ans: shuffled.findIndex(c => c.isRight),
+      tip: `산술평균(${arith}km)은 대표 함정! 왕복 평균속력 = (2×${p.v1}×${p.v2}) ÷ (${p.v1}+${p.v2}) = 시속 ${p.ans}km.`
+    };
+  }
+
+  function genMathMargin() {
+    // Cost + markup% - discount% = final profit/price (NEW!)
+    const cost = pick([10000, 20000, 30000, 40000]);
+    const markup = pick([25, 30, 40, 50]);
+    const disc = pick([10, 20]);
+    const finalP = Math.round(cost * (1 + markup / 100) * (1 - disc / 100));
+    const profit = finalP - cost;
+    const trapProfit = Math.round(cost * (markup - disc) / 100);
+    const opts = [profit, trapProfit, profit + 1000, profit - 1000].filter((v, i, a) => a.indexOf(v) === i);
+    while (opts.length < 4) opts.push(profit + opts.length * 500);
+    const shuffled = shuffle(opts.slice(0, 4).map((v, i) => makeChoice(`${v.toLocaleString()}원`, i === 0)));
+    return {
+      domain: '수리', cat: '수리·원가이익', isKiller: false,
+      stem: `원가 <strong>${cost.toLocaleString()}원</strong>인 기념품에 <strong>${markup}%의 이익</strong>을 붙여 정가를 매긴 뒤, 정가에서 <strong>${disc}% 할인</strong>해 판매했다. 개당 <strong>순이익</strong>은?`,
+      extraHtml: '',
+      choices: shuffled.map(c => c.text),
+      ans: shuffled.findIndex(c => c.isRight),
+      tip: `${markup}%-${disc}% 계산(${trapProfit.toLocaleString()}원)은 함정! 판매가 = ${cost.toLocaleString()} × ${1+markup/100} × ${1-disc/100} = ${finalP.toLocaleString()}원 → 순이익 ${profit.toLocaleString()}원.`
+    };
+  }
+
+  // --- [3] 문제해결 (DYNAMIC) ---
+  function genLogicChain() {
+    const sets = [
+      {
+        conds: ['(가) A팀이 홍보를 맡으면, B팀은 예산을 담당한다.', '(나) B팀이 예산을 담당하면, C팀은 대관을 맡지 않는다.', '(다) D팀이 안전을 맡지 않으면, C팀이 대관을 맡는다.', '(라) E팀이 진행을 맡지 않으면, A팀은 홍보를 맡는다.'],
+        ok: 'D팀이 안전을 맡지 않으면, E팀은 진행을 맡는다.',
+        w: ['C팀이 대관을 맡으면, A팀이 홍보를 맡는다.', 'B팀이 예산을 담당하면, E팀은 진행을 맡지 않는다.', 'D팀이 안전을 맡으면, B팀은 예산을 담당한다.'],
+        chain: '~E → A → B → ~C → D (대우: ~D → C → ~B → ~A → E)'
+      },
+      {
+        conds: ['(가) 김 주임이 출장을 가면, 이 대리는 회의를 주재한다.', '(나) 이 대리가 회의를 주재하면, 박 과장은 결재하지 않는다.', '(다) 최 팀장이 휴가를 가지 않으면, 박 과장이 결재한다.', '(라) 정 부장이 승인하지 않으면, 김 주임이 출장을 간다.'],
+        ok: '최 팀장이 휴가를 가지 않으면, 정 부장이 승인한다.',
+        w: ['박 과장이 결재하면, 김 주임이 출장을 간다.', '최 팀장이 휴가를 가면, 이 대리는 회의를 주재한다.', '이 대리가 회의를 주재하면, 정 부장이 승인하지 않는다.'],
+        chain: '~정 → 김 → 이 → ~박 → 최 (대우: ~최 → 박 → ~이 → ~김 → 정)'
+      },
+      {
+        conds: ['(가) 감사가 시작되면, 계약팀은 자료를 제출한다.', '(나) 계약팀이 자료를 제출하면, 총무팀은 야근하지 않는다.', '(다) 기획팀이 보고서를 수정하지 않으면, 총무팀이 야근한다.', '(라) 안전팀이 점검을 마치지 않으면, 감사가 시작된다.'],
+        ok: '기획팀이 보고서를 수정하지 않으면, 안전팀은 점검을 마친다.',
+        w: ['총무팀이 야근하면, 감사가 시작된다.', '기획팀이 보고서를 수정하면, 계약팀은 자료를 제출한다.', '계약팀이 자료를 제출하면, 안전팀은 점검을 마치지 않는다.'],
+        chain: '~안전 → 감사 → 계약 → ~총무 → 기획'
+      },
+      {
+        conds: ['(가) 우천 시에는 야외 행사를 취소한다.', '(나) 야외 행사가 취소되면 실내 공연장을 대관한다.', '(다) 예산이 부족하면 실내 공연장을 대관하지 않는다.', '(라) 홍보물이 인쇄되지 않으면 비가 온다(우천).'],
+        ok: '예산이 부족하면 홍보물이 인쇄된다.',
+        w: ['실내 공연장을 대관하면 비가 온다.', '예산이 충분하면 야외 행사를 취소한다.', '비가 오지 않으면 예산이 부족하다.'],
+        chain: '~홍보 → 우천 → 취소 → 실내대관 → ~예산부족 (대우: 예산부족 → 홍보)'
+      }
+    ];
+    const s = pick(sets);
+    const shuffled = shuffle([makeChoice(s.ok, true), ...s.w.map(x => makeChoice(x, false))]);
+    return {
+      domain: '문제해결', cat: '문제해결·명제', isKiller: false,
+      stem: '다음 조건이 모두 참일 때, <strong>반드시 참인 것</strong>은?',
+      extraHtml: `<div class="footnote">${s.conds.join('<br>')}</div>`,
+      choices: shuffled.map(c => c.text),
+      ans: shuffled.findIndex(c => c.isRight),
+      tip: `화살표 한 줄 연결: ${s.chain}. 역방향 선지를 소거하면 30초 컷!`
+    };
+  }
+
+  function genLogicRule() {
+    const nights = pick([1, 2]);
+    const days = nights + 1;
+    const isMetro = pick([true, false]);
+    const region = isMetro ? '수도권(서울·인천·경기)' : '비수도권(충북·강원 등)';
+    const lodgeCap = isMetro ? 90000 : 70000;
+    const actualLodge = lodgeCap + pick([10000, 15000, 20000]);
+    const daily = 25000, food = 25000;
+    const train = pick([32000, 44000, 56000, 68000]);
+    const total = (daily * days) + (food * days) + (lodgeCap * nights) + train;
+    const trapTotal = (daily * days) + (food * days) + (actualLodge * nights) + train;
+    const tableHtml = renderTable(
+      ['항목', '지급 기준'],
+      [['일비 / 식비', '각 1일 25,000원 (출장 일수 기준)'], ['숙박비(실비 상한)', '수도권 1박 90,000원 / 비수도권 1박 70,000원'], ['운임(철도)', '실비 전액 지급']]
+    );
+    const shuffled = shuffle([
+      makeChoice(`${total.toLocaleString()}원`, true),
+      makeChoice(`${trapTotal.toLocaleString()}원`, false),
+      makeChoice(`${(total - 25000).toLocaleString()}원`, false),
+      makeChoice(`${(total + 25000).toLocaleString()}원`, false)
+    ]);
+    return {
+      domain: '문제해결', cat: '문제해결·규정정산', isKiller: false,
+      stem: `아래 여비 규정에 따라 직원이 <strong>${region}으로 ${nights}박 ${days}일</strong> 출장을 다녀왔다. 철도 왕복 운임 <strong>${train.toLocaleString()}원</strong>, 실제 숙박 영수증은 <strong>1박당 ${actualLodge.toLocaleString()}원</strong>이었다. 정산 총액은?`,
+      extraHtml: tableHtml,
+      choices: shuffled.map(c => c.text),
+      ans: shuffled.findIndex(c => c.isRight),
+      tip: `숙박비 상한(${lodgeCap.toLocaleString()}원) 초과분 미지급! (5만×${days}일)+(${lodgeCap.toLocaleString()}×${nights}박)+${train.toLocaleString()}=${total.toLocaleString()}원.`
+    };
+  }
+
+  function genLogicWeight() {
+    // Truly dynamic weights & scores!
+    const names = shuffle(['A업체', 'B업체', 'C업체', 'D업체']);
+    const wSets = [[50, 30, 20], [40, 40, 20], [50, 25, 25]];
+    const [w1, w2, w3] = pick(wSets);
+    let rowsObj, winner, runner;
+    for (let tries = 0; tries < 60; tries++) {
+      rowsObj = names.map(n => {
+        const s1 = randInt(70, 94), s2 = randInt(68, 92), s3 = randInt(66, 94);
+        const tot = (s1 * w1 + s2 * w2 + s3 * w3) / 100;
+        return { n, s1, s2, s3, tot };
+      });
+      const sorted = [...rowsObj].sort((a, b) => b.tot - a.tot);
+      winner = sorted[0]; runner = sorted[1];
+      if (sorted[0].tot - sorted[1].tot >= 1.2 && sorted[0].tot - sorted[1].tot <= 4.5) break;
+    }
+    rowsObj.sort((a, b) => a.n.localeCompare(b.n));
+    const tableHtml = renderTable(['후보', `기술(${w1}%)`, `비용(${w2}%)`, `실적(${w3}%)`], rowsObj.map(r => [r.n, r.s1, r.s2, r.s3]));
+    const shuffled = shuffle(rowsObj.map(r => makeChoice(r.n, r.n === winner.n)));
+    return {
+      domain: '문제해결', cat: '문제해결·가중평가', isKiller: false,
+      stem: '다음 가중치 평가 기준을 적용해 종합 점수가 가장 높은 업체를 선정할 때, <strong>최종 선정 업체</strong>는?',
+      extraHtml: tableHtml,
+      choices: shuffled.map(c => c.text),
+      ans: shuffled.findIndex(c => c.isRight),
+      tip: `꼴찌 2곳 소거 후 상위 2곳(${winner.n} ${winner.tot.toFixed(1)}점 vs ${runner.n} ${runner.tot.toFixed(1)}점)의 항목별 차이값에 가중치만 곱해 비교하세요!`
+    };
+  }
+
+  function genLogicTruthLiar() {
+    const people = shuffle(['갑', '을', '병', '정']);
+    const [p0, p1, p2, p3] = people;
+    const statements = shuffle([
+      { who: p0, text: '나는 서류를 누락하지 않았어.' },
+      { who: p1, text: `${p0}이(가) 서류를 누락했어.` },
+      { who: p2, text: `${p3}은(는) 누락하지 않았어.` },
+      { who: p3, text: `${p1}의 말은 사실이야.` }
+    ]);
+    const box = `<div class="footnote">${statements.map(s => `• <strong>${s.who}</strong>: "${s.text}"`).join('<br>')}</div>`;
+    const shuffled = shuffle(people.map(p => makeChoice(p, p === p0)));
+    return {
+      domain: '문제해결', cat: '문제해결·참거짓', isKiller: false,
+      stem: '4명 중 단 1명이 서류를 누락했고, 아래 진술 중 <strong>정확히 1명만 거짓말</strong>을 하고 있다. <strong>서류를 누락한 사람</strong>은?',
+      extraHtml: box,
+      choices: shuffled.map(c => c.text),
+      ans: shuffled.findIndex(c => c.isRight),
+      tip: `모순 쌍(${p0} vs ${p1})을 묶으면 나머지(${p2}, ${p3})는 무조건 참! ${p3}가 참 → ${p1}도 참 → 거짓말쟁이이자 누락자는 ${p0}!`
+    };
+  }
+
+  function genLogicOrder() {
+    // 5-person unique ordering puzzle (NEW!)
+    const p = shuffle(['김', '이', '박', '최', '정']);
+    // Unique order: 1st=p[0], 2nd=p[1], 3rd=p[2], 4th=p[3], 5th=p[4]
+    // Clues:
+    // (1) p[2] is exactly 3rd (middle).
+    // (2) p[0] is immediately before p[1].
+    // (3) p[4] is after p[3], and p[3] is NOT 1st or 2nd.
+    // Deduce: since p[2]=3rd, pairs (1,2) and (4,5) remain. p[3] not 1,2 -> p[3]=4th, p[4]=5th -> p[0]=1st, p[1]=2nd! Unique!
+    const conds = [
+      `(1) ${p[2]} 대리는 정확히 3번째로 발표한다.`,
+      `(2) ${p[0]} 대리는 ${p[1]} 대리 바로 직전에 발표한다.`,
+      `(3) ${p[3]} 대리는 ${p[4]} 대리보다 먼저 발표하며, 1번째나 2번째 순서는 아니다.`
+    ];
+    const ask = pick([
+      { label: '1번째', ans: p[0] },
+      { label: '2번째', ans: p[1] },
+      { label: '4번째', ans: p[3] },
+      { label: '5번째', ans: p[4] }
+    ]);
+    const opts = shuffle([p[0], p[1], p[3], p[4]]).map(x => makeChoice(`${x} 대리`, x === ask.ans));
+    return {
+      domain: '문제해결', cat: '문제해결·순서배치', isKiller: false,
+      stem: `5명의 대리가 1~5번째 순서로 업무 보고를 진행한다. 아래 조건을 모두 만족할 때 <strong>${ask.label}로 발표하는 사람</strong>은?`,
+      extraHtml: `<div class="footnote">${conds.join('<br>')}</div>`,
+      choices: opts.map(c => c.text),
+      ans: opts.findIndex(c => c.isRight),
+      tip: `확정 조건(3번째=${p[2]}) 먼저 박기 → (3)에 의해 4·5번째는 ${p[3]}→${p[4]} → 남은 1·2번째는 ${p[0]}→${p[1]}! (전체: ${p.join('→')})`
+    };
+  }
+
+  // --- [4] 자원관리 (DYNAMIC) ---
+  function genResPert() {
+    const a = randInt(2, 4), b = randInt(4, 7), c = randInt(3, 5), d = randInt(4, 8), e = randInt(2, 3);
+    const p1 = a + b + e, p2 = a + c + d + e;
+    const ans = Math.max(p1, p2);
+    const wrongShort = (p1 === p2) ? ans - 2 : Math.min(p1, p2);
+    const totalSum = a + b + c + d + e;
+    const altWrong = (ans - 1 === wrongShort) ? ans + 2 : ans - 1;
+    const tableHtml = renderTable(
+      ['작업', '선행 작업', '소요일'],
+      [['A (기획)', '없음', `${a}일`], ['B (디자인)', 'A', `${b}일`], ['C (계약)', 'A', `${c}일`], ['D (시공)', 'C', `${d}일`], ['E (검수)', 'B, D', `${e}일`]]
+    );
+    const shuffled = shuffle([makeChoice(`${ans}일`, true), makeChoice(`${wrongShort}일`, false), makeChoice(`${totalSum}일`, false), makeChoice(`${altWrong}일`, false)]);
+    return {
+      domain: '자원관리', cat: '자원관리·공정표', isKiller: false,
+      stem: '다음 사업 공정표에 따라 모든 작업을 완료하는 데 걸리는 <strong>최소 소요일</strong>은?',
+      extraHtml: tableHtml,
+      choices: shuffled.map(c => c.text),
+      ans: shuffled.findIndex(c => c.isRight),
+      tip: `병렬 공정 최단 완료 = 최장 경로(주공정)! 경로1(A-B-E)=${p1}일, 경로2(A-C-D-E)=${p2}일 → ${ans}일.`
+    };
+  }
+
+  function genResBudgetROI() {
+    // Dynamically generated project costs & scores with verified unique best subset <= budget!
+    const names = ['A사업', 'B사업', 'C사업', 'D사업', 'E사업'];
+    const budget = pick([100, 120]);
+    let projs, combos, best, distractors;
+    for (let t = 0; t < 50; t++) {
+      const costs = shuffle(budget === 100 ? [30, 30, 40, 50, 60] : [30, 40, 50, 60, 70]);
+      projs = names.map((n, i) => ({ n, cost: costs[i], eff: Math.round(costs[i] * (randInt(10, 16) / 10)) }));
+      // Enumerate all subsets of size 2..3 within budget
+      combos = [];
+      for (let mask = 1; mask < 32; mask++) {
+        let c = 0, e = 0, picked = [];
+        for (let i = 0; i < 5; i++) if (mask & (1 << i)) { c += projs[i].cost; e += projs[i].eff; picked.push(projs[i].n); }
+        if (c <= budget && picked.length >= 2) combos.push({ label: picked.join(', '), c, e });
+      }
+      combos.sort((a, b) => b.e - a.e);
+      best = combos[0];
+      distractors = combos.slice(1).filter((x, idx, arr) => arr.findIndex(y => y.label === x.label) === idx).slice(0, 3);
+      if (combos.length >= 4 && combos[0].e > combos[1].e + 2 && distractors.length === 3) break;
+    }
+    const tableHtml = renderTable(['사업명', '예산(백만)', '만족도(점)'], projs.map(p => [p.n, p.cost, p.eff]));
+    const shuffled = shuffle([makeChoice(best.label, true), ...distractors.map(d => makeChoice(d.label, false))]);
+    return {
+      domain: '자원관리', cat: '자원관리·예산배분', isKiller: false,
+      stem: `총 예산 <strong>${budget}백만 원</strong> 한도 내에서 만족도 합계가 <strong>최대가 되도록</strong> 사업을 선정할 때 올바른 조합은?`,
+      extraHtml: tableHtml,
+      choices: shuffled.map(c => c.text),
+      ans: shuffled.findIndex(c => c.isRight),
+      tip: `가성비(만족도÷예산) 높은 순 + 예산 채우기! [${best.label}]이 예산 ${best.c}백만으로 최고점(${best.e}점)입니다.`
+    };
+  }
+
+  function genResPurchaseCost() {
+    // Truly dynamic vendor totals with guaranteed unique minimum!
+    const qty = pick([100, 200]);
+    const vendors = ['가업체', '나업체', '다업체', '라업체'];
+    let data, sorted;
+    for (let t = 0; t < 40; t++) {
+      data = vendors.map(n => {
+        const unit = pick([900, 950, 1000, 1050, 1100, 1150]);
+        const disc = pick([0, 5, 10, 15]);
+        const ship = pick([0, 2000, 3000, 5000]);
+        const keep = pick([0, 1000, 2000, 4000]);
+        const tot = Math.round(unit * qty * (1 - disc / 100)) + ship + keep;
+        return { n, unit, disc, ship, keep, tot };
+      });
+      sorted = [...data].sort((a, b) => a.tot - b.tot);
+      if (sorted[1].tot - sorted[0].tot >= 1000) break;
+    }
+    const win = sorted[0];
+    const tableHtml = renderTable(
+      ['업체', '단가', '할인', '배송비', '부대비'],
+      data.map(d => [d.n, `${d.unit.toLocaleString()}원`, `${d.disc}%`, `${d.ship.toLocaleString()}원`, `${d.keep.toLocaleString()}원`])
+    );
+    const shuffled = shuffle(data.map(d => makeChoice(d.n, d.n === win.n)));
+    return {
+      domain: '자원관리', cat: '자원관리·구매최적화', isKiller: false,
+      stem: `행사 물품 <strong>${qty}개</strong>를 일괄 구매하려 한다. 할인·배송비·부대비를 모두 포함한 <strong>총비용이 가장 적은 업체</strong>는?`,
+      extraHtml: tableHtml,
+      choices: shuffled.map(c => c.text),
+      ans: shuffled.findIndex(c => c.isRight),
+      tip: `[구매액×(1-할인)+배송+부대비] 합산! ${win.n}가 총 ${win.tot.toLocaleString()}원으로 최저가입니다 (2위 ${sorted[1].n} ${sorted[1].tot.toLocaleString()}원).`
+    };
+  }
+
+  function genResSchedule() {
+    const teams = shuffle(['안전팀', '재무팀', '홍보팀', '기획팀']);
+    const [t0, t1, t2, t3] = teams;
+    const askDay = pick([{ day: '월요일', ans: t0 }, { day: '수요일', ans: t2 }, { day: '목요일', ans: t3 }]);
+    const conds = [
+      `(1) ${t1}은 화요일에만 회의실 이용이 가능하다.`,
+      `(2) ${t3}은 화요일 또는 목요일에만 회의실 이용이 가능하다.`,
+      `(3) ${t0}은 반드시 ${t2}보다 앞선 요일에 회의를 진행해야 한다.`
+    ];
+    const shuffled = shuffle(teams.map(t => makeChoice(t, t === askDay.ans)));
+    return {
+      domain: '자원관리', cat: '자원관리·일정배정', isKiller: false,
+      stem: `4개 팀이 월·화·수·목요일에 하루 한 팀씩 대회의실을 배정받는다. 조건을 모두 만족할 때 <strong>${askDay.day} 배정 팀</strong>은?`,
+      extraHtml: `<div class="footnote">${conds.join('<br>')}</div>`,
+      choices: shuffled.map(c => c.text),
+      ans: shuffled.findIndex(c => c.isRight),
+      tip: `가장 좁은 조건부터 확정! 화=${t1} → 목=${t3} → 남은 월·수 순서대로 월=${t0}, 수=${t2}.`
+    };
+  }
+
+  // --- [5] 대인관계 ---
+  function genInterpersonal(forcedIdx) {
+    const customPool = state.customQuestions.filter(q => q.domain === '대인관계');
+    if (customPool.length && typeof forcedIdx !== 'number' && Math.random() < 0.25) {
+      return hydrateCustomQ(pick(customPool));
+    }
+    const item = (typeof forcedIdx === 'number') ? INTERPERSONAL_BANK[forcedIdx % INTERPERSONAL_BANK.length] : pick(INTERPERSONAL_BANK);
+    const shuffled = shuffle(item.choices.map(c => makeChoice(c[0], c[1])));
+    return {
+      domain: '대인관계', cat: '대인관계·모듈', isKiller: false,
+      stem: item.stem, extraHtml: '',
+      choices: shuffled.map(c => c.text),
+      ans: shuffled.findIndex(c => c.isRight),
+      tip: item.tip
+    };
+  }
+
+  // --- [KILLERS — DYNAMIC] ---
+  function genKillerLogic() {
+    const people = shuffle(['A', 'B', 'C', 'D']);
+    const [pA, pB, pC, pD] = people;
+    const conds = [
+      `(1) ${pA}와 기획팀은 서로 인접한 층에 있으며, ${pA}는 홍보팀이 아니다.`,
+      `(2) 총무팀은 ${pB}보다 위층에 있고, 재무팀은 ${pC}보다 위층에 있다.`,
+      `(3) 1층과 4층 중 한 곳에는 ${pD}가, 다른 한 곳에는 홍보팀이 배치된다.`,
+      `(4) ${pB}는 2층이 아니며, 기획팀은 3층이 아니다.`,
+      `(5) ${pC}는 총무팀이 아니고, ${pD}는 재무팀이 아니다.`
+    ];
+    const shuffled = shuffle([
+      makeChoice(`${pA} - 재무팀`, true), makeChoice(`${pA} - 총무팀`, false),
+      makeChoice(`${pC} - 기획팀`, false), makeChoice(`${pD} - 총무팀`, false)
+    ]);
+    return {
+      domain: '문제해결', cat: '문제해결 [킬러]', isKiller: true,
+      stem: `${people.join(', ')} 4명이 1~4층에 각 1명씩 배치되며 담당 부서(총무·기획·홍보·재무)도 모두 다르다. 조건을 모두 만족할 때 <strong>3층 배치</strong>는?`,
+      extraHtml: `<div class="footnote">${conds.join('<br>')}</div>`,
+      choices: shuffled.map(c => c.text),
+      ans: shuffled.findIndex(c => c.isRight),
+      tip: `★ [10초 손절 권장 킬러] 변수 3개 + 조건 5개 분기형! (정답: 1F ${pB}-홍보, 2F ${pC}-기획, 3F ${pA}-재무, 4F ${pD}-총무)`
+    };
+  }
+
+  function genKillerData() {
+    const rev26 = pick([1792, 1840, 1916]);
+    const opm26 = pick([14.1, 14.6]);
+    const fx26 = 1.14, sharePub = 36.8, staffPub = 42;
+    const perCapita = (((rev26 * (opm26/100) * (sharePub/100)) / fx26) / staffPub).toFixed(2);
+    const t1 = renderTable(['연도', '총매출(백만)', '영업이익률(%)', '환율지수'],
+      [['2024년', '1,480', '12.4%', '1.00'], ['2025년', '1,635', '13.8%', '1.08'], ['2026년', rev26.toLocaleString(), `${opm26}%`, `${fx26}`]]);
+    const t2 = renderTable(['사업부', '2025 비중', '2026 비중', '인원(명)'],
+      [['공공', '34.2%', `${sharePub}%`, `${staffPub}`], ['민간', '41.5%', '38.7%', '58'], ['해외', '24.3%', '24.5%', '29']]);
+    const note = '<div class="footnote">※ 환산 영업이익 = (총매출 × 영업이익률 × 사업부 비중) ÷ 환율지수<br>※ 1인당 환산 이익은 소수점 둘째 자리 반올림.</div>';
+    const shuffled = shuffle([
+      makeChoice(`2026년 공공사업부의 1인당 환산 영업이익은 약 ${perCapita}백만 원이다.`, true),
+      makeChoice('2025년 대비 2026년 전체 환산 영업이익 증가율은 9.8%이다.', false),
+      makeChoice('2026년 민간사업부의 환산 영업이익은 해외사업부의 1.92배이다.', false),
+      makeChoice('2024년 대비 2026년 명목 영업이익 증가폭은 84.2백만 원이다.', false)
+    ]);
+    return {
+      domain: '수리', cat: '수리·자료 [킬러]', isKiller: true,
+      stem: '다음 두 표와 각주의 산식을 바탕으로 추론한 내용 중 <strong>옳은</strong> 것은?',
+      extraHtml: t1 + t2 + note,
+      choices: shuffled.map(c => c.text),
+      ans: shuffled.findIndex(c => c.isRight),
+      tip: '★ [10초 손절 권장 킬러] 표 2개 교차 + 각주 나눗셈 공식 + 소수점 4선지! 5초 스캔 후 별표 패스하세요.'
+    };
+  }
+
+  function hydrateCustomQ(cq) {
+    const idxOrder = shuffle([0, 1, 2, 3]);
+    return {
+      domain: DOMAINS.includes(cq.domain) ? cq.domain : '문제해결',
+      cat: cq.cat || `${cq.domain || '사용자'}·팩`,
+      isKiller: !!cq.isKiller,
+      stem: cq.stem,
+      extraHtml: cq.extraHtml || '',
+      choices: idxOrder.map(i => cq.choices[i]),
+      ans: idxOrder.indexOf(cq.ans),
+      tip: cq.tip || '사용자 주입 문항 팩 문제입니다.'
+    };
+  }
+
+  function buildExamSet(mode) {
+    if (mode === 'custompack') {
+      if (!state.customQuestions.length) return [];
+      return shuffle(state.customQuestions).slice(0, 15).map((q, idx) => ({
+        ...hydrateCustomQ(q), num: idx + 1, userAns: null, skipped: false, struck: [false,false,false,false], timeSec: 0
+      }));
+    }
+    const cpIdx = shuffle(COMM_PASSAGES.map((_, i) => i));
+    const cdIdx = shuffle(COMM_DOC_RULES.map((_, i) => i));
+    const ipIdx = shuffle(INTERPERSONAL_BANK.map((_, i) => i));
+    const mathGens = shuffle([genDataIncTrap, genDataPerCapita, genDataAchievement, genDataShareBase, genDataCumulative, genMathWeightedAvg, genMathSaltwater, genMathSpeedDist, genMathMargin]);
+    const logicGens = shuffle([genLogicChain, genLogicRule, genLogicWeight, genLogicTruthLiar, genLogicOrder]);
+    const resGens = shuffle([genResPert, genResBudgetROI, genResPurchaseCost, genResSchedule]);
+
+    let list = [];
+    if (mode === 'all5') {
+      list = [
+        genCommPassage(cpIdx[0]), genCommPassage(cpIdx[1]), genCommDocRule(cdIdx[0]),
+        mathGens[0](), mathGens[1](), genKillerData(),
+        logicGens[0](), logicGens[1](), genKillerLogic(),
+        resGens[0](), resGens[1](), resGens[2](),
+        genInterpersonal(ipIdx[0]), genInterpersonal(ipIdx[1]), genInterpersonal(ipIdx[2])
+      ];
+    } else if (mode === 'mathlogic') {
+      list = [
+        mathGens[0](), mathGens[1](), mathGens[2](), mathGens[3](), mathGens[4](), mathGens[5](), mathGens[6](), mathGens[7](), genKillerData(),
+        logicGens[0](), logicGens[1](), logicGens[2](), logicGens[3](), logicGens[4](), genKillerLogic()
+      ];
+    } else {
+      list = [
+        genCommPassage(cpIdx[0]), genCommPassage(cpIdx[1]), genCommPassage(cpIdx[2]), genCommDocRule(cdIdx[0]), genCommDocRule(cdIdx[1]),
+        resGens[0](), resGens[1](), resGens[2](), resGens[3](), genLogicRule(),
+        genInterpersonal(ipIdx[0]), genInterpersonal(ipIdx[1]), genInterpersonal(ipIdx[2]), genInterpersonal(ipIdx[3]), genInterpersonal(ipIdx[4])
+      ];
+    }
+    return shuffle(list).map((q, idx) => ({
+      ...q, num: idx + 1, userAns: null, skipped: false, struck: [false,false,false,false], timeSec: 0
+    }));
+  }
+
+  // ==================== MODAL HELPERS ====================
+  const modalBackdrop = document.getElementById('modalBackdrop');
+  const modalSheet = document.getElementById('modalSheet');
+  function openModal(html) {
+    modalSheet.innerHTML = html;
+    modalBackdrop.classList.remove('hidden');
+  }
+  function closeModal() {
+    modalBackdrop.classList.add('hidden');
+    modalSheet.innerHTML = '';
+  }
+  modalBackdrop.addEventListener('click', e => { if (e.target === modalBackdrop) closeModal(); });
+
+  // ==================== HEADER, THEME, SOUND, BACKUP ALERT ====================
+  function allTips() { return [...state.customTips, ...BASE_TIPS]; }
+  function allCards() { return [...state.customCards, ...BASE_FLASHCARDS]; }
+  function getDueCards() {
+    const t = todayStr();
+    return allCards().filter(c => {
+      const s = state.srsMap[c.id];
+      return !s || !s.nextDue || s.nextDue <= t;
+    });
+  }
+
+  function updateBadges() {
+    const vCnt = state.wrongVault.length;
+    const dCnt = getDueCards().length;
+    const seg = document.getElementById('vaultSegCount');
+    const dot = document.getElementById('navVaultDot');
+    const vb = document.getElementById('vaultCountBadge');
+    const dc = document.getElementById('dueCardCount');
+    if (seg) seg.textContent = vCnt;
+    if (vb) vb.textContent = `${vCnt}문항`;
+    if (dc) dc.textContent = dCnt;
+    if (dot) { dot.textContent = vCnt > 99 ? '99+' : vCnt; dot.classList.toggle('hidden', vCnt === 0); }
+  }
+
+  function applyThemeAndSound() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    document.getElementById('themeToggle').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+    document.getElementById('soundToggle').textContent = state.soundOn ? '🔊' : '🔇';
+  }
+
+  function updateDdayAndBackupBanner() {
+    const target = new Date(state.targetDate + 'T00:00:00');
+    const now = new Date();
+    const todayZero = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const diff = Math.ceil((target - todayZero) / 86400000);
+    document.getElementById('headerDday').textContent = diff > 0 ? `D-${diff}` : (diff === 0 ? 'D-DAY' : `D+${Math.abs(diff)}`);
+    document.getElementById('targetDateInput').value = state.targetDate;
+    document.getElementById('lastBackupText').textContent = `마지막 백업: ${state.lastBackupDate || '기록 없음'}`;
+
+    const hasRecords = state.examHistory.length > 0 || state.drillStats.total >= 5 || state.readTips.length >= 3;
+    const daysSince = state.lastBackupDate ? daysBetween(state.lastBackupDate, todayStr()) : 999;
+    document.getElementById('backupAlertBanner').classList.toggle('hidden', !(hasRecords && daysSince >= 7));
+  }
+
+  document.getElementById('themeToggle').addEventListener('click', () => {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    saveState(); applyThemeAndSound();
+  });
+  document.getElementById('soundToggle').addEventListener('click', () => {
+    state.soundOn = !state.soundOn;
+    saveState(); applyThemeAndSound();
+    if (state.soundOn) playBeep(880, 120);
+  });
+  document.getElementById('quickBackupGoBtn').addEventListener('click', () => {
+    switchTab('stats');
+    document.getElementById('downloadJsonBtn').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  // ==================== NAVIGATION ====================
+  function switchTab(tab) {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
+    if (tab === 'stats') renderStats();
+    if (tab === 'drill' && !drillCurrent) nextDrill();
+    if (tab === 'exam') renderVaultList();
+  }
+  document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+  // ==================== TAB 1: TIPS + CUSTOM TRAP + 5-MIN COURSE ====================
+  let currentTipCat = '전체';
+  function getTodayTips() {
+    const d = new Date();
+    const seed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+    const i1 = seed % BASE_TIPS.length;
+    const i2 = (i1 + 13) % BASE_TIPS.length;
+    return [BASE_TIPS[i1], BASE_TIPS[i2]];
+  }
+
+  function renderTipCard(t, isToday = false) {
+    const isRead = state.readTips.includes(t.id);
+    const isBm = state.bookmarks.includes(t.id);
+    const isCustom = String(t.id).startsWith('ct_');
+    return `
+      <div class="card" style="${isToday ? 'border-color:var(--primary);' : ''}">
+        <div class="flex-between">
+          <span class="badge ${isCustom ? 'badge-purple' : 'badge-blue'}">${isToday ? '오늘의 추천 · ' : ''}${t.cat}</span>
+          <div class="gap-6" style="align-items:center;">
+            ${isCustom ? `<button class="btn btn-outline btn-xs" data-deltip="${t.id}">삭제</button>` : `<span class="muted">#${t.id}</span>`}
+          </div>
+        </div>
+        <div style="font-weight:800;font-size:15px;margin:7px 0 5px;">${t.title}</div>
+        <div class="subtext">${t.core}</div>
+        ${(t.before || t.after) ? `
+          <div class="tip-box-grid">
+            ${t.before ? `<div class="ba-box ba-before"><span class="ba-label" style="color:var(--danger);">❌ BEFORE</span>${t.before}</div>` : ''}
+            ${t.after ? `<div class="ba-box ba-after"><span class="ba-label" style="color:var(--success);">✅ AFTER</span>${t.after}</div>` : ''}
+          </div>` : ''}
+        <div class="tip-actions">
+          <button class="btn btn-sm ${isBm ? 'btn-warn' : 'btn-outline'}" data-bm="${t.id}">${isBm ? '★ 저장됨' : '☆ 북마크'}</button>
+          <button class="btn btn-sm ${isRead ? 'btn-success' : 'btn-primary'}" data-read="${t.id}">${isRead ? '✓ 체화 완료' : '읽음 체크'}</button>
+        </div>
+      </div>`;
+  }
+
+  function renderTips() {
+    const d = new Date();
+    document.getElementById('todayDateText').textContent = `${d.getMonth()+1}월 ${d.getDate()}일 출퇴근 워밍업`;
+    const listAll = allTips();
+    document.getElementById('tipsProgressText').textContent = `${state.readTips.length}/${listAll.length}`;
+
+    const [t1, t2] = getTodayTips();
+    document.getElementById('todayTipsContainer').innerHTML = renderTipCard(t1, true) + renderTipCard(t2, true);
+
+    let filtered = listAll;
+    if (currentTipCat === '북마크') filtered = listAll.filter(t => state.bookmarks.includes(t.id));
+    else if (currentTipCat === '내메모') filtered = state.customTips;
+    else if (currentTipCat !== '전체') filtered = listAll.filter(t => t.cat === currentTipCat);
+
+    document.getElementById('tipCountLabel').textContent = filtered.length;
+    document.getElementById('allTipsList').innerHTML = filtered.length
+      ? filtered.map(t => renderTipCard(t, false)).join('')
+      : '<div class="muted" style="text-align:center;padding:20px 0;">해당 항목이 아직 없습니다.</div>';
+
+    document.querySelectorAll('[data-read]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const raw = btn.dataset.read;
+        const id = raw.startsWith('ct_') ? raw : Number(raw);
+        const existed = state.readTips.includes(id);
+        state.readTips = existed ? state.readTips.filter(x => x !== id) : [...state.readTips, id];
+        if (!existed) addActivity(1);
+        saveState(); renderTips();
+      });
+    });
+    document.querySelectorAll('[data-bm]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const raw = btn.dataset.bm;
+        const id = raw.startsWith('ct_') ? raw : Number(raw);
+        state.bookmarks = state.bookmarks.includes(id) ? state.bookmarks.filter(x => x !== id) : [...state.bookmarks, id];
+        saveState(); renderTips();
+      });
+    });
+    document.querySelectorAll('[data-deltip]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.deltip;
+        if (confirm('이 메모를 삭제할까요?')) {
+          state.customTips = state.customTips.filter(x => x.id !== id);
+          saveState(); renderTips();
+        }
+      });
+    });
+  }
+
+  document.querySelectorAll('#tipFilterChips .chip').forEach(ch => {
+    ch.addEventListener('click', () => {
+      currentTipCat = ch.dataset.cat;
+      document.querySelectorAll('#tipFilterChips .chip').forEach(c => c.classList.toggle('active', c === ch));
+      renderTips();
+    });
+  });
+
+  // Add Custom Trap Memo Modal
+  document.getElementById('openAddTipBtn').addEventListener('click', () => {
+    openModal(`
+      <div class="card-title"><span>✍️ 내 오답 함정 1줄 추가</span><button class="btn btn-outline btn-xs" id="mClose">닫기</button></div>
+      <div style="font-size:12px;font-weight:700;margin-bottom:5px;">영역 선택</div>
+      <select id="ctCat" class="select-field" style="margin-bottom:9px;">
+        <option value="수리">수리</option><option value="문제해결">문제해결</option>
+        <option value="의사소통">의사소통</option><option value="자원관리">자원관리</option>
+        <option value="대인관계">대인관계</option><option value="시간관리">시간관리</option>
+      </select>
+      <div style="font-size:12px;font-weight:700;margin-bottom:5px;">제목 (함정 요약)</div>
+      <input id="ctTitle" class="input-field" style="margin-bottom:9px;" placeholder="예: 전년 대비 증감률 표에서 기준연도 착각 주의" />
+      <div style="font-size:12px;font-weight:700;margin-bottom:5px;">핵심 해결 요령</div>
+      <textarea id="ctCore" class="memo-area" placeholder="문제집 풀다 걸린 함정이나 50초 컷 공식을 짧게 적어두세요."></textarea>
+      <button class="btn btn-primary btn-block mt-12" id="saveCustomTipBtn">저장하기</button>`);
+    document.getElementById('mClose').addEventListener('click', closeModal);
+    document.getElementById('saveCustomTipBtn').addEventListener('click', () => {
+      const title = document.getElementById('ctTitle').value.trim();
+      const core = document.getElementById('ctCore').value.trim();
+      if (!title || !core) { alert('제목과 내용을 모두 입력하세요.'); return; }
+      state.customTips.unshift({ id: `ct_${Date.now()}`, cat: document.getElementById('ctCat').value, title, core, before: '', after: '' });
+      addActivity(1); saveState(); renderTips(); closeModal();
+    });
+  });
+
+  // ==================== ONE-CLICK 5-MIN COMMUTE COURSE ====================
+  let courseState = null;
+  document.getElementById('start5MinCourseBtn').addEventListener('click', () => {
+    const tips = getTodayTips();
+    const due = getDueCards();
+    const cards = (due.length >= 5 ? shuffle(due) : shuffle(allCards())).slice(0, 5);
+    const drillModes = shuffle(['fraction', 'mult', 'percent', 'killer', 'prop_ox', 'doc_ox', 'module']).slice(0, 5);
+    const drills = drillModes.map(m => buildDrillItem(m));
+    courseState = { step: 0, tips, cards, drills, idx: 0, flipped: false, drillScore: 0, drillAnswered: false };
+    renderCourseModal();
+  });
+
+  function renderCourseModal() {
+    const cs = courseState;
+    if (!cs) return;
+    if (cs.step === 0) {
+      const t = cs.tips[cs.idx];
+      openModal(`
+        <div class="flex-between" style="margin-bottom:8px;">
+          <span class="badge badge-blue">🚇 5분 코스 [1/3] 오늘의 팁 (${cs.idx+1}/2)</span>
+          <button class="btn btn-outline btn-xs" id="cExit">종료</button>
+        </div>
+        <div style="font-weight:900;font-size:16px;margin-bottom:6px;">${t.title}</div>
+        <div class="subtext">${t.core}</div>
+        <div class="tip-box-grid">
+          <div class="ba-box ba-before"><span class="ba-label" style="color:var(--danger);">❌ BEFORE</span>${t.before}</div>
+          <div class="ba-box ba-after"><span class="ba-label" style="color:var(--success);">✅ AFTER</span>${t.after}</div>
+        </div>
+        <button class="btn btn-primary btn-block mt-12" id="cNextTip">${cs.idx === 0 ? '다음 팁 보기 →' : '체화 완료 · 암기장(5장) 시작 →'}</button>`);
+      document.getElementById('cExit').addEventListener('click', closeModal);
+      document.getElementById('cNextTip').addEventListener('click', () => {
+        if (!state.readTips.includes(t.id)) state.readTips.push(t.id);
+        if (cs.idx === 0) { cs.idx = 1; } else { cs.step = 1; cs.idx = 0; cs.flipped = false; }
+        saveState(); renderTips(); renderCourseModal();
+      });
+    } else if (cs.step === 1) {
+      const card = cs.cards[cs.idx];
+      openModal(`
+        <div class="flex-between" style="margin-bottom:8px;">
+          <span class="badge badge-purple">🚇 5분 코스 [2/3] SRS 암기 (${cs.idx+1}/${cs.cards.length})</span>
+          <button class="btn btn-outline btn-xs" id="cExit">종료</button>
+        </div>
+        <div class="flashcard-box ${cs.flipped ? 'flipped' : ''}" id="cFlip">
+          <div class="fc-front">${card.front}</div>
+          ${cs.flipped ? `<div class="fc-back">${card.back.replace(/\n/g,'<br>')}</div>` : '<div class="muted" style="margin-top:14px;">👆 탭해서 정답 확인</div>'}
+        </div>
+        <div class="compare-wrap" style="margin-top:12px;">
+          <button class="btn btn-warn" id="cFcNo">🔁 헷갈림 (내일)</button>
+          <button class="btn btn-success" id="cFcOk">✅ 암기 완료</button>
+        </div>`);
+      document.getElementById('cExit').addEventListener('click', closeModal);
+      document.getElementById('cFlip').addEventListener('click', () => { cs.flipped = !cs.flipped; renderCourseModal(); });
+      const advanceFc = (known) => {
+        updateCardSRS(card.id, known);
+        cs.flipped = false;
+        if (cs.idx < cs.cards.length - 1) cs.idx++;
+        else { cs.step = 2; cs.idx = 0; cs.drillAnswered = false; }
+        saveState(); renderCourseModal();
+      };
+      document.getElementById('cFcNo').addEventListener('click', () => advanceFc(false));
+      document.getElementById('cFcOk').addEventListener('click', () => advanceFc(true));
+    } else if (cs.step === 2) {
+      const dr = cs.drills[cs.idx];
+      let inner = '';
+      if (dr.type === 'compare') {
+        inner = `<div style="text-align:center;font-weight:800;margin-bottom:8px;">어느 쪽 분수가 더 큰가요?</div>
+          <div class="compare-wrap">
+            <button class="compare-btn" data-cda="0"><span class="frac-num">${dr.left.n}</span><span class="frac-line"></span><span class="frac-den">${dr.left.d}</span></button>
+            <button class="compare-btn" data-cda="1"><span class="frac-num">${dr.right.n}</span><span class="frac-line"></span><span class="frac-den">${dr.right.d}</span></button>
+          </div>`;
+      } else if (dr.type === 'mult') {
+        inner = `<div style="text-align:center;font-weight:800;margin-bottom:8px;">어느 쪽 곱이 더 큰가요?</div>
+          <div class="compare-wrap">
+            <button class="compare-btn" data-cda="0"><span class="frac-num">${dr.left}</span></button>
+            <button class="compare-btn" data-cda="1"><span class="frac-num">${dr.right}</span></button>
+          </div>`;
+      } else if (dr.type === 'killer') {
+        inner = `<div class="footnote" style="margin-bottom:10px;font-weight:700;">${dr.card.title}</div>
+          <div class="compare-wrap">
+            <button class="btn btn-primary" data-cda="0">✅ 풀기 (GO)</button>
+            <button class="btn btn-warn" data-cda="1">★ 10초 손절 (PASS)</button>
+          </div>`;
+      } else if (dr.type === 'ox') {
+        inner = `<div style="font-size:15px;font-weight:800;margin-bottom:12px;">${dr.q}</div>
+          <div class="compare-wrap">
+            <button class="btn btn-primary" style="font-size:18px;padding:16px;" data-cda="0">⭕ O (맞다)</button>
+            <button class="btn btn-danger" style="font-size:18px;padding:16px;" data-cda="1">❌ X (틀리다)</button>
+          </div>`;
+      } else {
+        inner = `<div style="font-size:14.5px;font-weight:800;margin-bottom:8px;">${dr.q}</div>
+          <div class="choice-list">${dr.choices.map((c,i)=>`<button class="choice-btn" data-cda="${i}"><strong>${'①②③④'[i]}</strong><span>${c}</span></button>`).join('')}</div>`;
+      }
+      openModal(`
+        <div class="flex-between" style="margin-bottom:8px;">
+          <span class="badge badge-green">🚇 5분 코스 [3/3] 눈풀 (${cs.idx+1}/5 · ${dr.badge})</span>
+          <button class="btn btn-outline btn-xs" id="cExit">종료</button>
+        </div>
+        ${inner}
+        <div id="cDrillFb"></div>`);
+      document.getElementById('cExit').addEventListener('click', closeModal);
+      modalSheet.querySelectorAll('[data-cda]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (cs.drillAnswered) return;
+          cs.drillAnswered = true;
+          const ok = Number(btn.dataset.cda) === dr.ans;
+          if (ok) cs.drillScore++;
+          state.drillStats.total++; if (ok) state.drillStats.correct++;
+          if (dr.domain) recordDomainResult(dr.domain, ok);
+          saveState();
+          document.getElementById('cDrillFb').innerHTML = `
+            <div class="feedback-box ${ok ? 'feedback-ok' : 'feedback-no'}">
+              <div style="font-weight:900;">${ok ? '✅ 정답!' : '❌ 오답!'}</div>
+              <div>${dr.exp}</div>
+              <button class="btn btn-primary btn-block mt-8" id="cNextDr">${cs.idx < 4 ? '다음 눈풀 →' : '5분 코스 완료하기 🎉'}</button>
+            </div>`;
+          document.getElementById('cNextDr').addEventListener('click', () => {
+            if (cs.idx < 4) { cs.idx++; cs.drillAnswered = false; renderCourseModal(); }
+            else {
+              cs.step = 3;
+              addActivity(2);
+              const t = todayStr();
+              if (!state.routineByDate[t]) state.routineByDate[t] = {};
+              state.routineByDate[t].am = true;
+              saveState(); renderCourseModal();
+            }
+          });
+        });
+      });
+    } else {
+      openModal(`
+        <div style="text-align:center;padding:14px 6px;">
+          <div style="font-size:38px;margin-bottom:6px;">🔥</div>
+          <div style="font-size:18px;font-weight:900;">출퇴근 5분 워밍업 완주!</div>
+          <div class="subtext mt-8">팁 2개 체화 · 암기카드 5장 복습 · 눈풀 ${cs.drillScore}/5 적중<br>오늘의 120일 잔디에 학습 기록이 반영되었습니다.</div>
+          <button class="btn btn-primary btn-block mt-12" id="cDoneBtn">닫기</button>
+        </div>`);
+      document.getElementById('cDoneBtn').addEventListener('click', () => { closeModal(); renderTips(); });
+    }
+  }
+
+  // ==================== TAB 2: 7 SPEED DRILLS (DATE.NOW) + SRS FLASHCARDS ====================
+  document.querySelectorAll('[data-dsub]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const sub = btn.dataset.dsub;
+      document.querySelectorAll('[data-dsub]').forEach(b => b.classList.toggle('active', b === btn));
+      document.getElementById('dsub-speed').classList.toggle('hidden', sub !== 'speed');
+      document.getElementById('dsub-flash').classList.toggle('hidden', sub !== 'flash');
+      if (sub === 'flash') { stopDrillTimer(); renderFlashcard(); }
+      else nextDrill();
+    });
+  });
+
+  let drillMode = 'fraction', drillCombo = 0, drillTimer = null, drillDeadline = 0, drillMaxMs = 12000, drillCurrent = null, drillAnswered = false;
+  document.querySelectorAll('.drill-card').forEach(card => {
+    card.addEventListener('click', () => {
+      drillMode = card.dataset.mode;
+      document.querySelectorAll('.drill-card').forEach(c => c.classList.toggle('active', c === card));
+      nextDrill();
+    });
+  });
+
+  function stopDrillTimer() { if (drillTimer) { clearInterval(drillTimer); drillTimer = null; } }
+  function startDrillTimer(sec) {
+    stopDrillTimer();
+    drillMaxMs = sec * 1000;
+    drillDeadline = Date.now() + drillMaxMs;
+    const bar = document.getElementById('drillTimerBar');
+    bar.style.width = '100%'; bar.className = 'timer-bar';
+    drillTimer = setInterval(() => {
+      const leftMs = drillDeadline - Date.now();
+      const pct = Math.max(0, (leftMs / drillMaxMs) * 100);
+      bar.style.width = pct + '%';
+      bar.className = 'timer-bar' + (pct < 25 ? ' danger' : pct < 50 ? ' warn' : '');
+      if (leftMs <= 0) { stopDrillTimer(); if (!drillAnswered) handleDrillAnswer(-1); }
+    }, 100);
+  }
+
+  function buildDrillItem(mode) {
+    if (mode === 'fraction') {
+      let n1, d1, n2, d2, r1, r2;
+      for (let t = 0; t < 35; t++) {
+        d1 = randInt(120, 950);
+        n1 = randInt(Math.round(d1 * 0.12), Math.round(d1 * 0.68));
+        d2 = Math.round(d1 * (randInt(85, 135) / 100));
+        n2 = Math.round(n1 * (randInt(85, 135) / 100));
+        r1 = n1 / d1; r2 = n2 / d2;
+        if (Math.abs(r1 - r2) >= 0.015 && Math.abs(r1 - r2) <= 0.085) break;
+      }
+      return {
+        type: 'compare', domain: '수리', badge: '분수 대소비교 (12초)', sec: 12,
+        left: { n: n1, d: d1 }, right: { n: n2, d: d2 }, ans: r1 > r2 ? 0 : 1,
+        exp: `왼쪽 ${(r1*100).toFixed(1)}% vs 오른쪽 ${(r2*100).toFixed(1)}%. 분자·분모 증가율 비교법으로 암산!`
+      };
+    }
+    if (mode === 'mult') {
+      let a, b, c, d, p1, p2;
+      for (let t = 0; t < 35; t++) {
+        a = randInt(18, 85) * 10 + randInt(1, 9);
+        b = randInt(25, 78);
+        c = Math.round(a * (randInt(108, 128) / 100));
+        d = Math.round(b * (randInt(76, 94) / 100));
+        p1 = a * b; p2 = c * d;
+        const diffPct = Math.abs(p1 - p2) / Math.min(p1, p2);
+        if (diffPct >= 0.025 && diffPct <= 0.14) break;
+      }
+      const incA = (((c - a) / a) * 100).toFixed(1);
+      const decB = (((d - b) / b) * 100).toFixed(1);
+      return {
+        type: 'mult', domain: '수리', badge: '곱셈 대소비교 (12초)', sec: 12,
+        left: `${a} × ${b}`, right: `${c} × ${d}`, ans: p1 > p2 ? 0 : 1,
+        exp: `왼쪽 ${p1.toLocaleString()} vs 오른쪽 ${p2.toLocaleString()}. 앞 수 +${incA}% vs 뒤 수 ${decB}% → 변화율 크기로 5초 컷!`
+      };
+    }
+    if (mode === 'percent') {
+      const base = pick([200, 250, 320, 400, 480, 600, 800, 1200]);
+      const pct = pick([10, 12.5, 15, 20, 25, 30, 35]);
+      const val = Math.round(base * (1 + pct / 100));
+      const wrongs = shuffle([...new Set([pct - 5, pct + 5, pct + 10, pct + 15, Math.max(5, pct - 10)])].filter(x => x > 0 && x !== pct)).slice(0, 3);
+      const opts = shuffle([pct, ...wrongs]);
+      return {
+        type: 'mcq', domain: '수리', badge: '증가율 어림산 (12초)', sec: 12,
+        q: `기준값 <strong>${base.toLocaleString()}</strong> → <strong>${val.toLocaleString()}</strong>로 늘었을 때 증가율은?`,
+        choices: opts.map(x => `${x}%`), ans: opts.indexOf(pct),
+        exp: `증가액 = ${(val - base).toLocaleString()}. 기준값 10%(${base*0.1})와 비교하면 약 ${pct}%입니다.`
+      };
+    }
+    if (mode === 'killer') {
+      const card = pick(KILLER_CARDS);
+      return { type: 'killer', domain: null, badge: '킬러 10초 손절', sec: 10, card, ans: card.isKiller ? 1 : 0, exp: card.reason };
+    }
+    if (mode === 'prop_ox') {
+      const item = pick(PROP_OX_BANK);
+      return { type: 'ox', domain: '문제해결', badge: '명제 대우 5초 O/X', sec: 7, q: item.q, ans: item.ans, exp: item.exp };
+    }
+    if (mode === 'doc_ox') {
+      const item = pick(DOC_OX_BANK);
+      return { type: 'ox', domain: '의사소통', badge: '공문·맞춤법 5초 O/X', sec: 7, q: item.q, ans: item.ans, exp: item.exp };
+    }
+    const mq = pick(MODULE_QUIZZES);
+    return { type: 'mcq', domain: mq.domain, badge: `${mq.domain} · 12초 퀴즈`, sec: 12, q: mq.q, choices: mq.choices, ans: mq.ans, exp: mq.exp };
+  }
+
+  function nextDrill() {
+    drillAnswered = false;
+    drillCurrent = buildDrillItem(drillMode);
+    document.getElementById('drillModeBadge').textContent = drillCurrent.badge;
+    document.getElementById('drillComboBadge').textContent = `🔥 ${drillCombo} 콤보`;
+    document.getElementById('drillScoreText').textContent = `${state.drillStats.correct}/${state.drillStats.total}`;
+
+    const body = document.getElementById('drillBody');
+    if (drillCurrent.type === 'compare') {
+      body.innerHTML = `<div style="text-align:center;font-weight:800;font-size:15px;">어느 쪽 분수가 더 큰가요?</div>
+        <div class="compare-wrap">
+          <button class="compare-btn" data-da="0"><span class="frac-num">${drillCurrent.left.n}</span><span class="frac-line"></span><span class="frac-den">${drillCurrent.left.d}</span></button>
+          <button class="compare-btn" data-da="1"><span class="frac-num">${drillCurrent.right.n}</span><span class="frac-line"></span><span class="frac-den">${drillCurrent.right.d}</span></button>
+        </div><div id="drillFeedback"></div>`;
+    } else if (drillCurrent.type === 'mult') {
+      body.innerHTML = `<div style="text-align:center;font-weight:800;font-size:15px;">직접 곱하지 말고 어느 쪽 곱이 더 큰지 찍으세요!</div>
+        <div class="compare-wrap">
+          <button class="compare-btn" data-da="0"><span class="frac-num">${drillCurrent.left}</span></button>
+          <button class="compare-btn" data-da="1"><span class="frac-num">${drillCurrent.right}</span></button>
+        </div><div id="drillFeedback"></div>`;
+    } else if (drillCurrent.type === 'killer') {
+      body.innerHTML = `<div class="badge badge-warn" style="margin-bottom:8px;">${drillCurrent.card.cat} · ${drillCurrent.card.meta}</div>
+        <div style="font-size:14px;font-weight:700;background:var(--surface-2);padding:13px;border-radius:12px;border:1px solid var(--border);line-height:1.6;">${drillCurrent.card.title}</div>
+        <div class="compare-wrap" style="margin-top:12px;">
+          <button class="btn btn-primary" style="padding:15px 10px;" data-da="0">✅ 풀기 (GO)</button>
+          <button class="btn btn-warn" style="padding:15px 10px;" data-da="1">★ 10초 손절 (PASS)</button>
+        </div><div id="drillFeedback"></div>`;
+    } else if (drillCurrent.type === 'ox') {
+      body.innerHTML = `<div style="font-size:15px;font-weight:800;line-height:1.55;margin-bottom:6px;">${drillCurrent.q}</div>
+        <div class="compare-wrap">
+          <button class="btn btn-primary" style="font-size:18px;padding:18px 10px;" data-da="0">⭕ O (맞다)</button>
+          <button class="btn btn-danger" style="font-size:18px;padding:18px 10px;" data-da="1">❌ X (틀리다)</button>
+        </div><div id="drillFeedback"></div>`;
+    } else {
+      body.innerHTML = `<div style="font-size:14.5px;font-weight:700;line-height:1.55;">${drillCurrent.q}</div>
+        <div class="choice-list">${drillCurrent.choices.map((c, i) => `<button class="choice-btn" data-da="${i}"><span style="font-weight:900;">${'①②③④'[i]}</span><span>${c}</span></button>`).join('')}</div>
+        <div id="drillFeedback"></div>`;
+    }
+    body.querySelectorAll('[data-da]').forEach(btn => btn.addEventListener('click', () => { if (!drillAnswered) handleDrillAnswer(Number(btn.dataset.da)); }));
+    startDrillTimer(drillCurrent.sec);
+  }
+
+  function handleDrillAnswer(picked) {
+    drillAnswered = true;
+    stopDrillTimer();
+    const ok = picked === drillCurrent.ans;
+    state.drillStats.total++;
+    if (ok) { state.drillStats.correct++; drillCombo++; if (drillCombo > state.drillStats.bestCombo) state.drillStats.bestCombo = drillCombo; }
+    else drillCombo = 0;
+    if (drillCurrent.domain) recordDomainResult(drillCurrent.domain, ok);
+    if (state.drillStats.total % 5 === 0) addActivity(1);
+    saveState();
+
+    document.getElementById('drillComboBadge').textContent = `🔥 ${drillCombo} 콤보`;
+    document.getElementById('drillScoreText').textContent = `${state.drillStats.correct}/${state.drillStats.total}`;
+    const title = picked === -1 ? '⏰ 시간 초과!' : (ok ? '✅ 정답! 50초 컷 감각 좋습니다.' : '❌ 오답! 포인트를 체크하세요.');
+    document.getElementById('drillFeedback').innerHTML = `
+      <div class="feedback-box ${ok ? 'feedback-ok' : 'feedback-no'}">
+        <div style="font-weight:900;margin-bottom:4px;">${title}</div>
+        <div>${drillCurrent.exp}</div>
+        <button class="btn btn-primary btn-block mt-12" id="nextDrillBtn">다음 문제 →</button>
+      </div>`;
+    document.getElementById('nextDrillBtn').addEventListener('click', nextDrill);
+  }
+
+  // ==================== SRS FLASHCARDS + ADD CUSTOM CARD ====================
+  let fcCat = '오늘복습', fcIdx = 0, fcFlipped = false;
+
+  function updateCardSRS(cardId, known) {
+    const cur = state.srsMap[cardId] || { level: 0, nextDue: todayStr() };
+    if (known) {
+      const nextLv = Math.min(SRS_INTERVALS.length - 1, cur.level + 1);
+      state.srsMap[cardId] = { level: nextLv, nextDue: todayStr(SRS_INTERVALS[nextLv]) };
+    } else {
+      state.srsMap[cardId] = { level: 0, nextDue: todayStr(0) };
+    }
+  }
+
+  function getFilteredCards() {
+    if (fcCat === '오늘복습') return getDueCards();
+    if (fcCat === '내카드') return state.customCards;
+    if (fcCat === '전체') return allCards();
+    return allCards().filter(c => c.cat === fcCat);
+  }
+
+  function renderFlashcard() {
+    updateBadges();
+    const list = getFilteredCards();
+    const stage = document.getElementById('fcStage');
+    if (!list.length) {
+      stage.innerHTML = `<div style="text-align:center;padding:28px 10px;">
+        <div style="font-size:30px;margin-bottom:6px;">🎉</div>
+        <div style="font-weight:800;">${fcCat === '오늘복습' ? '오늘 복습할 카드를 전부 끝냈습니다!' : '이 카테고리에 카드가 없습니다.'}</div>
+        <div class="muted mt-8">망각곡선 주기에 따라 1·3·7·14일 뒤 자동으로 다시 나타납니다.</div>
+      </div>`;
+      return;
+    }
+    if (fcIdx >= list.length) fcIdx = 0;
+    const card = list[fcIdx];
+    const srs = state.srsMap[card.id] || { level: 0, nextDue: todayStr() };
+    const nextDays = SRS_INTERVALS[Math.min(SRS_INTERVALS.length - 1, srs.level + 1)];
+    const isCustom = String(card.id).startsWith('cc_');
+
+    stage.innerHTML = `
+      <div class="flex-between" style="margin-bottom:8px;">
+        <span class="badge badge-blue">${card.cat} · Lv.${srs.level}</span>
+        <div class="gap-6" style="align-items:center;">
+          <span class="muted">${fcIdx + 1}/${list.length}</span>
+          ${isCustom ? `<button class="btn btn-outline btn-xs" id="delFcBtn">삭제</button>` : ''}
+        </div>
+      </div>
+      <div class="flashcard-box ${fcFlipped ? 'flipped' : ''}" id="fcFlipBox">
+        <div class="fc-front">${card.front}</div>
+        ${fcFlipped ? `<div class="fc-back">${card.back.replace(/\n/g, '<br>')}</div>` : '<div class="muted" style="margin-top:16px;">👆 탭해서 정답 확인</div>'}
+      </div>
+      <div class="compare-wrap" style="margin-top:12px;">
+        <button class="btn btn-warn" id="fcUnsureBtn">🔁 헷갈려요 (오늘 다시)</button>
+        <button class="btn btn-success" id="fcKnowBtn">✅ 암기 (+${nextDays}일 뒤)</button>
+      </div>`;
+
+    document.getElementById('fcFlipBox').addEventListener('click', () => { fcFlipped = !fcFlipped; renderFlashcard(); });
+    document.getElementById('fcUnsureBtn').addEventListener('click', () => {
+      updateCardSRS(card.id, false); fcFlipped = false; fcIdx = (fcIdx + 1) % list.length;
+      saveState(); renderFlashcard();
+    });
+    document.getElementById('fcKnowBtn').addEventListener('click', () => {
+      updateCardSRS(card.id, true); addActivity(1); fcFlipped = false;
+      const nextL = getFilteredCards();
+      fcIdx = nextL.length ? (fcIdx + (fcCat === '오늘복습' ? 0 : 1)) % nextL.length : 0;
+      saveState(); renderFlashcard();
+    });
+    const delBtn = document.getElementById('delFcBtn');
+    if (delBtn) delBtn.addEventListener('click', () => {
+      if (confirm('이 카드를 삭제할까요?')) { state.customCards = state.customCards.filter(x => x.id !== card.id); saveState(); renderFlashcard(); }
+    });
+  }
+
+  document.querySelectorAll('#fcCatChips .chip').forEach(ch => {
+    ch.addEventListener('click', () => {
+      fcCat = ch.dataset.fcat; fcIdx = 0; fcFlipped = false;
+      document.querySelectorAll('#fcCatChips .chip').forEach(c => c.classList.toggle('active', c === ch));
+      renderFlashcard();
+    });
+  });
+
+  document.getElementById('openAddCardBtn').addEventListener('click', () => {
+    openModal(`
+      <div class="card-title"><span>🧠 내 암기 카드 추가</span><button class="btn btn-outline btn-xs" id="mClose">닫기</button></div>
+      <div style="font-size:12px;font-weight:700;margin-bottom:5px;">카테고리</div>
+      <select id="ccCat" class="select-field" style="margin-bottom:9px;">
+        <option value="분수암기">분수암기</option><option value="대인관계">대인관계</option>
+        <option value="의사소통">의사소통</option><option value="자원·문해">자원·문해</option>
+      </select>
+      <div style="font-size:12px;font-weight:700;margin-bottom:5px;">앞면 (질문·용어)</div>
+      <input id="ccFront" class="input-field" style="margin-bottom:9px;" placeholder="예: 3/11 = ?" />
+      <div style="font-size:12px;font-weight:700;margin-bottom:5px;">뒷면 (정답·암기 팁)</div>
+      <textarea id="ccBack" class="memo-area" placeholder="예: 27.3% (1/11 = 9.1% × 3)"></textarea>
+      <button class="btn btn-primary btn-block mt-12" id="saveCustomCardBtn">카드 등록 (SRS 자동 적용)</button>`);
+    document.getElementById('mClose').addEventListener('click', closeModal);
+    document.getElementById('saveCustomCardBtn').addEventListener('click', () => {
+      const front = document.getElementById('ccFront').value.trim();
+      const back = document.getElementById('ccBack').value.trim();
+      if (!front || !back) { alert('앞면과 뒷면을 모두 입력하세요.'); return; }
+      const id = `cc_${Date.now()}`;
+      state.customCards.unshift({ id, cat: document.getElementById('ccCat').value, front, back });
+      state.srsMap[id] = { level: 0, nextDue: todayStr(0) };
+      addActivity(1); saveState(); renderFlashcard(); closeModal();
+    });
+  });
+
+  // ==================== TAB 3: EXAM + VAULT + MARATHON OMR + JSON PACK ====================
+  document.querySelectorAll('[data-esub]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const sub = btn.dataset.esub;
+      document.querySelectorAll('[data-esub]').forEach(b => b.classList.toggle('active', b === btn));
+      document.getElementById('esub-mock').classList.toggle('hidden', sub !== 'mock');
+      document.getElementById('esub-vault').classList.toggle('hidden', sub !== 'vault');
+      document.getElementById('esub-omr').classList.toggle('hidden', sub !== 'omr');
+      if (sub === 'vault') renderVaultList();
+    });
+  });
+
+  // JSON Pack Injector Modal
+  const SAMPLE_PACK_JSON = JSON.stringify({
+    questions: [{
+      domain: "대인관계",
+      cat: "대인관계·팩",
+      isKiller: false,
+      stem: "갈등 상황에서 양측이 조금씩 양보해 신속히 중간 합의를 이루는 토마스-킬만 유형은?",
+      extraHtml: "",
+      choices: ["협력형", "타협형", "수용형", "경쟁형"],
+      ans: 1,
+      tip: "신속 합의 + 반씩 양보 = 타협형(중·중)!"
+    }],
+    cards: [{ cat: "대인관계", front: "ZOPA 뜻은?", back: "협상 양측이 합의 가능한 교집합 구간" }],
+    tips: [{ cat: "수리", title: "분모가 비슷하면 분자 차이만 비교", core: "분모가 3% 이내면 분자 큰 쪽이 무조건 크다." }]
+  }, null, 2);
+
+  document.getElementById('openPackModalBtn').addEventListener('click', () => {
+    openModal(`
+      <div class="card-title"><span>📦 문항·카드 팩(JSON) 즉석 주입기</span><button class="btn btn-outline btn-xs" id="mClose">닫기</button></div>
+      <div class="subtext" style="margin-bottom:8px;">
+        GitHub 재배포 없이 AI가 만들어준 주간 약점 문항 팩(JSON)을 붙여넣으면 즉시 앱에 추가됩니다.
+        (현재 주입됨: 문항 <strong>${state.customQuestions.length}</strong>개 / 카드 <strong>${state.customCards.length}</strong>개)
+      </div>
+      <textarea id="packJsonInput" class="memo-area" style="min-height:140px;font-family:monospace;font-size:11.5px;" placeholder='{"questions": [...], "cards": [...], "tips": [...]}'></textarea>
+      <div class="gap-6 mt-8">
+        <button class="btn btn-outline btn-sm" id="loadSamplePackBtn">예시 JSON 채우기</button>
+        <button class="btn btn-primary btn-sm" style="flex:1;" id="injectPackBtn">팩 주입하기</button>
+      </div>`);
+    document.getElementById('mClose').addEventListener('click', closeModal);
+    document.getElementById('loadSamplePackBtn').addEventListener('click', () => {
+      document.getElementById('packJsonInput').value = SAMPLE_PACK_JSON;
+    });
+    document.getElementById('injectPackBtn').addEventListener('click', () => {
+      const raw = document.getElementById('packJsonInput').value.trim();
+      if (!raw) return;
+      try {
+        const obj = JSON.parse(raw);
+        let qAdd = 0, cAdd = 0, tAdd = 0;
+        if (Array.isArray(obj.questions)) {
+          obj.questions.forEach(q => {
+            if (q && q.stem && Array.isArray(q.choices) && q.choices.length === 4 && typeof q.ans === 'number') {
+              state.customQuestions.push(q); qAdd++;
+            }
+          });
+        }
+        if (Array.isArray(obj.cards)) {
+          obj.cards.forEach(c => {
+            if (c && c.front && c.back) {
+              const id = `cc_${Date.now()}_${randInt(100,999)}`;
+              state.customCards.unshift({ id, cat: c.cat || '대인관계', front: c.front, back: c.back });
+              state.srsMap[id] = { level: 0, nextDue: todayStr(0) };
+              cAdd++;
+            }
+          });
+        }
+        if (Array.isArray(obj.tips)) {
+          obj.tips.forEach(t => {
+            if (t && t.title && t.core) {
+              state.customTips.unshift({ id: `ct_${Date.now()}_${randInt(100,999)}`, cat: t.cat || '수리', title: t.title, core: t.core, before: t.before || '', after: t.after || '' });
+              tAdd++;
+            }
+          });
+        }
+        saveState(); renderTips(); closeModal();
+        alert(`주입 완료! 문항 +${qAdd}개, 암기카드 +${cAdd}장, 팁 +${tAdd}개가 추가되었습니다.`);
+      } catch (e) {
+        alert('JSON 형식이 올바르지 않습니다. 중괄호({})와 따옴표(")가 빠지지 않았는지 확인하세요.');
+      }
+    });
+  });
+
+  // --- 15-Question Exam (Date.now() accurate timers + 4 Cause Tagging) ---
+  let examMode = 'all5', examLimitMins = 20, examQuestions = [], examIdx = 0;
+  let examEndTs = 0, qEnteredTs = 0, prescanEndTs = 0, prescanMode = false;
+  let examInterval = null, memoText = '', isVaultRun = false, qWarnBeeped = false;
+
+  document.querySelectorAll('#examModeChips .chip').forEach(ch => {
+    ch.addEventListener('click', () => {
+      examMode = ch.dataset.emode;
+      document.querySelectorAll('#examModeChips .chip').forEach(c => c.classList.toggle('active', c === ch));
+    });
+  });
+  document.querySelectorAll('#timeLimitChips .chip').forEach(ch => {
+    ch.addEventListener('click', () => {
+      examLimitMins = Number(ch.dataset.mins);
+      document.querySelectorAll('#timeLimitChips .chip').forEach(c => c.classList.toggle('active', c === ch));
+    });
+  });
+
+  function stopExamInterval() { if (examInterval) { clearInterval(examInterval); examInterval = null; } }
+  function formatClock(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  }
+  function commitCurrentQTime() {
+    if (!prescanMode && qEnteredTs > 0 && examQuestions[examIdx]) {
+      const delta = Math.max(0, Math.round((Date.now() - qEnteredTs) / 1000));
+      examQuestions[examIdx].timeSec += delta;
+      qEnteredTs = Date.now();
+    }
+  }
+  function getCurrentQSec() {
+    if (!examQuestions[examIdx]) return 0;
+    const live = (!prescanMode && qEnteredTs > 0) ? Math.max(0, Math.round((Date.now() - qEnteredTs) / 1000)) : 0;
+    return examQuestions[examIdx].timeSec + live;
+  }
+
+  document.getElementById('startExamBtn').addEventListener('click', () => {
+    const qSet = buildExamSet(examMode);
+    if (!qSet.length) { alert('주입된 문항 팩이 없습니다. 상단 [+ 문항 팩(JSON)]에서 먼저 추가하세요.'); return; }
+    isVaultRun = false;
+    startExamSession(qSet, examLimitMins, document.getElementById('prescanToggle').checked);
+  });
+
+  function startExamSession(qSet, mins, usePrescan) {
+    stopExamInterval();
+    examQuestions = qSet;
+    examIdx = 0;
+    prescanMode = usePrescan;
+    memoText = '';
+    qWarnBeeped = false;
+
+    const now = Date.now();
+    if (prescanMode) {
+      prescanEndTs = now + 60000;
+      examEndTs = prescanEndTs + mins * 60000;
+      qEnteredTs = 0;
+    } else {
+      examEndTs = now + mins * 60000;
+      qEnteredTs = now;
+    }
+
+    document.querySelectorAll('[data-esub]').forEach(b => b.classList.toggle('active', b.dataset.esub === 'mock'));
+    document.getElementById('esub-mock').classList.remove('hidden');
+    document.getElementById('esub-vault').classList.add('hidden');
+    document.getElementById('esub-omr').classList.add('hidden');
+
+    document.getElementById('examSetupView').classList.add('hidden');
+    document.getElementById('examResultView').classList.add('hidden');
+    document.getElementById('examActiveView').classList.remove('hidden');
+    document.getElementById('prescanBanner').classList.toggle('hidden', !prescanMode);
+    document.getElementById('examPhaseLabel').textContent = isVaultRun ? '약점 보관함 복습' : (prescanMode ? '1분 킬러 스캔' : '실전 풀이 중');
+
+    renderExamQuestion();
+    renderExamNav();
+
+    examInterval = setInterval(() => {
+      const n = Date.now();
+      if (prescanMode) {
+        const remPre = Math.ceil((prescanEndTs - n) / 1000);
+        document.getElementById('prescanClock').textContent = Math.max(0, remPre);
+        if (remPre <= 0) endPrescan();
+      } else {
+        const remExam = Math.ceil((examEndTs - n) / 1000);
+        document.getElementById('examTotalClock').textContent = formatClock(remExam);
+        updateQStopwatch();
+        if (remExam <= 0) finishExam();
+      }
+    }, 300);
+  }
+
+  function endPrescan() {
+    prescanMode = false;
+    const remainMs = examLimitMins * 60000;
+    examEndTs = Date.now() + remainMs;
+    qEnteredTs = Date.now();
+    qWarnBeeped = false;
+    document.getElementById('prescanBanner').classList.add('hidden');
+    document.getElementById('examPhaseLabel').textContent = isVaultRun ? '약점 보관함 복습' : '실전 풀이 중';
+    examIdx = 0;
+    renderExamQuestion(); renderExamNav();
+  }
+  document.getElementById('endPrescanBtn').addEventListener('click', endPrescan);
+
+  function updateQStopwatch() {
+    const sec = getCurrentQSec();
+    const el = document.getElementById('qStopwatch');
+    el.textContent = sec >= 90 ? `${sec}초 🚨손절` : (sec >= 60 ? `${sec}초 ⚠️주의` : `${String(sec).padStart(2, '0')}초`);
+    el.className = 'q-timer' + (sec >= 90 ? ' danger' : sec >= 60 ? ' warn' : '');
+    if (sec >= 90 && !qWarnBeeped) { qWarnBeeped = true; playBeep(620, 200); }
+  }
+
+  function jumpExamQ(newIdx) {
+    commitCurrentQTime();
+    examIdx = newIdx;
+    qEnteredTs = prescanMode ? 0 : Date.now();
+    qWarnBeeped = examQuestions[examIdx].timeSec >= 90;
+    renderExamQuestion(); renderExamNav();
+  }
+
+  function renderExamQuestion() {
+    const q = examQuestions[examIdx];
+    const remSec = prescanMode ? examLimitMins * 60 : Math.ceil((examEndTs - Date.now()) / 1000);
+    document.getElementById('examTotalClock').textContent = formatClock(remSec);
+    updateQStopwatch();
+
+    const card = document.getElementById('examQuestionCard');
+    card.innerHTML = `
+      <div class="flex-between" style="margin-bottom:9px;">
+        <span class="badge badge-blue">Q${examIdx + 1}/${examQuestions.length} · ${q.cat.replace(' [킬러]', '')}</span>
+        <button class="btn btn-sm ${q.skipped ? 'btn-warn' : 'btn-outline'}" id="skipQBtn">${q.skipped ? '★ 손절됨' : '★ 10초 손절'}</button>
+      </div>
+      <div style="font-size:14.5px;font-weight:700;line-height:1.55;">${q.stem}</div>
+      ${q.extraHtml || ''}
+      <div class="choice-list">
+        ${q.choices.map((c, i) => `
+          <div class="choice-row">
+            <button class="choice-btn ${q.userAns === i ? 'selected' : ''} ${q.struck[i] ? 'struck' : ''}" data-pick="${i}">
+              <span style="font-weight:900;">${'①②③④'[i]}</span><span>${c}</span>
+            </button>
+            <button class="strike-btn" data-strike="${i}" title="소거">✕</button>
+          </div>`).join('')}
+      </div>
+      <div class="flex-between mt-12">
+        <button class="btn btn-outline btn-sm" id="prevQBtn" ${examIdx === 0 ? 'disabled style="opacity:0.4;"' : ''}>← 이전</button>
+        <button class="btn btn-outline btn-sm" id="toggleMemoBtn">📝 메모</button>
+        <button class="btn btn-primary btn-sm" id="nextQBtn">${examIdx === examQuestions.length - 1 ? '마지막' : '다음 →'}</button>
+      </div>
+      <textarea id="examMemoBox" class="memo-area ${memoText ? '' : 'hidden'}" placeholder="명제 화살표(~E→A→B)나 간단 계산 메모...">${memoText}</textarea>`;
+
+    card.querySelectorAll('[data-pick]').forEach(btn => {
+      btn.addEventListener('click', () => { q.userAns = Number(btn.dataset.pick); q.skipped = false; renderExamQuestion(); renderExamNav(); });
+    });
+    card.querySelectorAll('[data-strike]').forEach(btn => {
+      btn.addEventListener('click', () => { const i = Number(btn.dataset.strike); q.struck[i] = !q.struck[i]; renderExamQuestion(); });
+    });
+    document.getElementById('skipQBtn').addEventListener('click', () => {
+      q.skipped = !q.skipped; if (q.skipped) q.userAns = null;
+      if (q.skipped && examIdx < examQuestions.length - 1) jumpExamQ(examIdx + 1);
+      else { renderExamQuestion(); renderExamNav(); }
+    });
+    document.getElementById('prevQBtn').addEventListener('click', () => { if (examIdx > 0) jumpExamQ(examIdx - 1); });
+    document.getElementById('nextQBtn').addEventListener('click', () => { if (examIdx < examQuestions.length - 1) jumpExamQ(examIdx + 1); });
+    document.getElementById('toggleMemoBtn').addEventListener('click', () => document.getElementById('examMemoBox').classList.toggle('hidden'));
+    document.getElementById('examMemoBox').addEventListener('input', e => { memoText = e.target.value; });
+  }
+
+  function renderExamNav() {
+    const grid = document.getElementById('examNavGrid');
+    grid.innerHTML = examQuestions.map((q, i) => {
+      let cls = 'q-dot';
+      if (i === examIdx) cls += ' current';
+      if (q.skipped) cls += ' skipped';
+      else if (q.userAns !== null) cls += ' answered';
+      return `<button class="${cls}" data-jump="${i}">${i + 1}${q.skipped ? '★' : ''}</button>`;
+    }).join('');
+    grid.querySelectorAll('[data-jump]').forEach(btn => btn.addEventListener('click', () => jumpExamQ(Number(btn.dataset.jump))));
+  }
+
+  document.getElementById('fillBlankBtn').addEventListener('click', () => {
+    const counts = [0, 0, 0, 0];
+    examQuestions.forEach(q => { if (q.userAns !== null) counts[q.userAns]++; });
+    const fillChoice = counts.indexOf(Math.min(...counts));
+    let filled = 0;
+    examQuestions.forEach(q => { if (q.userAns === null) { q.userAns = fillChoice; filled++; } });
+    renderExamQuestion(); renderExamNav();
+    if (filled > 0) alert(`가장 적게 나온 ${'①②③④'[fillChoice]}번으로 빈칸 ${filled}개를 일괄 마킹했습니다!`);
+  });
+
+  document.getElementById('finishExamBtn').addEventListener('click', () => {
+    if (confirm('채점하고 결과 리포트를 볼까요?')) finishExam();
+  });
+
+  function finishExam() {
+    commitCurrentQTime();
+    stopExamInterval();
+    document.getElementById('examActiveView').classList.add('hidden');
+    const resView = document.getElementById('examResultView');
+    resView.classList.remove('hidden');
+
+    const total = examQuestions.length;
+    const correct = examQuestions.filter(q => q.userAns === q.ans).length;
+    const score100 = Math.round((correct / total) * 100);
+    const over90 = examQuestions.filter(q => q.timeSec >= 90).length;
+    const killers = examQuestions.filter(q => q.isKiller);
+    const killerHit = killers.filter(q => q.skipped || q.timeSec <= 25).length;
+    const spentSec = examQuestions.reduce((a, q) => a + q.timeSec, 0);
+
+    let addedToVault = 0, graduated = 0;
+    examQuestions.forEach(q => {
+      const ok = q.userAns === q.ans;
+      if (q.domain) recordDomainResult(q.domain, ok);
+
+      if (isVaultRun && q.vaultId) {
+        if (ok && q.timeSec < 90) {
+          state.wrongVault = state.wrongVault.filter(v => v.vaultId !== q.vaultId);
+          graduated++;
+        }
+      } else {
+        let failReason = null;
+        if (q.isKiller && !q.skipped && q.timeSec > 35) failReason = '킬러 손절 실패';
+        else if (!ok && !q.isKiller) failReason = '오답';
+        else if (q.timeSec >= 90) failReason = '90초 초과';
+
+        if (failReason) {
+          const vId = `v_${Date.now()}_${randInt(100,999)}`;
+          q.savedVaultId = vId;
+          state.wrongVault.unshift({
+            vaultId: vId, savedAt: todayStr(), reason: failReason, cause: '',
+            domain: q.domain, cat: q.cat, isKiller: q.isKiller,
+            stem: q.stem, extraHtml: q.extraHtml, choices: q.choices, ans: q.ans, tip: q.tip
+          });
+          if (state.wrongVault.length > 80) state.wrongVault.pop();
+          addedToVault++;
+        }
+      }
+    });
+
+    if (!isVaultRun && total >= 10) {
+      state.examHistory.push({ date: todayStr(), type: '앱15', correct, total, score100, over90, spentSec });
+      if (state.examHistory.length > 40) state.examHistory.shift();
+      addActivity(3);
+    } else {
+      addActivity(2);
+    }
+    saveState();
+
+    const retryList = examQuestions.filter(q => q.userAns !== q.ans || q.timeSec >= 90);
+    const vaultBanner = isVaultRun
+      ? `<div class="ba-box ba-after" style="margin-bottom:10px;">🎓 <strong>${graduated}문항</strong>이 90초 내 정답으로 보관함에서 졸업했습니다!</div>`
+      : (addedToVault > 0 ? `<div class="ba-box ba-before" style="margin-bottom:10px;">🗂️ 약점 <strong>${addedToVault}문항</strong>이 자동 저장되었습니다. 아래에서 <strong>오답 원인 1초 태그</strong>를 찍어두면 AI 진단 정확도가 확 올라갑니다!</div>` : '');
+
+    resView.innerHTML = `
+      <div class="card">
+        <div class="card-title">
+          <span>${isVaultRun ? '약점 복습 리포트' : '채점 리포트'}</span>
+          <span class="badge ${score100 >= 80 ? 'badge-green' : 'badge-warn'}">${score100 >= 80 ? '80점+ 합격권!' : '80점 돌파 필요'}</span>
+        </div>
+        ${vaultBanner}
+        <div class="stat-grid">
+          <div class="stat-box"><div class="muted">정답 / 환산 점수</div><div class="stat-val">${correct}/${total} (${score100}점)</div></div>
+          <div class="stat-box"><div class="muted">총 소요 시간</div><div class="stat-val">${formatClock(spentSec)}</div></div>
+          <div class="stat-box"><div class="muted">킬러 손절 적중</div><div class="stat-val" style="color:var(--success);">${killers.length ? `${killerHit}/${killers.length}` : '-'}</div></div>
+          <div class="stat-box"><div class="muted">90초 초과 문항</div><div class="stat-val" style="color:${over90 ? 'var(--danger)' : 'var(--success)'};">${over90}개</div></div>
+        </div>
+        <div class="gap-8">
+          <button class="btn btn-primary" style="flex:1;" id="newExamBtn">새 세트 설정</button>
+          ${retryList.length ? `<button class="btn btn-warn" style="flex:1;" id="retryWrongBtn">약점(${retryList.length}) 바로 재도전</button>` : ''}
+        </div>
+      </div>
+      ${examQuestions.map((q, i) => {
+        const isOk = q.userAns === q.ans;
+        const needCause = !isOk || q.timeSec >= 90;
+        return `
+          <div class="card">
+            <div class="flex-between" style="margin-bottom:6px;">
+              <span class="badge ${isOk ? 'badge-green' : 'badge-red'}">Q${i+1} ${isOk ? '정답' : '오답'} · ${q.cat}</span>
+              <span class="muted">${q.timeSec}초 ${q.skipped ? '· ★손절' : ''}</span>
+            </div>
+            <div style="font-size:13.5px;font-weight:700;margin-bottom:6px;">${q.stem}</div>
+            <div style="font-size:12.5px;color:var(--text-sub);margin-bottom:8px;">
+              내 답: <strong>${q.userAns !== null ? '①②③④'[q.userAns] : '미응답'}</strong> ·
+              정답: <strong style="color:var(--success);">${'①②③④'[q.ans]} (${q.choices[q.ans]})</strong>
+            </div>
+            <div class="ba-box ba-after"><span class="ba-label" style="color:var(--success);">⚡ 50초 컷 해설</span>${q.tip}</div>
+            ${needCause ? `
+              <div class="cause-row" data-cbox="${i}">
+                <span style="font-size:11px;font-weight:800;color:var(--text-muted);align-self:center;">원인 태그:</span>
+                ${CAUSES.map(c => `<button class="cause-tag" data-ctag="${i}:${c}">${c}</button>`).join('')}
+              </div>` : ''}
+          </div>`;
+      }).join('')}`;
+
+    // Bind 1-tap cause tags
+    resView.querySelectorAll('[data-ctag]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [idxStr, cause] = btn.dataset.ctag.split(':');
+        const q = examQuestions[Number(idxStr)];
+        const prev = q.taggedCause;
+        if (prev === cause) return;
+        if (prev && state.causeStats[prev] > 0) state.causeStats[prev]--;
+        state.causeStats[cause] = (state.causeStats[cause] || 0) + 1;
+        q.taggedCause = cause;
+        if (q.savedVaultId) {
+          const v = state.wrongVault.find(x => x.vaultId === q.savedVaultId);
+          if (v) v.cause = cause;
+        }
+        saveState();
+        const box = resView.querySelector(`[data-cbox="${idxStr}"]`);
+        box.querySelectorAll('.cause-tag').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    document.getElementById('newExamBtn').addEventListener('click', () => {
+      resView.classList.add('hidden'); document.getElementById('examSetupView').classList.remove('hidden');
+    });
+    const retryBtn = document.getElementById('retryWrongBtn');
+    if (retryBtn) retryBtn.addEventListener('click', () => {
+      const cloned = retryList.map((q, idx) => ({ ...q, num: idx + 1, userAns: null, skipped: false, struck: [false,false,false,false], timeSec: 0 }));
+      startExamSession(cloned, Math.max(5, Math.ceil(cloned.length * 1.2)), false);
+    });
+  }
+
+  // --- Wrong & Slow Vault with Domain/Reason Filters ---
+  let vaultFilter = '전체';
+  document.querySelectorAll('#vaultFilterChips .chip').forEach(ch => {
+    ch.addEventListener('click', () => {
+      vaultFilter = ch.dataset.vf;
+      document.querySelectorAll('#vaultFilterChips .chip').forEach(c => c.classList.toggle('active', c === ch));
+      renderVaultList();
+    });
+  });
+
+  function getFilteredVault() {
+    if (vaultFilter === '전체') return state.wrongVault;
+    if (['오답', '90초 초과', '킬러 손절 실패'].includes(vaultFilter)) return state.wrongVault.filter(v => v.reason === vaultFilter);
+    return state.wrongVault.filter(v => v.domain === vaultFilter);
+  }
+
+  function renderVaultList() {
+    updateBadges();
+    const list = getFilteredVault();
+    const wrap = document.getElementById('vaultListContainer');
+    if (!list.length) {
+      wrap.innerHTML = '<div class="card muted" style="text-align:center;padding:26px 12px;">해당 조건에 저장된 약점 문항이 없습니다.</div>';
+      return;
+    }
+    wrap.innerHTML = list.map(v => `
+      <div class="card">
+        <div class="flex-between" style="margin-bottom:6px;">
+          <span class="badge ${v.reason === '오답' ? 'badge-red' : 'badge-warn'}">${v.reason} · ${v.cat}${v.cause ? ` · #${v.cause}` : ''}</span>
+          <button class="btn btn-outline btn-xs" data-delv="${v.vaultId}">삭제</button>
+        </div>
+        <div style="font-size:13.5px;font-weight:700;margin-bottom:6px;">${v.stem}</div>
+        <div class="ba-box ba-after"><span class="ba-label" style="color:var(--success);">정답: ${'①②③④'[v.ans]} · 핵심 팁</span>${v.tip}</div>
+      </div>`).join('');
+
+    wrap.querySelectorAll('[data-delv]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.wrongVault = state.wrongVault.filter(v => v.vaultId !== btn.dataset.delv);
+        saveState(); renderVaultList();
+      });
+    });
+  }
+
+  document.getElementById('startVaultQuizBtn').addEventListener('click', () => {
+    const list = getFilteredVault();
+    if (!list.length) { alert('해당 필터에 보관된 문제가 없습니다.'); return; }
+    isVaultRun = true;
+    const sample = shuffle(list).slice(0, 10).map((v, idx) => ({
+      ...v, num: idx + 1, userAns: null, skipped: false, struck: [false,false,false,false], timeSec: 0
+    }));
+    startExamSession(sample, Math.max(8, Math.ceil(sample.length * 1.2)), false);
+  });
+
+  document.getElementById('clearVaultBtn').addEventListener('click', () => {
+    if (state.wrongVault.length && confirm('오답 보관함을 모두 비울까요?')) { state.wrongVault = []; saveState(); renderVaultList(); }
+  });
+
+  // --- Marathon Paper OMR (Date.now() + 5-Domain Lap Guide + Batch Answer Key Auto-Grader) ---
+  let omrTotalQ = 50, omrTotalMins = 50, omrOrder = 'std';
+  let omrEndTs = 0, omrStartTs = 0, omrQEnteredTs = 0, omrCurQ = 0, omrInterval = null;
+  let omrData = [], omrCutoffBeeped = false, omrQBeeped = false;
+
+  const LAP_PLANS = {
+    std: [
+      { dom: '의사소통', short: '의사', targetCumMin: 9 },
+      { dom: '수리', short: '수리', targetCumMin: 20 },
+      { dom: '문제해결', short: '문해', targetCumMin: 30 },
+      { dom: '자원관리', short: '자원', targetCumMin: 38 },
+      { dom: '대인관계', short: '대인', targetCumMin: 45 }
+    ],
+    fast: [
+      { dom: '대인관계', short: '대인', targetCumMin: 7 },
+      { dom: '의사소통', short: '의사', targetCumMin: 16 },
+      { dom: '자원관리', short: '자원', targetCumMin: 24 },
+      { dom: '수리', short: '수리', targetCumMin: 35 },
+      { dom: '문제해결', short: '문해', targetCumMin: 45 }
+    ]
+  };
+
+  document.querySelectorAll('#omrPresetChips .chip').forEach(ch => {
+    ch.addEventListener('click', () => {
+      omrTotalQ = Number(ch.dataset.q); omrTotalMins = Number(ch.dataset.m);
+      document.querySelectorAll('#omrPresetChips .chip').forEach(c => c.classList.toggle('active', c === ch));
+    });
+  });
+
+  function stopOmrInterval() { if (omrInterval) { clearInterval(omrInterval); omrInterval = null; } }
+  function commitOmrQSec() {
+    if (omrQEnteredTs > 0 && omrData[omrCurQ]) {
+      omrData[omrCurQ].sec += Math.max(0, Math.round((Date.now() - omrQEnteredTs) / 1000));
+      omrQEnteredTs = Date.now();
+    }
+  }
+  function getOmrLiveQSec() {
+    if (!omrData[omrCurQ]) return 0;
+    return omrData[omrCurQ].sec + (omrQEnteredTs > 0 ? Math.max(0, Math.round((Date.now() - omrQEnteredTs) / 1000)) : 0);
+  }
+
+  document.getElementById('startOmrBtn').addEventListener('click', () => {
+    stopOmrInterval();
+    omrOrder = document.getElementById('omrOrderSelect').value;
+    omrStartTs = Date.now();
+    omrEndTs = omrStartTs + omrTotalMins * 60000;
+    omrQEnteredTs = omrStartTs;
+    omrCurQ = 0;
+    omrCutoffBeeped = false; omrQBeeped = false;
+    omrData = Array.from({ length: omrTotalQ }, () => ({ ans: null, skip: false, sec: 0 }));
+
+    document.getElementById('omrSetupCard').classList.add('hidden');
+    document.getElementById('omrResultCard').classList.add('hidden');
+    document.getElementById('omrActiveCard').classList.remove('hidden');
+    document.getElementById('omrCutoffAlert').classList.add('hidden');
+
+    renderOmrRows();
+    updateOmrHeader();
+
+    omrInterval = setInterval(() => {
+      const rem = Math.ceil((omrEndTs - Date.now()) / 1000);
+      updateOmrHeader();
+      if (rem <= 300 && omrTotalMins >= 30) {
+        document.getElementById('omrCutoffAlert').classList.remove('hidden');
+        if (!omrCutoffBeeped) { omrCutoffBeeped = true; playBeep(520, 350); }
+      }
+      if (rem <= 0) finishOmr();
+    }, 300);
+  });
+
+  function updateOmrHeader() {
+    const now = Date.now();
+    const rem = Math.ceil((omrEndTs - now) / 1000);
+    const elapsedSec = Math.max(0, Math.floor((now - omrStartTs) / 1000));
+    document.getElementById('omrClock').textContent = formatClock(rem);
+    document.getElementById('omrCurQLabel').textContent = omrCurQ + 1;
+
+    const qSec = getOmrLiveQSec();
+    const el = document.getElementById('omrQTimer');
+    el.textContent = qSec >= 90 ? `${qSec}초 🚨손절` : (qSec >= 60 ? `${qSec}초 ⚠️` : `${String(qSec).padStart(2, '0')}초`);
+    el.className = 'q-timer' + (qSec >= 90 ? ' danger' : qSec >= 60 ? ' warn' : '');
+    if (qSec >= 90 && !omrQBeeped) { omrQBeeped = true; playBeep(660, 180); }
+
+    const c = [0, 0, 0, 0]; let blanks = 0;
+    omrData.forEach(d => { if (d.ans !== null) c[d.ans]++; else blanks++; });
+    document.getElementById('omrDistText').textContent = `①${c[0]} ②${c[1]} ③${c[2]} ④${c[3]} · 빈칸 ${blanks}`;
+
+    // Marathon 5-Domain Lap Pace Guide (for 50-Q mode)
+    const lapStrip = document.getElementById('omrLapStrip');
+    const paceEl = document.getElementById('omrLapPaceText');
+    if (omrTotalQ === 50) {
+      const plan = LAP_PLANS[omrOrder];
+      const segIdx = Math.min(4, Math.floor(omrCurQ / 10));
+      const prevCum = segIdx === 0 ? 0 : plan[segIdx - 1].targetCumMin * 60;
+      const segDur = (plan[segIdx].targetCumMin * 60) - prevCum;
+      const expectedSec = prevCum + Math.round(((omrCurQ % 10) + 1) / 10 * segDur);
+      const diff = elapsedSec - expectedSec; // negative = ahead, positive = behind
+      const sign = diff <= 0 ? '여유 -' : '지연 +';
+      paceEl.textContent = `${plan[segIdx].short}구간 · ${sign}${formatClock(Math.abs(diff))}`;
+      paceEl.style.color = diff > 60 ? 'var(--danger)' : (diff <= 0 ? 'var(--success)' : 'var(--warn)');
+      lapStrip.classList.remove('hidden');
+      lapStrip.innerHTML = plan.map((p, idx) => `<div class="lap-pill ${idx === segIdx ? 'now' : ''}">${p.short}<br>${p.targetCumMin}분</div>`).join('');
+    } else {
+      lapStrip.classList.add('hidden');
+      const expectedSec = Math.round(((omrCurQ + 1) / omrTotalQ) * (omrTotalMins * 60));
+      const diff = elapsedSec - expectedSec;
+      paceEl.textContent = diff <= 0 ? `페이스 여유 -${formatClock(-diff)}` : `페이스 지연 +${formatClock(diff)}`;
+      paceEl.style.color = diff > 60 ? 'var(--danger)' : 'var(--success)';
+    }
+  }
+
+  function focusOmrRow(nextQ) {
+    commitOmrQSec();
+    omrCurQ = Math.max(0, Math.min(omrTotalQ - 1, nextQ));
+    omrQEnteredTs = Date.now();
+    omrQBeeped = omrData[omrCurQ].sec >= 90;
+    renderOmrRows();
+    updateOmrHeader();
+    const rowEl = document.querySelector(`[data-orow="${omrCurQ}"]`);
+    if (rowEl) rowEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function renderOmrRows() {
+    const wrap = document.getElementById('omrRowsWrap');
+    wrap.innerHTML = omrData.map((d, i) => `
+      <div class="omr-row ${i === omrCurQ ? 'active-row' : ''}" data-orow="${i}">
+        <div class="omr-num" data-ofocus="${i}">${i + 1}${d.sec > 0 ? `<div style="font-size:9px;color:var(--text-muted);">${d.sec}s</div>` : ''}</div>
+        ${[0, 1, 2, 3].map(opt => `<button class="omr-bubble ${d.ans === opt ? 'picked' : ''}" data-opick="${i}:${opt}">${'①②③④'[opt]}</button>`).join('')}
+        <button class="omr-skip ${d.skip ? 'on' : ''}" data-oskip="${i}">★</button>
+      </div>`).join('');
+
+    wrap.querySelectorAll('[data-ofocus]').forEach(el => el.addEventListener('click', () => focusOmrRow(Number(el.dataset.ofocus))));
+    wrap.querySelectorAll('[data-opick]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [qi, opt] = btn.dataset.opick.split(':').map(Number);
+        omrData[qi].ans = opt; omrData[qi].skip = false;
+        focusOmrRow(qi + 1);
+      });
+    });
+    wrap.querySelectorAll('[data-oskip]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const qi = Number(btn.dataset.oskip);
+        omrData[qi].skip = !omrData[qi].skip;
+        if (omrData[qi].skip) { omrData[qi].ans = null; focusOmrRow(qi + 1); }
+        else { renderOmrRows(); updateOmrHeader(); }
+      });
+    });
+  }
+
+  document.getElementById('omrFillMinBtn').addEventListener('click', () => {
+    const c = [0, 0, 0, 0];
+    omrData.forEach(d => { if (d.ans !== null) c[d.ans]++; });
+    const minChoice = c.indexOf(Math.min(...c));
+    let cnt = 0;
+    omrData.forEach(d => { if (d.ans === null) { d.ans = minChoice; cnt++; } });
+    renderOmrRows(); updateOmrHeader();
+    if (cnt > 0) alert(`가장 적게 나온 ${'①②③④'[minChoice]}번으로 빈칸 ${cnt}개를 채웠습니다!`);
+  });
+
+  document.getElementById('finishOmrBtn').addEventListener('click', () => {
+    if (confirm('종이 OMR을 종료하고 자동 채점 화면으로 넘어갈까요?')) finishOmr();
+  });
+
+  function finishOmr() {
+    commitOmrQSec();
+    stopOmrInterval();
+    document.getElementById('omrActiveCard').classList.add('hidden');
+    const card = document.getElementById('omrResultCard');
+    card.classList.remove('hidden');
+
+    const over90 = omrData.filter(d => d.sec >= 90).length;
+    const skipped = omrData.filter(d => d.skip).length;
+    const spentSec = Math.max(1, Math.round((Date.now() - omrStartTs) / 1000));
+    const ansSummary = omrData.map((d, i) => `${i+1}:${d.ans !== null ? (d.ans+1) : '-'}`).join(' / ');
+
+    card.innerHTML = `
+      <div class="card-title">종이 모의고사 자동 채점 &amp; 기록</div>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="muted">실제 소요 시간</div><div class="stat-val">${formatClock(spentSec)}</div></div>
+        <div class="stat-box"><div class="muted">90초 초과 / 손절</div><div class="stat-val">${over90}개 / ${skipped}개</div></div>
+      </div>
+      <div style="font-size:12px;font-weight:800;margin-bottom:4px;">① 정답 숫자열 일괄 붙여넣기 (자동 채점 · 5영역 자동 반영)</div>
+      <div class="muted" style="margin-bottom:6px;">해설지 정답을 1~4 숫자만 연속 입력하세요 (공백·줄바꿈 자동 제거, ${omrTotalQ}자리)</div>
+      <textarea id="omrKeyInput" class="memo-area" style="min-height:62px;" placeholder="예: 1324123412... (${omrTotalQ}개 숫자)"></textarea>
+      <button class="btn btn-primary btn-block mt-8" id="autoGradeOmrBtn">⚡ 정답지로 자동 채점 + 내 기록 저장</button>
+
+      <div id="omrGradeBreakdown" class="mt-12"></div>
+
+      <div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--border);">
+        <div class="flex-between" style="margin-bottom:8px;">
+          <span style="font-size:12.5px;font-weight:800;">② 또는 맞힌 개수만 직접 입력</span>
+          <div class="gap-6">
+            <input type="number" id="omrManualScore" min="0" max="${omrTotalQ}" placeholder="${Math.round(omrTotalQ*0.84)}" style="width:74px;padding:6px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);font-weight:800;text-align:center;" />
+            <button class="btn btn-outline btn-sm" id="saveManualOmrBtn">저장</button>
+          </div>
+        </div>
+        <details><summary class="muted" style="cursor:pointer;">내 마킹 답안지 보기 (${omrTotalQ}문항)</summary><div class="footnote">${ansSummary}</div></details>
+        <button class="btn btn-outline btn-block btn-sm mt-8" id="closeOmrResBtn">돌아가기</button>
+      </div>`;
+
+    document.getElementById('autoGradeOmrBtn').addEventListener('click', () => {
+      const digits = document.getElementById('omrKeyInput').value.replace(/[^1-4]/g, '');
+      if (digits.length < omrTotalQ) {
+        alert(`1~4 숫자가 ${omrTotalQ}개 필요합니다. (현재 ${digits.length}개 입력됨)`); return;
+      }
+      let correct = 0;
+      const wrongNums = [];
+      const plan = LAP_PLANS[omrOrder];
+      const segScores = [0, 0, 0, 0, 0];
+
+      for (let i = 0; i < omrTotalQ; i++) {
+        const keyOpt = Number(digits[i]) - 1;
+        const ok = omrData[i].ans === keyOpt;
+        if (ok) correct++; else wrongNums.push(`Q${i+1}(내:${omrData[i].ans!==null?omrData[i].ans+1:'-'}/답:${keyOpt+1})`);
+        if (omrTotalQ === 50) {
+          const segIdx = Math.floor(i / 10);
+          if (ok) segScores[segIdx]++;
+          recordDomainResult(plan[segIdx].dom, ok);
+        }
+      }
+      const score100 = Math.round((correct / omrTotalQ) * 100);
+      state.examHistory.push({ date: todayStr(), type: `종이${omrTotalQ}`, correct, total: omrTotalQ, score100, over90, spentSec });
+      if (state.examHistory.length > 40) state.examHistory.shift();
+      addActivity(4);
+      saveState();
+
+      const segHtml = omrTotalQ === 50
+        ? `<div class="lap-strip mt-8">${plan.map((p, idx) => `<div class="lap-pill now">${p.short}<br>${segScores[idx]}/10</div>`).join('')}</div>`
+        : '';
+      document.getElementById('omrGradeBreakdown').innerHTML = `
+        <div class="ba-box ${score100>=80?'ba-after':'ba-before'}">
+          <div style="font-weight:900;font-size:15px;">채점 완료: ${correct}/${omrTotalQ} (${score100}점) ${score100>=80?'🎉 합격권!':''}</div>
+          ${segHtml}
+          <div style="font-size:12px;margin-top:6px;">틀린 문항: ${wrongNums.length ? wrongNums.join(', ') : '없음 (만점!)'}</div>
+        </div>`;
+      document.getElementById('autoGradeOmrBtn').disabled = true;
+      document.getElementById('autoGradeOmrBtn').textContent = '✓ 자동 채점 및 내 기록 반영 완료';
+    });
+
+    document.getElementById('saveManualOmrBtn').addEventListener('click', () => {
+      const val = Number(document.getElementById('omrManualScore').value);
+      if (isNaN(val) || val < 0 || val > omrTotalQ) { alert(`0~${omrTotalQ} 사이 숫자를 입력하세요.`); return; }
+      const score100 = Math.round((val / omrTotalQ) * 100);
+      state.examHistory.push({ date: todayStr(), type: `종이${omrTotalQ}`, correct: val, total: omrTotalQ, score100, over90, spentSec });
+      addActivity(4); saveState();
+      alert(`${score100}점(${val}/${omrTotalQ})이 저장되었습니다!`);
+      card.classList.add('hidden'); document.getElementById('omrSetupCard').classList.remove('hidden');
+    });
+
+    document.getElementById('closeOmrResBtn').addEventListener('click', () => {
+      card.classList.add('hidden'); document.getElementById('omrSetupCard').classList.remove('hidden');
+    });
+  }
+
+  // ==================== TAB 4: DASHBOARD, HEATMAP, AI DIAGNOSIS, JSON BACKUP ====================
+  const ROUTINE_ITEMS = [
+    { key: 'am', title: '출근길 지하철 (25분)', desc: '원클릭 5분 코스 + 눈풀 드릴 2라운드' },
+    { key: 'lunch', title: '점심 자투리 (15분)', desc: '킬러 10초 손절 + 오답보관함 5문제' },
+    { key: 'pm', title: '퇴근길 지하철 (20분)', desc: '망각곡선 암기장(오늘 복습) 완주' },
+    { key: 'night', title: '육아 종료 후 책상 (60분)', desc: '5영역 15문제 타임어택 또는 종이 OMR' }
+  ];
+
+  let domainTrendMode = 'recent'; // 'recent' (last 30) | 'all'
+  document.getElementById('trendRecentBtn').addEventListener('click', () => {
+    domainTrendMode = 'recent';
+    document.getElementById('trendRecentBtn').classList.add('active');
+    document.getElementById('trendAllBtn').classList.remove('active');
+    renderStats();
+  });
+  document.getElementById('trendAllBtn').addEventListener('click', () => {
+    domainTrendMode = 'all';
+    document.getElementById('trendAllBtn').classList.add('active');
+    document.getElementById('trendRecentBtn').classList.remove('active');
+    renderStats();
+  });
+
+  function calcStreak() {
+    if (!state.activeDates.length) return 0;
+    const set = new Set(state.activeDates);
+    let s = 0; const d = new Date();
+    while (true) {
+      const k = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      if (set.has(k)) { s++; d.setDate(d.getDate() - 1); } else break;
+    }
+    return s;
+  }
+
+  function renderHeatmap120() {
+    // 2027-01-01 to 2027-04-30 = exactly 120 days
+    const start = new Date('2027-01-01T00:00:00');
+    const tStr = todayStr();
+    let attended = 0;
+    let html = '';
+    for (let i = 0; i < 120; i++) {
+      const d = new Date(start);
+      d.setDate(start.getDate() + i);
+      const k = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      const r = state.routineByDate[k] || {};
+      const rDone = Object.values(r).filter(Boolean).length;
+      const pts = (state.activityPoints[k] || 0) + rDone;
+      if (pts > 0) attended++;
+      let lv = '';
+      if (rDone >= 4 || pts >= 6) lv = 'lv4';
+      else if (pts >= 4) lv = 'lv3';
+      else if (pts >= 2) lv = 'lv2';
+      else if (pts >= 1) lv = 'lv1';
+      const isT = k === tStr ? 'today' : '';
+      html += `<div class="hm-cell ${lv} ${isT}" title="${k} (활동점수 ${pts})"></div>`;
+    }
+    document.getElementById('heatmapGrid').innerHTML = html;
+    document.getElementById('grassSummaryText').textContent = `${attended}/120일 출석`;
+  }
+
+  function renderStats() {
+    updateDdayAndBackupBanner();
+    const t = todayStr();
+    if (!state.routineByDate[t]) state.routineByDate[t] = {};
+    const todayR = state.routineByDate[t];
+
+    document.getElementById('streakBadge').textContent = `연속 ${calcStreak()}일`;
+    document.getElementById('routineList').innerHTML = ROUTINE_ITEMS.map(r => {
+      const done = !!todayR[r.key];
+      return `<div class="routine-item ${done ? 'done' : ''}" data-rkey="${r.key}">
+        <div class="check-circle">${done ? '✓' : ''}</div>
+        <div><div style="font-weight:800;font-size:13px;">${r.title}</div><div class="muted">${r.desc}</div></div>
+      </div>`;
+    }).join('');
+    document.querySelectorAll('[data-rkey]').forEach(el => {
+      el.addEventListener('click', () => {
+        todayR[el.dataset.rkey] = !todayR[el.dataset.rkey];
+        if (todayR[el.dataset.rkey]) addActivity(1);
+        saveState(); renderStats();
+      });
+    });
+
+    // 5-Domain Bars (Recent 30 vs All)
+    document.getElementById('domainBarsWrap').innerHTML = DOMAINS.map(dom => {
+      let c = 0, tot = 0;
+      if (domainTrendMode === 'recent') {
+        const log = state.domainLog[dom] || [];
+        tot = log.length; c = log.reduce((a, b) => a + b, 0);
+      } else {
+        const ds = state.domainStats[dom] || { c: 0, t: 0 };
+        c = ds.c; tot = ds.t;
+      }
+      const pct = tot ? Math.round((c / tot) * 100) : 0;
+      const color = tot === 0 ? 'var(--text-muted)' : (pct >= 80 ? 'var(--success)' : (pct >= 65 ? 'var(--warn)' : 'var(--danger)'));
+      return `
+        <div class="domain-bar-row">
+          <div class="flex-between" style="font-size:12.5px;font-weight:800;">
+            <span>${dom}</span>
+            <span style="color:${color};">${tot ? `${pct}점 (${c}/${tot})` : '기록 없음'}</span>
+          </div>
+          <div class="domain-bar-track">
+            <div class="domain-bar-fill" style="width:${pct}%;background:${color};"></div>
+            <div class="cutoff-line" title="80점 합격선"></div>
+          </div>
+        </div>`;
+    }).join('');
+
+    // Error Cause 4-type grid
+    document.getElementById('causeSummaryWrap').innerHTML = CAUSES.map(c => `
+      <div class="stat-box" style="padding:8px 10px;">
+        <div class="muted" style="font-size:11px;">${c}</div>
+        <div style="font-size:16px;font-weight:900;color:var(--danger);">${state.causeStats[c] || 0}건</div>
+      </div>`).join('');
+
+    // 120-Day Heatmap
+    renderHeatmap120();
+
+    // Summary stats & score chart
+    const drillAcc = state.drillStats.total ? Math.round((state.drillStats.correct / state.drillStats.total) * 100) : 0;
+    const avgExam = state.examHistory.length
+      ? Math.round(state.examHistory.reduce((a, b) => a + b.score100, 0) / state.examHistory.length) : 0;
+
+    document.getElementById('statsGrid').innerHTML = `
+      <div class="stat-box"><div class="muted">팁 체화 / 오늘 복습카드</div><div class="stat-val">${state.readTips.length}/${allTips().length} · ${getDueCards().length}장</div></div>
+      <div class="stat-box"><div class="muted">눈풀 정답률 (최고콤보)</div><div class="stat-val">${drillAcc}% (${state.drillStats.bestCombo})</div></div>
+      <div class="stat-box"><div class="muted">실전·OMR 누적</div><div class="stat-val">${state.examHistory.length}회</div></div>
+      <div class="stat-box"><div class="muted">모의고사 평균</div><div class="stat-val" style="color:${avgExam>=80?'var(--success)':'var(--primary)'};">${avgExam}점</div></div>`;
+
+    const hist = state.examHistory.slice(-10);
+    const chartWrap = document.getElementById('scoreChartWrap');
+    if (!hist.length) {
+      chartWrap.innerHTML = '<div class="muted" style="text-align:center;padding:18px 0;">아직 완료 기록이 없습니다. 첫 세트를 기록해 보세요!</div>';
+    } else {
+      const bars = hist.map(h => `
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;">
+          <span style="font-size:11px;font-weight:800;color:${h.score100>=80?'var(--success)':'var(--primary)'};">${h.score100}</span>
+          <div style="width:100%;max-width:26px;height:${Math.max(10, h.score100 * 0.9)}px;background:${h.score100>=80?'var(--success)':'var(--primary)'};border-radius:6px 6px 2px 2px;"></div>
+          <span class="muted" style="font-size:9.5px;">${h.type || '15'}</span>
+        </div>`).join('');
+      chartWrap.innerHTML = `<div style="display:flex;align-items:flex-end;gap:6px;height:122px;padding-top:8px;">${bars}</div>`;
+    }
+  }
+
+  // Weekly AI Diagnosis Prompt Copy
+  document.getElementById('copyAiPromptBtn').addEventListener('click', async () => {
+    const domLines = DOMAINS.map(dom => {
+      const log = state.domainLog[dom] || [];
+      const pct = log.length ? Math.round((log.reduce((a,b)=>a+b,0) / log.length) * 100) : 0;
+      return `- ${dom}: 최근 ${log.length}문항 ${pct}점`;
+    }).join('\n');
+    const causeLines = CAUSES.map(c => `${c} ${state.causeStats[c]||0}건`).join(', ');
+    const recentExams = state.examHistory.slice(-5).map(h => `${h.date}(${h.type}): ${h.score100}점(90초초과 ${h.over90}개)`).join(' / ') || '없음';
+    const promptText = `[서울시 통합채용 NCS 주간 약점 진단 요청]
+기준일: ${todayStr()} / 목표일: ${state.targetDate} (연속 ${calcStreak()}일)
+1) 5개 영역 최근 성적(목표 80점+):
+${domLines}
+2) 누적 오답 원인: ${causeLines}
+3) 최근 모의고사: ${recentExams}
+4) 오답보관함 잔여: ${state.wrongVault.length}문항
+
+위 데이터를 바탕으로 ① 이번 주 가장 시급한 약점 2가지 처방 ② 다음 주 평일/주말 공부 비중 조정안 ③ 내 앱 [문항 팩(JSON) 주입기]에 바로 붙여넣을 수 있는 약점 저격 문항 5개 + 암기카드 5장 JSON을 만들어줘.`;
+
+    try {
+      await navigator.clipboard.writeText(promptText);
+      alert('🤖 주간 AI 진단 프롬프트가 복사되었습니다! Gemini 채팅창에 바로 붙여넣으세요.');
+    } catch (e) {
+      prompt('아래 프롬프트를 전체 복사해 채팅창에 붙여넣으세요:', promptText);
+    }
+  });
+
+  // Target Date, JSON File Export/Import, Text Backup/Restore
+  document.getElementById('targetDateInput').addEventListener('change', e => {
+    if (e.target.value) { state.targetDate = e.target.value; saveState(); updateDdayAndBackupBanner(); }
+  });
+
+  document.getElementById('downloadJsonBtn').addEventListener('click', () => {
+    state.lastBackupDate = todayStr();
+    saveState(); updateDdayAndBackupBanner();
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `seoul_ncs_backup_${todayStr()}.json`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('uploadJsonTriggerBtn').addEventListener('click', () => document.getElementById('uploadJsonInput').click());
+  document.getElementById('uploadJsonInput').addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        state = { ...defaultState(), ...parsed };
+        saveState(); applyThemeAndSound(); updateDdayAndBackupBanner(); renderTips(); renderStats();
+        alert('JSON 백업 파일이 성공적으로 복원되었습니다!');
+      } catch (err) { alert('올바른 JSON 백업 파일이 아닙니다.'); }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  document.getElementById('exportBackupBtn').addEventListener('click', async () => {
+    state.lastBackupDate = todayStr();
+    saveState(); updateDdayAndBackupBanner();
+    const code = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+    try { await navigator.clipboard.writeText(code); alert('백업 코드가 복사되었습니다! 메모장에 붙여넣어 보관하세요.'); }
+    catch (e) { prompt('아래 코드를 전체 복사하세요:', code); }
+  });
+
+  document.getElementById('toggleRestoreBtn').addEventListener('click', () => document.getElementById('restoreBoxWrap').classList.toggle('hidden'));
+  document.getElementById('applyRestoreBtn').addEventListener('click', () => {
+    const raw = document.getElementById('restoreCodeInput').value.trim();
+    if (!raw) return;
+    try {
+      const decoded = JSON.parse(decodeURIComponent(escape(atob(raw))));
+      state = { ...defaultState(), ...decoded };
+      saveState(); applyThemeAndSound(); updateDdayAndBackupBanner(); renderTips(); renderStats();
+      document.getElementById('restoreBoxWrap').classList.add('hidden');
+      document.getElementById('restoreCodeInput').value = '';
+      alert('학습 기록이 복원되었습니다!');
+    } catch (e) { alert('올바르지 않은 백업 코드입니다.'); }
+  });
+
+  document.getElementById('resetDataBtn').addEventListener('click', () => {
+    if (confirm('모든 학습 기록, 오답 보관함, 커스텀 카드/팩을 초기화할까요?')) {
+      localStorage.removeItem(STORAGE_KEY);
+      LEGACY_KEYS.forEach(k => localStorage.removeItem(k));
+      state = defaultState();
+      applyThemeAndSound(); updateDdayAndBackupBanner(); renderTips(); renderStats(); updateBadges();
+    }
+  });
+
+  // ==================== INIT ====================
+  saveState();
+  applyThemeAndSound();
+  updateDdayAndBackupBanner();
+  renderTips();
+  updateBadges();
+})();
+</script>
+</body>
+</html>
